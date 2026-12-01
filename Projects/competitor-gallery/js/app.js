@@ -220,11 +220,19 @@
   }
 
   let toastTimer = null;
-  function showStatus(msg, isError = false, autoHideMs = 4200) {
+  function showStatus(msg, isError = false, autoHideMs = 4200, variant = '') {
     clearTimeout(toastTimer);
-    els.statusBanner.textContent = msg;
-    els.statusBanner.classList.remove('hidden', 'error');
-    if (isError) els.statusBanner.classList.add('error');
+    const kind = isError ? 'error' : variant || '';
+    const iconSvg =
+      kind === 'success'
+        ? '<svg class="status-toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+        : kind === 'error'
+          ? '<svg class="status-toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>'
+          : '<svg class="status-toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>';
+    els.statusBanner.innerHTML = `${iconSvg}<span></span>`;
+    els.statusBanner.querySelector('span').textContent = msg;
+    els.statusBanner.classList.remove('hidden', 'error', 'success');
+    if (kind) els.statusBanner.classList.add(kind);
     if (autoHideMs > 0) {
       toastTimer = setTimeout(() => {
         els.statusBanner.classList.add('hidden');
@@ -400,9 +408,13 @@
         const isUnset = p.competitor === 'unassigned';
         const compLabel = compMap[p.competitor] || '选竞品';
         const compCls = isUnset ? 'comp-unset' : 'comp-set';
-        const isLandscape =
-          (p.width || 0) > (p.height || 0) * 1.1 ||
-          ((p.stitchCount || 1) > 1 && (p.width || 0) >= 1500);
+        const w = Number(p.width) || 0;
+        const h = Number(p.height) || 0;
+        const ratio = w > 0 && h > 0 ? w / h : 0.46;
+        // PC 端与移动端全部统一单列等高卡片排布；仅用 ratio 区分「角标语义」与「框内适配方式」
+        const isLandscape = ratio > 1.15;
+        const isContainFit = ratio >= 0.77;
+        const isTallClip = !isContainFit && ratio < 0.76;
         const cornerBadge =
           p.kind === 'stitched'
             ? `<span class="long-badge">${(p.stitchCount || 1) > 1 ? `已拼 ${p.stitchCount} 屏长图` : '长规则图'}</span>`
@@ -412,15 +424,18 @@
         const subCls = p.subTag ? 'sub-set' : 'sub-unset';
         const subText = p.subTag ? esc(p.subTag) : '+ 子标签';
         const addedCls = state.justAddedSessionIds.has(p.sessionId) ? 'just-added' : '';
-        const landCardCls = isLandscape ? 'is-landscape-card' : '';
         const isAppending = state.appendTargetUid === p.uid;
 
         return `
-          <article class="screen-card ${addedCls} ${landCardCls} ${isAppending ? 'is-append-target' : ''}" data-card-uid="${esc(p.uid)}">
-            <div class="screen-thumb-box ${isLandscape ? 'is-landscape' : ''}" data-open-drawer="${esc(p.uid)}">
+          <article class="screen-card ${addedCls} ${isAppending ? 'is-append-target' : ''}" data-card-uid="${esc(p.uid)}">
+            <div class="screen-thumb-box ${isContainFit ? 'is-contain-fit' : ''}" data-open-drawer="${esc(p.uid)}">
               ${cornerBadge}
-              <img src="${esc(p.imagePath)}" alt="${esc(p.displayTitle)}" width="${p.width || 440}" height="${p.height || 956}" loading="lazy" />
+              <img src="${esc(p.imagePath)}" alt="${esc(p.displayTitle)}" width="${w || 440}" height="${h || 956}" loading="lazy" />
+              ${isTallClip ? '<span class="thumb-fade-hint" aria-hidden="true"></span>' : ''}
               <button type="button" class="card-del-btn" data-delete-uid="${esc(p.uid)}" title="删除此页">×</button>
+              <button type="button" class="card-append-btn ${isAppending ? 'active' : ''}" data-append-uid="${esc(p.uid)}" title="开启后连续按 ⌘V 可将多屏飞书/App截图自动接在本卡片下方">
+                <span>${isAppending ? '续拼中' : '+续拼'}</span>
+              </button>
             </div>
             <div class="screen-card-meta">
               <div class="screen-card-title" data-open-drawer="${esc(p.uid)}" title="${esc(p.displayTitle)}">${esc(p.displayTitle)}</div>
@@ -433,9 +448,6 @@
                 </button>
                 <button type="button" class="tag-pill ${subCls}" data-tag-pop="subTag" data-uid="${esc(p.uid)}" title="点击选择或新增子标签（如 VIP看板）">
                   <span>${subText}</span>${p.subTag ? '<span>▾</span>' : ''}
-                </button>
-                <button type="button" class="tag-pill append-pill ${isAppending ? 'active' : ''}" data-append-uid="${esc(p.uid)}" title="开启后连续按 ⌘V 可将多屏飞书/App截图自动接在本卡片下方">
-                  <span>${isAppending ? '续拼中' : '+续拼'}</span>
                 </button>
               </div>
             </div>
@@ -879,7 +891,7 @@
         }
         await idbSet('patches', state.offlinePatches);
         renderGallery();
-        showStatus(`已在浏览器离线续拼成功（共 ${appendPage.stitchCount} 屏）`);
+        showStatus(`粘贴续拼成功（浏览器本地共 ${appendPage.stitchCount} 屏）`, false, 3600, 'success');
         return;
       }
 
@@ -887,7 +899,7 @@
       for (const f of files) {
         const meta = await readFileAsImageMeta(f);
         const nowId = `local-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-        const isLand = meta.width > meta.height * 1.1;
+        const isLand = meta.width > meta.height * 1.15;
         const pageType = isLand ? 'admin-dashboard' : 'voice-room';
         const ptObj = (state.bundle.pageTypes || []).find((t) => t.id === pageType) || {
           id: pageType,
@@ -933,7 +945,15 @@
         state.justAddedSessionIds.clear();
         renderScreenWall();
       }, 2800);
-      showStatus(`已保存 ${files.length} 张截图到浏览器本地画廊（如需自动 OCR 提词，可双击一次 start-workbench.command）`);
+      const isPasteOffline = sourceLabel === '剪贴板粘贴';
+      showStatus(
+        isPasteOffline
+          ? `粘贴成功！已保存 ${files.length} 张截图到浏览器本地画廊`
+          : `已保存 ${files.length} 张截图到浏览器本地画廊（如需自动 OCR 提词，可双击一次 start-workbench.command）`,
+        false,
+        3800,
+        'success'
+      );
       return;
     }
 
@@ -974,7 +994,12 @@
       }
       if (appendedOk > 0) {
         const modeTip = lastMode === 'overlap' ? '已自动去重重叠区与重复顶栏' : '已等宽顺滑拼接到底部';
-        showStatus(`续拼成功（共 ${lastStitchCount} 屏，${modeTip}）！可继续去飞书截下一屏按 ⌘V，或点「完成续拼」结束。`, false, 6500);
+        showStatus(
+          `粘贴续拼成功（共 ${lastStitchCount} 屏，${modeTip}）！可继续按 ⌘V 续拼，或点「完成续拼」结束`,
+          false,
+          5000,
+          'success'
+        );
       }
       return;
     }
@@ -1025,7 +1050,17 @@
           renderScreenWall();
         }, 2800);
       }
-      showStatus(`已完成 ${successCount} 张${sourceLabel}素材自动识别打标！点击卡片底部胶囊可随时秒换分类。`);
+      const addedTitle =
+        newlyProcessed.length > 0
+          ? (state.bundle.pages || []).find((p) => newlyProcessed.includes(p.sessionId))?.displayTitle || ''
+          : '';
+      const isPaste = sourceLabel === '剪贴板粘贴';
+      const toastMsg = isPaste
+        ? successCount === 1 && addedTitle
+          ? `粘贴成功！已添加「${addedTitle}」并自动识别打标`
+          : `粘贴成功！已添加 ${successCount} 张截图并自动识别打标`
+        : `已完成 ${successCount} 张${sourceLabel}素材自动识别打标！点击卡片底部胶囊可随时秒换分类。`;
+      showStatus(toastMsg, false, 3800, 'success');
     }
   }
 
@@ -1508,7 +1543,7 @@
     if (!window.__EMBEDDED_SESSIONS__) {
       try {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 900);
+        const timer = setTimeout(() => controller.abort(), 4000);
         const res = await fetch(apiUrl('api/sessions'), { signal: controller.signal });
         clearTimeout(timer);
         if (res.ok) {

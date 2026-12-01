@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-26T06:43:29.811Z",
+  "updatedAt": "2026-12-01T02:11:42.580Z",
   "subTagsByPageType": {
     "admin-dashboard": [
       "VIP看板",
@@ -30,6 +30,9 @@
       "麦位管理",
       "房间设置",
       "锁房密码"
+    ],
+    "pretty-level": [
+      "勋章"
     ]
   }
 }

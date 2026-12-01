@@ -86,7 +86,12 @@ body {
 .gallery-shell {
   max-width: 1680px;
   margin: 0 auto;
-  padding: 12px 18px 64px;
+  padding: 12px 18px 96px;
+}
+
+/* 避让左上角注入的浏览器可视化编辑浮条，防止遮挡顶栏标题与计数胶囊 */
+body:has(#ve-editor-root) .gallery-shell {
+  padding-top: 72px;
 }
 
 /* Compact Header */
@@ -308,18 +313,33 @@ body {
   box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.18);
 }
 
-.tag-pill.append-pill {
-  background: #f8fafc;
-  color: #475569;
-  border: 1px dashed #94a3b8;
-  margin-left: auto;
+.card-append-btn {
+  position: absolute;
+  bottom: 7px;
+  right: 7px;
+  z-index: 2;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.55);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(4px);
+  color: #334155;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+  transition: background 0.12s, color 0.12s, border-color 0.12s, transform 0.12s;
 }
 
-.tag-pill.append-pill:hover,
-.tag-pill.append-pill.active {
+.card-append-btn:hover,
+.card-append-btn.active {
   background: var(--primary);
   color: #ffffff;
-  border: 1px solid var(--primary);
+  border-color: var(--primary);
 }
 
 .btn-paste.active-append {
@@ -328,21 +348,57 @@ body {
   border-color: var(--primary);
 }
 
+/* 顶部居中悬浮轻提示 Toast（滚动页面或打开大图抽屉时同样可见，不引发布局跳动） */
 .status-strip {
-  margin-top: 8px;
-  padding: 8px 14px;
-  border-radius: 8px;
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  color: #047857;
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2200;
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 9px 15px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #f8fafc;
   font-size: 12.5px;
   font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  animation: toastSlideIn 0.18s ease-out;
+}
+
+.status-strip.success {
+  background: #065f46;
+  border-color: #34d399;
+  color: #ecfdf5;
 }
 
 .status-strip.error {
-  background: #fff1f2;
-  border-color: #fecdd3;
-  color: #be123c;
+  background: #9f1239;
+  border-color: #fda4af;
+  color: #fff1f2;
+}
+
+.status-toast-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
 }
 
 /* Filter Chip Bar */
@@ -467,49 +523,53 @@ body {
   box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25);
 }
 
-/* 宽屏飞书文档与后台看板卡片：自动横跨 2 列，采用 16:9.5 宽屏比例，彻底消除上下大黑边 */
-.screen-card.is-landscape-card {
-  grid-column: span 2;
-}
-
-@media (max-width: 760px) {
-  .screen-card.is-landscape-card {
-    grid-column: span 1;
-  }
-}
-
 .screen-thumb-box {
   position: relative;
   width: 100%;
-  aspect-ratio: 9 / 19.4;
-  background: #0f172a;
+  aspect-ratio: 3 / 3.9;
+  background: #f8fafc;
+  border-bottom: 1px solid var(--border);
   overflow: hidden;
   cursor: pointer;
 }
 
+/* 竖屏与长图均等宽顶对齐展示，消除左右裁切与两侧灰白细条 */
 .screen-thumb-box img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top center;
+  height: auto;
   display: block;
 }
 
-.screen-thumb-box.is-landscape {
-  aspect-ratio: 16 / 9.4;
-  background: #f1f5f9;
-  border-bottom: 1px solid var(--border);
+/* PC 宽屏与方图在统一单列框内完整居中适配，保持全页每张卡片大小完全一致 */
+.screen-thumb-box.is-contain-fit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.screen-thumb-box.is-landscape img {
+.screen-thumb-box.is-contain-fit img {
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  object-position: top center;
+  object-position: center;
+}
+
+.thumb-fade-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30px;
+  background: linear-gradient(to bottom, rgba(248, 250, 252, 0), rgba(248, 250, 252, 0.92));
+  pointer-events: none;
+  z-index: 1;
 }
 
 .pc-badge {
   position: absolute;
   top: 7px;
   left: 7px;
+  z-index: 2;
   background: rgba(15, 23, 42, 0.85);
   color: #e2e8f0;
   border: 1px solid rgba(148, 163, 184, 0.45);
@@ -524,6 +584,7 @@ body {
   position: absolute;
   top: 7px;
   left: 7px;
+  z-index: 2;
   background: rgba(217, 119, 6, 0.94);
   color: #ffffff;
   font-size: 10.5px;
@@ -537,6 +598,7 @@ body {
   position: absolute;
   top: 6px;
   right: 6px;
+  z-index: 2;
   width: 22px;
   height: 22px;
   border-radius: 999px;
@@ -591,18 +653,25 @@ body {
 
 /* One-Click Tag Pills */
 .tag-pill {
-  height: 22px;
-  padding: 0 7px;
+  height: 21px;
+  padding: 0 6px;
   border-radius: 5px;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
   border: 1px solid transparent;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   white-space: nowrap;
+  max-width: 100%;
   transition: filter 0.12s, border-color 0.12s;
+}
+
+.tag-pill > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 96px;
 }
 
 .tag-pill:hover {
@@ -1070,6 +1139,12 @@ body.annotation-mode .annotatable.annotation-selected {
   width: auto;
   min-width: 0;
   border-radius: 999px;
+  opacity: 0.88;
+  transition: opacity 0.15s;
+}
+
+.annotation-panel.collapsed:hover {
+  opacity: 1;
 }
 
 .annotation-panel.collapsed .annotation-panel-body,
