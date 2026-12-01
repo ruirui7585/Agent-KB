@@ -68,3 +68,8 @@ venv/
 
 # Independent nested Git repositories (synced separately)
 /Projects/personal/ai-pm-learning-agent/
+/Projects/personal/europe-trip-2027/
+
+# Private company PRD library (synced via personal Google Drive only, never push to GitHub)
+/prd-library
+/prd-library/

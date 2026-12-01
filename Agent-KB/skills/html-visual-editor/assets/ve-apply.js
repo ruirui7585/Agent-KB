@@ -59,10 +59,14 @@
         textNodes.push(el.childNodes[i]);
       }
     }
+    var targetJoined = values.join("");
+    var currentJoined = textNodes.map(function (n) { return n.nodeValue || ""; }).join("");
+    if (currentJoined === targetJoined) return;
     if (textNodes.length > 0) {
-      for (var j = 0; j < textNodes.length && j < values.length; j++) {
-        if (textNodes[j].nodeValue !== values[j]) {
-          textNodes[j].nodeValue = values[j];
+      for (var j = 0; j < textNodes.length; j++) {
+        var nextVal = j < values.length ? values[j] : "";
+        if (textNodes[j].nodeValue !== nextVal) {
+          textNodes[j].nodeValue = nextVal;
         }
       }
     } else if (values.length > 0) {
@@ -72,11 +76,11 @@
 
   function applyPatchToElement(el, patch) {
     if (!el || !patch) return;
-    // Never overwrite an element currently being actively typed into
+    // Never overwrite an element currently selected/actively edited in Visual Edit Mode
     if (
       el.hasAttribute("data-ve-selected") &&
-      el.hasAttribute("contenteditable") &&
-      document.activeElement === el
+      ((el.hasAttribute("contenteditable") && document.activeElement === el) ||
+        (document.documentElement && document.documentElement.getAttribute("data-ve-mode") === "on"))
     ) {
       return;
     }
@@ -123,6 +127,23 @@
       }
     }
 
+    if (typeof patch.svgHtml === "string" && el.tagName.toLowerCase() === "svg") {
+      if (patch.svgAttrs && typeof patch.svgAttrs === "object") {
+        Object.keys(patch.svgAttrs).forEach(function (attr) {
+          var v = patch.svgAttrs[attr];
+          if (v == null || v === "") {
+            if (el.hasAttribute(attr)) el.removeAttribute(attr);
+          } else if (el.getAttribute(attr) !== String(v)) {
+            el.setAttribute(attr, String(v));
+          }
+        });
+      }
+      var cleanSvgInner = patch.svgHtml.replace(/<script[\s\S]*?<\/script>/gi, "");
+      if (el.innerHTML !== cleanSvgInner) {
+        el.innerHTML = cleanSvgInner;
+      }
+    }
+
     if (typeof patch.imageSrc === "string" && patch.imageSrc) {
       if (el.tagName.toLowerCase() === "img") {
         if (el.getAttribute("src") !== patch.imageSrc) {
@@ -132,7 +153,8 @@
         var bgVal = 'url("' + patch.imageSrc + '")';
         if (el.style.backgroundImage !== bgVal) {
           el.style.backgroundImage = bgVal;
-          if (!el.style.backgroundSize) el.style.backgroundSize = "cover";
+          if (!el.style.backgroundSize) el.style.backgroundSize = el.tagName.toLowerCase() === "svg" ? "contain" : "cover";
+          if (!el.style.backgroundRepeat) el.style.backgroundRepeat = "no-repeat";
           if (!el.style.backgroundPosition) el.style.backgroundPosition = "center";
         }
         if (el.tagName.toLowerCase() === "svg") {
@@ -188,6 +210,19 @@
           } else if (op.direction === "down" && el.nextElementSibling) {
             el.parentElement.insertBefore(el.nextElementSibling, el);
             el.setAttribute(marker, "1");
+          }
+        } else if (op.type === "insertIcon" && typeof op.html === "string" && op.html) {
+          var tpl = document.createElement("template");
+          tpl.innerHTML = op.html.replace(/<script[\s\S]*?<\/script>/gi, "").trim();
+          var iconNode = tpl.content ? tpl.content.firstElementChild : null;
+          if (iconNode) {
+            iconNode.setAttribute(marker, "1");
+            if (op.position === "replace") {
+              el.textContent = "";
+              el.appendChild(iconNode);
+            } else {
+              el.insertBefore(iconNode, el.firstChild);
+            }
           }
         }
       });

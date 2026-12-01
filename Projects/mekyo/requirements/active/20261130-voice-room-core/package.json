@@ -1,0 +1,10 @@
+{
+  "name": "mekyo-voice-room-core-prototype",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local visual editor server for mekyo Voice Room Core wireframe prototype",
+  "main": "server.js",
+  "scripts": {
+    "start": "/usr/local/bin/node /Users/shilv/Agent-Workspace/Agent-KB/skills/html-visual-editor/scripts/visual-edit-server.mjs --root . --port 4399 --no-auto-deploy"
+  }
+}
