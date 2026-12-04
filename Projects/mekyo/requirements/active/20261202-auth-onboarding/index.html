@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google" content="notranslate">
+  <title>mekyo · 注册、登录与新用户建档（0-to-1 MVP 线框原型）</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Inline SVG Wireframe Icon Sprite (Zero Emoji, Zero External Dependencies) -->
+  <svg style="display:none" aria-hidden="true">
+    <symbol id="ico-wave" viewBox="0 0 24 24">
+      <path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"></path>
+    </symbol>
+    <symbol id="ico-back" viewBox="0 0 24 24">
+      <path d="M15 18l-6-6 6-6"></path>
+    </symbol>
+    <symbol id="ico-close" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6L6 18"></path>
+    </symbol>
+    <symbol id="ico-chevron-down" viewBox="0 0 24 24">
+      <path d="M6 9l6 6 6-6"></path>
+    </symbol>
+    <symbol id="ico-chevron-right" viewBox="0 0 24 24">
+      <path d="M9 6l6 6-6 6"></path>
+    </symbol>
+    <symbol id="ico-globe" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M3 12h18M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"></path>
+    </symbol>
+    <symbol id="ico-google" viewBox="0 0 24 24">
+      <path d="M20.5 12.2c0-.7-.1-1.3-.2-1.9H12v3.7h4.8a4.2 4.2 0 0 1-1.8 2.8v2.3h2.9c1.7-1.6 2.6-4 2.6-6.9z"></path>
+      <path d="M12 21c2.4 0 4.4-.8 5.9-2.1l-2.9-2.3c-.8.5-1.8.9-3 .9-2.3 0-4.3-1.6-5-3.7H4v2.4A9 9 0 0 0 12 21z"></path>
+      <path d="M7 13.8a5.4 5.4 0 0 1 0-3.6V7.8H4a9 9 0 0 0 0 8.4l3-2.4z"></path>
+      <path d="M12 6.5c1.3 0 2.5.5 3.4 1.3l2.5-2.5A8.9 8.9 0 0 0 12 3a9 9 0 0 0-8 4.8l3 2.4c.7-2.1 2.7-3.7 5-3.7z"></path>
+    </symbol>
+    <symbol id="ico-apple" viewBox="0 0 24 24">
+      <path d="M16.5 12.6c0-2.1 1.7-3.1 1.8-3.2-1-1.5-2.5-1.7-3-1.7-1.3-.1-2.5.8-3.2.8-.6 0-1.6-.8-2.7-.7-1.4 0-2.7.8-3.4 2-1.5 2.5-.4 6.2 1 8.2.7 1 1.5 2.1 2.6 2 1 0 1.4-.7 2.7-.7 1.2 0 1.6.7 2.7.7 1.1 0 1.8-1 2.5-2 .8-1.1 1.1-2.2 1.1-2.3-.1 0-2.1-.8-2.1-3.1z"></path>
+      <path d="M14.4 6.2c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 2-.5 2.5-1.2z"></path>
+    </symbol>
+    <symbol id="ico-check" viewBox="0 0 24 24">
+      <path d="M5 12.5l4.5 4.5L19 7.5"></path>
+    </symbol>
+    <symbol id="ico-camera" viewBox="0 0 24 24">
+      <path d="M4 8h3l1.5-2h7L17 8h3a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 8z"></path>
+      <circle cx="12" cy="14" r="3.2"></circle>
+    </symbol>
+    <symbol id="ico-user" viewBox="0 0 24 24">
+      <circle cx="12" cy="8.5" r="3.5"></circle>
+      <path d="M5 19.5a7 7 0 0 1 14 0"></path>
+    </symbol>
+    <symbol id="ico-male" viewBox="0 0 24 24">
+      <circle cx="10" cy="14" r="5"></circle>
+      <path d="M13.6 10.4L19 5M15 5h4v4"></path>
+    </symbol>
+    <symbol id="ico-female" viewBox="0 0 24 24">
+      <circle cx="12" cy="9" r="5"></circle>
+      <path d="M12 14v7M9 18h6"></path>
+    </symbol>
+    <symbol id="ico-calendar" viewBox="0 0 24 24">
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2"></rect>
+      <path d="M8 3v4M16 3v4M3.5 10h17"></path>
+    </symbol>
+    <symbol id="ico-bell" viewBox="0 0 24 24">
+      <path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 2h16l-2-2z"></path>
+      <path d="M10 18a2 2 0 0 0 4 0"></path>
+    </symbol>
+    <symbol id="ico-shield-ban" viewBox="0 0 24 24">
+      <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"></path>
+      <path d="M9 9l6 6M15 9l-6 6"></path>
+    </symbol>
+    <symbol id="ico-alert" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M12 8v5M12 16.5h.01"></path>
+    </symbol>
+    <symbol id="ico-wifi-off" viewBox="0 0 24 24">
+      <path d="M3 3l18 18"></path>
+      <path d="M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 4.2-2.6M14.7 10.4A10 10 0 0 1 19 13M12 20h.01"></path>
+    </symbol>
+  </svg>
+
+  <div class="workspace-shell">
+    <!-- Left Collapsible Directory -->
+    <aside class="board-sidebar" id="board-sidebar">
+      <div class="sidebar-top">
+        <span class="sidebar-brand">mekyo · 注册与登录线框</span>
+        <button class="sidebar-toggle-btn" id="sidebar-toggle-btn" type="button" title="折叠/展开目录">☰</button>
+      </div>
+      <div class="sidebar-hint">
+        共 8 组静态画板 / 16 屏（固定 393×852px）。点击下方目录快速定位各状态页面。
+      </div>
+      <ul class="nav-list" id="board-nav-list"></ul>
+    </aside>
+
+    <!-- Main Artboard Stream -->
+    <main class="canvas-main">
+      <!-- Cover Summary Card -->
+      <section class="cover-card">
+        <div class="cover-top">
+          <div>
+            <h1 class="cover-title">mekyo · 注册、登录与新用户建档全链路（0-to-1 MVP 灰阶线框原型）</h1>
+            <p class="cover-sub">极简三方登录（Google + Apple，本期不含手机号登录）· 2 步新用户建档与 18+ 合规拦截 · 14 天注销冷静期</p>
+          </div>
+          <div class="cover-badges">
+            <span class="meta-pill">393 × 852px 锁定</span>
+            <span class="meta-pill">注册/登录合一</span>
+            <span class="meta-pill">Google + Apple (iOS)</span>
+            <span class="meta-pill">18+ 年龄硬校验</span>
+            <span class="meta-pill">14 天注销冷静期</span>
+            <span class="meta-pill">English + Arabic RTL 对照</span>
+          </div>
+        </div>
+        <div class="cover-grid">
+          <div class="cover-box">
+            <h4>1. 全链路覆盖（A01–A08）</h4>
+            <p>冷启动闪屏 → 登录主入口 → 未勾选协议弹窗 / OAuth 授权 → 2 步新用户建档（头像昵称性别 + 生日 18+） → 通知软引导 → 封禁/14 天注销冷静期/互踢/异常 → 阿语 RTL 对照。</p>
+          </div>
+          <div class="cover-box">
+            <h4>2. 合规与防流失细节</h4>
+            <p>本期暂不加手机号登录（零短信成本）；协议默认不勾选，点登录弹快捷确认防流失；iOS 必含 Apple 登录（Android 隐藏）；记住「上次登录方式（Last used）」防老用户误建小号。</p>
+          </div>
+          <div class="cover-box">
+            <h4>3. 三语适配与风控边界</h4>
+            <p>主按钮为土耳其语长词留足水平留白；注销冷静期锁定 14 天可一键撤销；互踢/切号清理 userId 本地缓存防串号（KB-018）；阿语日期/ID/年龄数字豁免翻转（KB-005）。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- A01: Splash & Welcome Sign-In Hub -->
+      <section class="board-section" id="a01" data-board-code="A01" data-board-name="启动闪屏与登录主入口">
+        <div class="board-section-header">
+          <h2 class="board-section-title">
+            <span class="board-id-tag">A01</span>
+            启动闪屏 &amp; 登录/注册聚合主入口
+            <span class="board-state-tag">双机位对照</span>
+          </h2>
+          <p class="board-desc">注册与登录合一：老账号直进首页（S01），新账号自动进入 A03 资料完善。协议勾选框默认不勾选；Apple 登录仅 iOS 展示（本期不含手机号登录）。</p>
+        </div>
+        <div class="frames-row">
+          <!-- A01-A -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">A01-A</span> 启动闪屏（无开屏广告）</span>
+            </div>
+            <div class="phone-frame dark-splash notranslate" translate="no">
+              <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
+              <div class="splash-center">
+                <div class="brand-mark">
+                  <svg class="wf-icon xl"><use href="#ico-wave"></use></svg>
+                </div>
+                <div class="brand-wordmark">mekyo</div>
+                <div class="splash-tagline">Voice Rooms. Real Friends.</div>
+              </div>
+              <div class="splash-footer tabular">v1.0.0</div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+
+          <!-- A01-B -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">A01-B</span> 登录/注册聚合主入口（Google + Apple）</span>
+            </div>
+            <div class="phone-frame notranslate" translate="no">
+              <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
+              <div class="nav-bar">
+                <span></span>
+                <div class="lang-pill">
+                  <svg class="wf-icon sm"><use href="#ico-globe"></use></svg>
+                  <span>EN</span>
+                  <svg class="wf-icon sm"><use href="#ico-chevron-down"></use></svg>
+                </div>
+              </div>
+              <div class="screen-body">
+                <div class="welcome-hero">
+                  <div class="hero-wire-banner">
+                    <div class="brand-mark light">
+                      <svg class="wf-icon lg"><use href="#ico-wave"></use></svg>
+                    </div>
+                    <span class="hero-wire-caption">[Brand Visual / Voice Room Illustration]</span>
+                  </div>
+                  <div class="brand-wordmark" style="font-size:26px;">mekyo</div>
+                  <div class="screen-sub" style="margin-bottom:8px;">Join live voice rooms and meet new friends.</div>
+                </div>
+
+                <div class="btn-stack">
+                  <div class="auth-btn primary">
+                    <svg class="wf-icon"><use href="#ico-google"></use></svg>
+                    <span>Continue with Google</span>
+                  </div>
+                  <div class="auth-btn secondary">
+                    <svg class="wf-icon"><use href="#ico-apple"></use></svg>
+                    <span>Continue with Apple</span>
+                    <span class="ios-note-chip">iOS</span>
+                  </div>
+                </div>
+
+                <div class="consent-row">
+                  <span class="wire-checkbox" aria-label="unchecked"></span>
+                  <span>
+                    I agree to the <span class="text-link">Terms of Service</span> and <span class="text-link">Privacy Policy</span>.
+                  </span>
+                </div>
+                <div class="support-foot">
+                  <span class="text-link" style="font-weight:500;color:#475569;">Trouble signing in?</span>
+                </div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- A02: Consent Guard & OAuth Native Sheet -->
+      <section class="board-section" id="a02" data-board-code="A02" data-board-name="协议确认与三方授权弹窗">
+        <div class="board-section-header">
+          <h2 class="board-section-title">
+            <span class="board-id-tag">A02</span>
+            未勾选协议拦截 &amp; 第三方 OAuth 授权弹窗
+            <span class="board-state-tag">双机位对照</span>
+          </h2>
+          <p class="board-desc">未勾选协议点任一登录按钮时，弹快捷同意框减少回退勾选的转化流失；确认后直接拉起 Google / Apple 原生授权浮层。</p>
+        </div>
+        <div class="frames-row">
+          <!-- A02-A -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">A02-A</span> 未勾选协议快捷确认弹窗</span>
+            </div>
+            <div class="phone-frame notranslate" translate="no">
+              <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
+              <div class="nav-bar">
+                <span></span>
+                <div class="lang-pill"><svg class="wf-icon sm"><use href="#ico-globe"></use></svg><span>EN</span></div>
+              </div>
+              <div class="screen-body" style="opacity:0.35;">
+                <div class="welcome-hero">
+                  <div class="brand-mark light"><svg class="wf-icon lg"><use href="#ico-wave"></use></svg></div>
+                  <div class="brand-wordmark" style="font-size:24px;">mekyo</div>
+                </div>
+                <div class="btn-stack">
+                  <div class="auth-btn primary"><span>Continue with Google</span></div>
+                  <div class="auth-btn secondary"><span>Continue with Apple</span></div>
+                </div>
+              </div>
+
+              <div class="dim-scrim">
+                <div class="wire-dialog">
+                  <h3>Terms &amp; Privacy</h3>
+                  <p>
+                    To continue, please read and agree to our
+                    <span class="text-link">Terms of Service</span> and
+                    <span class="text-link">Privacy Policy</span>.
+                  </p>
+                  <div class="dialog-actions">
+                    <div class="auth-btn primary"><span>Agree &amp; Continue</span></div>
+                    <div class="auth-btn ghost"><span>Cancel</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+
+          <!-- A02-B -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">A02-B</span> Google / Apple 原生授权浮层</span>
+            </div>
+            <div class="phone-frame notranslate" translate="no">
+              <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
+              <div class="nav-bar">
+                <span></span>
+                <div class="lang-pill"><svg class="wf-icon sm"><use href="#ico-globe"></use></svg><span>EN</span></div>
+              </div>
+              <div class="screen-body" style="opacity:0.35;">
+                <div class="welcome-hero">
+                  <div class="brand-mark light"><svg class="wf-icon lg"><use href="#ico-wave"></use></svg></div>
+                  <div class="brand-wordmark" style="font-size:24px;">mekyo</div>
+                </div>
+              </div>
+
+              <div class="dim-scrim bottom">
+                <div class="wire-sheet">
+                  <div class="sheet-handle"></div>
+                  <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                    <svg class="wf-icon"><use href="#ico-google"></use></svg>
+                    <h3 class="sheet-title" style="margin:0;">Choose an account</h3>
+                  </div>
+                  <p class="sheet-sub">to continue to mekyo</p>
+
+                  <div class="oauth-account-row">
+                    <div class="oauth-avatar">OM</div>
+                    <div style="flex:1;min-width:0;">
+                      <div style="font-weight:700;font-size:13.5px;">Omar Khalid</div>
+                      <div style="font-size:11.5px;color:#475569;">omar.khalid@gmail.com</div>
+                    </div>
+                    <svg class="wf-icon sm"><use href="#ico-chevron-right"></use></svg>
+                  </div>
+
+                  <div class="oauth-account-row">
+                    <div class="oauth-avatar" style="background:#64748b;">AK</div>
+                    <div style="flex:1;min-width:0;">
+                      <div style="font-weight:700;font-size:13.5px;">Amina Kaya</div>
+                      <div style="font-size:11.5px;color:#475569;">amina.kaya@gmail.com</div>
+                    </div>
+                    <svg class="wf-icon sm"><use href="#ico-chevron-right"></use></svg>
+                  </div>
+
+                  <div class="oauth-account-row" style="background:#ffffff;border-style:dashed;">
+                    <div class="oauth-avatar" style="background:#e2e8f0;color:#0f172a;">+</div>
+                    <div style="font-weight:600;font-size:13px;">Use another account</div>
+                  </div>
+
+                  <p style="font-size:11px;color:#64748b;margin:12px 0 0;line-height:1.45;">
+                    Google will share your name, email address, and profile photo with mekyo. On iOS Apple Sign-In, Hide My Email is supported.
+                  </p>
+                </div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- A03: New User Profile Setup Step 1/2 -->
+      <section class="board-section" id="a03" data-board-code="A03" data-board-name="新用户建档(1/2)头像昵称性别">
+        <div class="board-section-header">
+          <h2 class="board-section-title">
+            <span class="board-id-tag">A03</span>
+            新用户资料完善（1/2）：头像、昵称与性别
+            <span class="board-state-tag">双机位对照</span>
+          </h2>
+          <p class="board-desc">仅新账号首次注册进入。Google / Apple 授权后默认回填头像与昵称；性别必选且明示注册后不可自行修改（防假女号风控）。</p>
+        </div>
+        <div class="frames-row">
+          <!-- A03-A -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">A03-A</span> 基础信息填写默认态（填完激活 Continue）</span>
+            </div>
+            <div class="phone-frame notranslate" translate="no">
+              <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
+              <div class="nav-bar">
+                <span class="icon-hit-btn"><svg class="wf-icon"><use href="#ico-back"></use></svg></span>
+                <span class="nav-step-pill tabular">Step 1 of 2</span>
+              </div>
+              <div class="screen-body">
+                <h2 class="screen-heading">Create your profile</h2>
+                <p class="screen-sub">Set your photo, nickname, and gender so friends can recognize you.</p>
+
+                <div class="avatar-picker-wrap">
+                  <div class="avatar-circle-lg">
+                    <svg class="wf-icon xl"><use href="#ico-user"></use></svg>
+                    <span class="avatar-cam-badge">
+                      <svg class="wf-icon sm"><use href="#ico-camera"></use></svg>
+                    </span>
+                  </div>
+                  <span style="font-size:12px;color:#475569;font-weight:600;">Add Profile Photo (Optional)</span>
+                </div>
+
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <span class="field-label">Nickname</span>
+                    <span class="field-meta tabular">9 / 20</span>
+                  </div>
+                  <div class="wire-input-box focused">
+                    <span>Layla_KSA</span>
+                    <svg class="wf-icon sm" style="color:#94a3b8;"><use href="#ico-close"></use></svg>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <span class="field-label">Gender</span>
+                    <span class="field-meta">Required</span>
+                  </div>
+                  <div class="gender-grid">
+                    <div class="gender-card">
+                      <svg class="wf-icon lg"><use href="#ico-male"></use></svg>
+                      <span>Male</span>
+                    </div>
+                    <div class="gender-card selected">
+                      <svg class="wf-icon lg"><use href="#ico-female"></use></svg>
+                      <span>Female</span>
+                    </div>
+                  </div>
+                  <div class="field-hint">Gender cannot be changed after setup.</div>
+                </div>
+
+                <div class="spacer"></div>
+                <div class="auth-btn primary"><span>Continue</span></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+
+          <!-- A03-B -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">A03-B</span> 昵称违规校验报错 &amp; 头像选择浮层</span>
+            </div>
+            <div class="phone-frame notranslate" translate="no">
+              <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
+              <div class="nav-bar">
+                <span class="icon-hit-btn"><svg class="wf-icon"><use href="#ico-back"></use></svg></span>
+                <span class="nav-step-pill tabular">Step 1 of 2</span>
+              </div>
+              <div class="screen-body">
+                <h2 class="screen-heading">Create your profile</h2>
+                <p class="screen-sub">Set your photo, nickname, and gender so friends can recognize you.</p>
+
+                <div class="avatar-picker-wrap" style="margin-bottom:14px;">
+                  <div class="avatar-circle-lg">
+                    <svg class="wf-icon xl"><use href="#ico-user"></use></svg>
+                    <span class="avatar-cam-badge"><svg class="wf-icon sm"><use href="#ico-camera"></use></svg></span>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <span class="field-label">Nickname</span>
+                    <span class="field-meta tabular">11 / 20</span>
+                  </div>
+                  <div class="wire-input-box error">
+                    <span>mekyo_admin</span>
+                    <svg class="wf-icon sm" style="color:#b91c1c;"><use href="#ico-alert"></use></svg>
+                  </div>
+                  <div class="field-error-text">
+                    <span>This nickname contains restricted words.</span>
+                  </div>
+                </div>
+
+                <div class="auth-btn disabled" style="margin-top:8px;"><span>Continue</span></div>
+              </div>
+
+              <div class="dim-scrim bottom">
+                <div class="wire-sheet">
+                  <div class="sheet-handle"></div>
+                  <div class="sheet-title" style="text-align:center;margin-bottom:10px;">Upload Profile Photo</div>
+                  <div class="sheet-action-item">Take Photo</div>
+                  <div class="sheet-action-item">Choose from Album</div>
+                  <div class="sheet-action-item muted">Cancel</div>
+                </div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- A04: New User Profile Setup Step 2/2 (Birthday 18+ & Country) -->
+      <section class="board-section" id="a04" data-board-code="A04" data-board-name="新用户建档(2/2)生日18+与地区">
+        <div class="board-section-header">
+          <h2 class="board-section-title">
+            <span class="board-id-tag">A04</span>
+            新用户资料完善（2/2）：生日（18+ 校验）与国家/地区
+            <span class="board-state-tag">双机位对照</span>
+          </h2>
+          <p class="board-desc">硬性校验满 18 周岁才允许建档（满足 App Store / Google Play 社交审核）；邀请码设为选填（Optional）不阻断新客转化。</p>
+        </div>
+        <div class="frames-row">
+          <!-- A04-A -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">A04-A</span> 生日滚轮 + 国家/地区 + 选填邀请码</span>
+            </div>
+            <div class="phone-frame notranslate" translate="no">
+              <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
+              <div class="nav-bar">
+                <span class="icon-hit-btn"><svg class="wf-icon"><use href="#ico-back"></use></svg></span>
+                <span class="nav-step-pill tabular">Step 2 of 2</span>
+              </div>
+              <div class="screen-body">
+                <h2 class="screen-heading">Almost there</h2>
+                <p class="screen-sub">Confirm your birthday and region to personalize voice rooms.</p>
+
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <span class="field-label">Birthday</span>
+                    <span class="field-meta tabular">Age: 25</span>
+                  </div>
+                  <div class="wire-input-box focused">
+                    <span style="display:inline-flex;align-items:center;gap:8px;">
+                      <svg class="wf-icon sm"><use href="#ico-calendar"></use></svg>
+                      <span class="tabular">May 14, 2001</span>
+                    </span>
+                    <svg class="wf-icon sm"><use href="#ico-chevron-down"></use></svg>
+                  </div>
+                  <div class="wheel-picker-wire tabular">
+                    <div class="wheel-col">
+                      <span>April</span>
+                      <span class="active-val">May</span>
+                      <span>June</span>
+                    </div>
+                    <div class="wheel-col">
+                      <span>13</span>
+                      <span class="active-val">14</span>
+                      <span>15</span>
+                    </div>
+                    <div class="wheel-col">
+                      <span>2000</span>
+                      <span class="active-val">2001</span>
+                      <span>2002</span>
+                    </div>
+                  </div>
+                  <div class="field-hint">You must be 18 or older to use mekyo.</div>
+                </div>
+
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <span class="field-label">Country / Region</span>
+                    <span class="field-meta">Auto-detected</span>
+                  </div>
+                  <div class="wire-input-box">
+                    <span>Saudi Arabia</span>
+                    <svg class="wf-icon sm"><use href="#ico-chevron-right"></use></svg>
+                  </div>
+                </div>
+
+                <div class="field-group" style="margin-bottom:10px;">
+                  <div class="field-label-row">
+                    <span class="field-label">Invitation Code</span>
+                    <span class="field-meta">Optional</span>
+                  </div>
+                  <div class="wire-input-box">
+                    <span class="wire-placeholder">Enter code if you have one</span>
+                  </div>
+                </div>
+
+                <div class="spacer"></div>
+                <div class="auth-btn primary"><span>Get Started</span></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+
+          <!-- A04-B -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">A04-B</span> 未满 18 周岁强拦截弹窗</span>
+            </div>
+            <div class="phone-frame notranslate" translate="no">
+              <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
+              <div class="nav-bar">
+                <span class="icon-hit-btn"><svg class="wf-icon"><use href="#ico-back"></use></svg></span>
+                <span class="nav-step-pill tabular">Step 2 of 2</span>
+              </div>
+              <div class="screen-body" style="opacity:0.35;">
+                <h2 class="screen-heading">Almost there</h2>
+                <div class="field-group">
+                  <div class="field-label-row"><span class="field-label">Birthday</span><span class="field-meta tabular">Age: 16</span></div>
+                  <div class="wire-input-box error"><span class="tabular">Aug 09, 2010</span></div>
+                </div>
+              </div>
+
+              <div class="dim-scrim">
+                <div class="wire-dialog" style="text-align:center;">
+                  <div class="state-circle-icon danger" style="width:52px;height:52px;margin:0 auto 12px;">
+                    <span class="tabular" style="font-weight:800;font-size:15px;">18+</span>
+                  </div>
+                  <h3>Age Requirement</h3>
+                  <p>
+                    Sorry, you must be at least 18 years old to join mekyo. Your account could not be created.
+                  </p>
+                  <div class="dialog-actions">
+                    <div class="auth-btn primary"><span>Got It</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- A05: Notification Pre-Prompt & Returning User Last-Used -->
+      <section class="board-section" id="a05" data-board-code="A05" data-board-name="通知权限引导与老用户记忆">
+        <div class="board-section-header">
+          <h2 class="board-section-title">
+            <span class="board-id-tag">A05</span>
+            通知权限前置软引导 &amp; 老用户「上次登录方式」记忆态
+            <span class="board-state-tag">双机位对照</span>
+          </h2>
+          <p class="board-desc">新客建档完成进首页前先给软引导提升推送开启率；重装或登出回登录页时，按设备记忆展示 Last used 角标防老用户点错渠道误建小号。</p>
+        </div>
+        <div class="frames-row">
+          <!-- A05-A -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">A05-A</span> 通知权限软引导（Pre-Permission Primer）</span>
+            </div>
+            <div class="phone-frame notranslate" translate="no">
+              <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
+              <div class="nav-bar"><span></span><span></span></div>
+              <div class="screen-body">
+                <div class="center-state-box">
+                  <div class="state-circle-icon">
+                    <svg class="wf-icon xl"><use href="#ico-bell"></use></svg>
+                  </div>
+                  <h2 class="screen-heading" style="font-size:22px;margin-top:0;">Turn on notifications</h2>
+                  <p class="screen-sub" style="max-width:290px;">
+                    Get notified when friends invite you to a voice room, send messages, or go live.
+                  </p>
+
+                  <div class="info-kv-card">
+                    <div class="kv-row">
+                      <span class="kv-val">Room Invites</span>
+                      <span class="kv-key">Join friends in 1 tap</span>
+                    </div>
+                    <div class="kv-row">
+                      <span class="kv-val">Direct Messages</span>
+                      <span class="kv-key">Never miss a reply</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="btn-stack">
+                  <div class="auth-btn primary"><span>Enable Notifications</span></div>
+                  <div class="auth-btn ghost"><span>Maybe Later</span></div>
+                </div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+
+          <!-- A05-B -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">A05-B</span> 老用户回流：Last used 记忆标识态</span>
+            </div>
+            <div class="phone-frame notranslate" translate="no">
+              <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
+              <div class="nav-bar">
+                <span></span>
+                <div class="lang-pill">
+                  <svg class="wf-icon sm"><use href="#ico-globe"></use></svg>
+                  <span>EN</span>
+                  <svg class="wf-icon sm"><use href="#ico-chevron-down"></use></svg>
+                </div>
+              </div>
+              <div class="screen-body">
+                <div class="welcome-hero">
+                  <div class="brand-mark light">
+                    <svg class="wf-icon lg"><use href="#ico-wave"></use></svg>
+                  </div>
+                  <div class="brand-wordmark" style="font-size:24px;">Welcome back</div>
+                  <div class="screen-sub" style="margin-bottom:6px;">Sign in with your previous method to keep your coins and level.</div>
+                </div>
+
+                <div class="btn-stack">
+                  <div class="auth-btn primary">
+                    <span class="last-used-badge">Last used</span>
+                    <svg class="wf-icon"><use href="#ico-google"></use></svg>
+                    <span>Continue with Google</span>
+                  </div>
+                  <div class="auth-btn secondary">
+                    <svg class="wf-icon"><use href="#ico-apple"></use></svg>
+                    <span>Continue with Apple</span>
+                    <span class="ios-note-chip">iOS</span>
+                  </div>
+                </div>
+
+                <div class="consent-row">
+                  <span class="wire-checkbox checked">
+                    <svg class="wf-icon sm"><use href="#ico-check"></use></svg>
+                  </span>
+                  <span>
+                    I agree to the <span class="text-link">Terms of Service</span> and <span class="text-link">Privacy Policy</span>.
+                  </span>
+                </div>
+                <div class="support-foot">
+                  <span class="text-link" style="font-weight:500;color:#475569;">Trouble signing in?</span>
+                </div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- A06: Account Risk & Lifecycle Interceptions -->
+      <section class="board-section" id="a06" data-board-code="A06" data-board-name="风控封禁、14天注销冷静期与互踢">
+        <div class="board-section-header">
+          <h2 class="board-section-title">
+            <span class="board-id-tag">A06</span>
+            账号风控与生命周期拦截：封禁、14 天注销冷静期与多端互踢
+            <span class="board-state-tag">双机位对照</span>
+          </h2>
+          <p class="board-desc">封禁页必须透出 User ID 一键复制与客服申诉入口；注销冷静期已锁定 14 天，期内重新登录可一键撤销恢复；多端互踢下线时必须清空旧账号 userId 维度缓存（KB-018）。</p>
+        </div>
+        <div class="frames-row">
+          <!-- A06-A -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">A06-A</span> 账号封禁 / 冻结拦截页</span>
+            </div>
+            <div class="phone-frame notranslate" translate="no">
+              <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
+              <div class="nav-bar"><span></span><span></span></div>
+              <div class="screen-body">
+                <div class="center-state-box">
+                  <div class="state-circle-icon danger">
+                    <svg class="wf-icon xl"><use href="#ico-shield-ban"></use></svg>
+                  </div>
+                  <h2 class="screen-heading" style="font-size:21px;margin-top:0;">Account Suspended</h2>
+                  <p class="screen-sub" style="margin-bottom:8px;">
+                    Your account has been suspended for violating our Community Guidelines.
+                  </p>
+
+                  <div class="info-kv-card">
+                    <div class="kv-row">
+                      <span class="kv-key">User ID</span>
+                      <span class="kv-val tabular ltr-exempt">4350032 <span class="copy-mini-pill">Copy</span></span>
+                    </div>
+                    <div class="kv-row">
+                      <span class="kv-key">Reason</span>
+                      <span class="kv-val">Harassment / Abuse</span>
+                    </div>
+                    <div class="kv-row">
+                      <span class="kv-key">Ends At</span>
+                      <span class="kv-val tabular ltr-exempt">Dec 15, 2026 12:00 UTC+3</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="btn-stack">
+                  <div class="auth-btn primary"><span>Contact Support</span></div>
+                  <div class="auth-btn secondary"><span>Switch Account</span></div>
+                </div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+
+          <!-- A06-B -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">A06-B</span> 14 天注销冷静期恢复弹窗 &amp; 多端互踢弹窗</span>
+            </div>
+            <div class="phone-frame notranslate" translate="no">
+              <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
+              <div class="dual-dialog-stage">
+                <!-- Case 1: 14-Day Pending Deletion -->
+                <div class="wire-dialog">
+                  <span class="dialog-case-tag">Case 1 · 14-Day Deletion Cooldown</span>
+                  <h3>Account Pending Deletion</h3>
+                  <p style="margin-bottom:14px;">
+                    Your account is in a <strong class="tabular">14-day</strong> deletion cooldown and will be permanently deleted on <strong class="tabular">Dec 16, 2026</strong>. Cancel the request to sign in now.
+                  </p>
+                  <div class="dialog-actions">
+                    <div class="auth-btn primary" style="min-height:42px;font-size:13px;"><span>Cancel Deletion &amp; Sign In</span></div>
+                    <div class="auth-btn ghost" style="min-height:36px;"><span>Exit</span></div>
+                  </div>
+                </div>
+
+                <!-- Case 2: Kicked on Another Device -->
+                <div class="wire-dialog">
+                  <span class="dialog-case-tag">Case 2 · Multi-Device Conflict</span>
+                  <h3>Signed Out</h3>
+                  <p style="margin-bottom:14px;">
+                    Your account was signed in on another device. If this wasn't you, please sign in again and check your account security.
+                  </p>
+                  <div class="dialog-actions">
+                    <div class="auth-btn primary" style="min-height:42px;font-size:13px;"><span>Sign In Again</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- A07: Network & OAuth Failure Fallbacks -->
+      <section class="board-section" id="a07" data-board-code="A07" data-board-name="断网重试与三方授权失败">
+        <div class="board-section-header">
+          <h2 class="board-section-title">
+            <span class="board-id-tag">A07</span>
+            异常兜底：弱网/断网重试 &amp; 第三方授权失败
+            <span class="board-state-tag">双机位对照</span>
+          </h2>
+          <p class="board-desc">覆盖海外弱网环境与 Google Play Services / Apple 授权中断兜底，提供明确重试与客服出口避免卡死。</p>
+        </div>
+        <div class="frames-row">
+          <!-- A07-A -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">A07-A</span> 网络异常 / 连接超时重试态</span>
+            </div>
+            <div class="phone-frame notranslate" translate="no">
+              <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">No Service</span></div>
+              <div class="nav-bar">
+                <span class="icon-hit-btn"><svg class="wf-icon"><use href="#ico-back"></use></svg></span>
+                <span></span>
+              </div>
+              <div class="screen-body">
+                <div class="center-state-box">
+                  <div class="state-circle-icon">
+                    <svg class="wf-icon xl"><use href="#ico-wifi-off"></use></svg>
+                  </div>
+                  <h2 class="screen-heading" style="font-size:21px;margin-top:0;">Connection Failed</h2>
+                  <p class="screen-sub" style="max-width:270px;">
+                    Unable to reach mekyo right now. Please check your internet connection and try again.
+                  </p>
+                </div>
+
+                <div class="btn-stack">
+                  <div class="auth-btn primary"><span>Retry</span></div>
+                  <div class="auth-btn ghost"><span>Contact Support</span></div>
+                </div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+
+          <!-- A07-B -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">A07-B</span> 第三方授权失败重试弹窗</span>
+            </div>
+            <div class="phone-frame notranslate" translate="no">
+              <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
+              <div class="nav-bar"><span></span><span></span></div>
+              <div class="screen-body" style="opacity:0.35;">
+                <div class="welcome-hero">
+                  <div class="brand-mark light"><svg class="wf-icon lg"><use href="#ico-wave"></use></svg></div>
+                  <div class="brand-wordmark" style="font-size:24px;">mekyo</div>
+                </div>
+              </div>
+
+              <div class="dim-scrim">
+                <div class="wire-dialog" style="text-align:center;">
+                  <div class="state-circle-icon" style="width:52px;height:52px;margin:0 auto 12px;">
+                    <svg class="wf-icon lg"><use href="#ico-alert"></use></svg>
+                  </div>
+                  <h3>Unable to Sign In</h3>
+                  <p>
+                    Google sign-in was cancelled or couldn't be completed. Please try again or contact support if the issue persists.
+                  </p>
+                  <div class="dialog-actions">
+                    <div class="auth-btn primary"><span>Try Again</span></div>
+                    <div class="auth-btn secondary"><span>Contact Support</span></div>
+                    <div class="auth-btn ghost"><span>Cancel</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- A08: Arabic RTL Mirror & LTR Exemptions -->
+      <section class="board-section" id="a08" data-board-code="A08" data-board-name="阿语 RTL 镜像与豁免对照">
+        <div class="board-section-header">
+          <h2 class="board-section-title">
+            <span class="board-id-tag">A08</span>
+            阿拉伯语 RTL 镜像与数字/日期豁免对照屏
+            <span class="board-state-tag">双机位对照</span>
+          </h2>
+          <p class="board-desc">严格遵循 KB-005：返回箭头与右向指示箭头水平翻转、语言胶囊与协议框镜像；但品牌名（mekyo）、年龄（18+）、日期数字与 User ID 强制 LTR 豁免。</p>
+        </div>
+        <div class="frames-row">
+          <!-- A08-A -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">A08-A</span> 阿语登录主入口（RTL 全页镜像）</span>
+            </div>
+            <div class="phone-frame notranslate" dir="rtl" translate="no">
+              <div class="status-bar" dir="ltr"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
+              <div class="nav-bar">
+                <span></span>
+                <div class="lang-pill">
+                  <svg class="wf-icon sm"><use href="#ico-globe"></use></svg>
+                  <span>العربية</span>
+                  <svg class="wf-icon sm"><use href="#ico-chevron-down"></use></svg>
+                </div>
+              </div>
+              <div class="screen-body">
+                <div class="welcome-hero">
+                  <div class="hero-wire-banner">
+                    <div class="brand-mark light">
+                      <svg class="wf-icon lg"><use href="#ico-wave"></use></svg>
+                    </div>
+                    <span class="hero-wire-caption ltr-exempt">mekyo · RTL Visual</span>
+                  </div>
+                  <div class="brand-wordmark ltr-exempt" style="font-size:26px;">mekyo</div>
+                  <div class="screen-sub" style="margin-bottom:8px;">انضم إلى غرف الصوت وتعرف على أصدقاء جدد.</div>
+                </div>
+
+                <div class="btn-stack">
+                  <div class="auth-btn primary">
+                    <svg class="wf-icon"><use href="#ico-google"></use></svg>
+                    <span>المتابعة عبر Google</span>
+                  </div>
+                  <div class="auth-btn secondary">
+                    <svg class="wf-icon"><use href="#ico-apple"></use></svg>
+                    <span>المتابعة عبر Apple</span>
+                  </div>
+                </div>
+
+                <div class="consent-row">
+                  <span class="wire-checkbox"></span>
+                  <span>
+                    أوافق على <span class="text-link">شروط الخدمة</span> و<span class="text-link">سياسة الخصوصية</span>.
+                  </span>
+                </div>
+                <div class="support-foot">
+                  <span class="text-link" style="font-weight:500;color:#475569;">تواجه مشكلة في تسجيل الدخول؟</span>
+                </div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+
+          <!-- A08-B -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">A08-B</span> 阿语建档页 Step 2/2（RTL 与数字豁免对照）</span>
+            </div>
+            <div class="phone-frame notranslate" dir="rtl" translate="no">
+              <div class="status-bar" dir="ltr"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
+              <div class="nav-bar">
+                <span class="icon-hit-btn"><svg class="wf-icon rtl-flip"><use href="#ico-back"></use></svg></span>
+                <span class="nav-step-pill tabular">الخطوة 2 من 2</span>
+              </div>
+              <div class="screen-body">
+                <h2 class="screen-heading">أوشكت على الانتهاء</h2>
+                <p class="screen-sub">أكّد تاريخ ميلادك ومنطقتك لتخصيص غرف الصوت.</p>
+
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <span class="field-label">تاريخ الميلاد</span>
+                    <span class="field-meta tabular">العمر: <span class="ltr-exempt">25</span></span>
+                  </div>
+                  <div class="wire-input-box focused">
+                    <span style="display:inline-flex;align-items:center;gap:8px;">
+                      <svg class="wf-icon sm"><use href="#ico-calendar"></use></svg>
+                      <span class="tabular ltr-exempt">2001 / 05 / 14</span>
+                    </span>
+                    <svg class="wf-icon sm"><use href="#ico-chevron-down"></use></svg>
+                  </div>
+                  <div class="field-hint">يجب أن يكون عمرك <strong class="tabular ltr-exempt">18+</strong> لاستخدام <span class="ltr-exempt">mekyo</span>.</div>
+                </div>
+
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <span class="field-label">الدولة / المنطقة</span>
+                    <span class="field-meta">تلقائي</span>
+                  </div>
+                  <div class="wire-input-box">
+                    <span>المملكة العربية السعودية</span>
+                    <svg class="wf-icon sm rtl-flip"><use href="#ico-chevron-right"></use></svg>
+                  </div>
+                </div>
+
+                <div class="field-group" style="margin-bottom:10px;">
+                  <div class="field-label-row">
+                    <span class="field-label">رمز الدعوة</span>
+                    <span class="field-meta">اختياري</span>
+                  </div>
+                  <div class="wire-input-box">
+                    <span class="wire-placeholder">أدخل الرمز إن وجد</span>
+                  </div>
+                </div>
+
+                <div class="rtl-exempt-callout ltr-exempt">
+                  <strong>RTL Exemption Checklist (LTR Locked):</strong>
+                  1. Brand wordmark (mekyo) stays LTR.<br>
+                  2. Dates (2001/05/14), age (18+), IDs &amp; UTC+3 stay LTR.<br>
+                  3. Back arrow &amp; list chevron flip horizontally.
+                </div>
+
+                <div class="spacer"></div>
+                <div class="auth-btn primary"><span>ابدأ الآن</span></div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

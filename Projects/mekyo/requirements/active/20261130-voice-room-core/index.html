@@ -6,7 +6,7 @@
   <title>mekyo · 语音房核心全链路（0-to-1 MVP 线框原型）</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/style.css">
-</head>
+<!-- html-visual-editor apply --><script src=".visual-editor/ve-apply.js" defer=""></script><!-- /html-visual-editor apply --></head>
 <body>
   <!-- Inline SVG Wireframe Icon Sprite (Zero Emoji, Zero External Dependencies) -->
   <svg style="display:none" aria-hidden="true">
@@ -81,7 +81,7 @@
     </symbol>
   </svg>
 
-  <div class="workspace-shell">
+  <div class="workspace-shell" data-ve-tx="0" data-ve-ty="0">
     <!-- Left Collapsible Directory -->
     <aside class="board-sidebar" id="board-sidebar">
       <div class="sidebar-top">
@@ -95,9 +95,98 @@
     </aside>
 
     <!-- Main Artboard Stream -->
-    <main class="canvas-main">
+    <main class="canvas-main" data-ve-tx="0" data-ve-ty="0" style="position: relative;">
       <!-- Cover Card -->
-      <section class="cover-card">
+      <section class="board-section" id="s01" data-board-code="S01" data-board-name="首页房间瀑布流与列表">
+        <div class="board-section-header">
+          <h2 class="board-section-title">
+            <span class="board-id-tag">S01</span>
+            首页房间瀑布流 &amp; 分类列表
+            
+          </h2>
+          
+        </div>
+        <div class="frames-row" style="transform: translate(1px, 0px);" data-ve-tx="1" data-ve-ty="0">
+          <div class="frame-unit">
+            <div class="frame-caption"></div>
+            <div class="phone-frame notranslate" translate="no">
+              <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
+              <div class="light-header" style="justify-content: space-between; transform: translate(0px, -1px);" data-ve-tx="0" data-ve-ty="-1">
+                <div class="s01-header-tabs">
+                  <span class="filter-tab active" style="transform: translate(66px, 0px);" data-ve-tx="66" data-ve-ty="0">Popular</span>
+                  <span class="filter-tab" style="transform: translate(-69px, 0px);" data-ve-tx="-69" data-ve-ty="0">Realated</span>
+                </div>
+                <div class="my-room-btn" style="width:34px;height:34px;padding:0;justify-content:center;" title="My Room">
+                  <span style="transform: scale(1.3);" data-ve-scale="1.3">+</span>
+                </div>
+              </div>
+              <div style="flex:1;display:flex;flex-direction:column;min-height:0;">
+                <div class="ranking-entry-row">
+                  <div class="ranking-entry-card" style="width: 100px; height: 66px; transform: translate(19px, 1px);" data-ve-tx="19" data-ve-ty="1">
+                    <div class="ranking-entry-left">
+                      <span class="ranking-entry-ico" style="transform: translate(31px, -5px);" data-ve-tx="31" data-ve-ty="-5"></span>
+                      <span class="ranking-entry-name" style="transform: translate(-6px, 14px); width: 52px;" data-ve-tx="-6" data-ve-ty="14">Charm</span>
+                    </div>
+                    
+                  </div>
+                  
+                  
+                <div class="ranking-entry-card" style="width: 98px; height: 66px; transform: translate(4px, 1px);" data-ve-tx="4" data-ve-ty="1">
+                    <div class="ranking-entry-left">
+                      <span class="ranking-entry-ico" style="transform: translate(27px, -6px);" data-ve-tx="27" data-ve-ty="-6"></span>
+                      
+                    </div>
+                    
+                  </div><div class="ranking-entry-card" style="width: 93px; height: 66px; transform: translate(-11px, 1px);" data-ve-tx="-11" data-ve-ty="1">
+                    <div class="ranking-entry-left">
+                      <span class="ranking-entry-ico" style="transform: translate(28px, -6px);" data-ve-tx="28" data-ve-ty="-6"></span>
+                      <span class="ranking-entry-name" style="transform: translate(-7px, 14px); height: 16px;" data-ve-tx="-7" data-ve-ty="14">Room</span>
+                    </div>
+                    
+                  </div></div>
+                <div class="room-tag-tabs">
+                  <span class="room-tag-pill active" style="transform: translate(6px, 0px);" data-ve-tx="6" data-ve-ty="0">Hot</span>
+                  <span class="room-tag-pill" style="transform: translate(8px, 0px);" data-ve-tx="8" data-ve-ty="0">Followed</span>
+                  
+                </div>
+                <div class="waterfall-grid">
+                  <div class="room-wf-card">
+                    <div class="room-wf-cover" style="transform: scale(1.05);" data-ve-scale="1.05">[Room Cover]<span class="online-badge tabular" style="transform: translate(4px, 98px);" data-ve-tx="4" data-ve-ty="98"><svg class="wf-icon sm"><use href="#ico-users"></use></svg>128</span></div>
+                    <div class="room-wf-foot"><span class="room-wf-name" data-ve-tx="0" data-ve-ty="0">rooms name</span></div>
+                  </div>
+                  <div class="room-wf-card">
+                    <div class="room-wf-cover">[Room Cover]<span class="online-badge tabular" style="transform: translate(3px, 97px);" data-ve-tx="3" data-ve-ty="97"><svg class="wf-icon sm"><use href="#ico-users"></use></svg>94</span></div>
+                    <div class="room-wf-foot"><span class="room-wf-name">Istanbul Night Chill</span></div>
+                  </div>
+                  <div class="room-wf-card">
+                    <div class="room-wf-cover">[Room Cover]<span class="online-badge tabular" style="transform: translate(3px, 98px);" data-ve-tx="3" data-ve-ty="98"><svg class="wf-icon sm"><use href="#ico-users"></use></svg>67</span></div>
+                    <div class="room-wf-foot"><span class="room-wf-name">Riyadh Majlis 24/7</span></div>
+                  </div>
+                  <div class="room-wf-card">
+                    <div class="room-wf-cover">[Room Cover]<span class="online-badge tabular" style="transform: translate(2px, 96px);" data-ve-tx="2" data-ve-ty="96"><svg class="wf-icon sm"><use href="#ico-users"></use></svg>52</span></div>
+                    <div class="room-wf-foot"><span class="room-wf-name">Golden Friends Hub</span></div>
+                  </div>
+                  <div class="room-wf-card">
+                    <div class="room-wf-cover">[Room Cover]<span class="online-badge tabular" style="transform: translate(5px, 98px);" data-ve-tx="5" data-ve-ty="98"><svg class="wf-icon sm"><use href="#ico-users"></use></svg>31</span></div>
+                    <div class="room-wf-foot"><span class="room-wf-name">Ankara Tea Talk</span></div>
+                  </div>
+                  <div class="room-wf-card">
+                    <div class="room-wf-cover">[Room Cover]</div>
+                    <div class="room-wf-foot"><span class="room-wf-name">Late Night Vibes</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="bottom-tabbar">
+                <div class="tab-item active"><span>Home</span></div>
+                <div class="tab-item"><span>Messages</span></div>
+                <div class="tab-item"><span>Me</span></div>
+              </div>
+              <div class="home-indicator"></div>
+              <svg xmlns="http://www.w3.org/2000/svg" t="1796098496191" class="icon" viewBox="0 0 1024 1024" version="1.1" p-id="1832" style="width: 18px; height: 18px; flex-shrink: 0; display: inline-block; vertical-align: middle; position: absolute; left: 306px; top: 58px; z-index: 999; transform: translate(1px, -3px);" data-ve-tx="1" data-ve-ty="-3"><path d="M782.165333 701.724444a369.777778 369.777778 0 1 0-80.440889 80.440889l111.388445 111.388445a56.888889 56.888889 0 0 0 80.440889-80.440889l-111.388445-111.388445z m-117.589333-399.189333Q739.555556 377.514667 739.555556 483.555556q0 106.040889-74.979556 181.020444Q589.596444 739.555556 483.555556 739.555556q-106.040889 0-181.020445-74.979556Q227.555556 589.596444 227.555556 483.555556q0-106.040889 74.979555-181.020445Q377.514667 227.555556 483.555556 227.555556q106.040889 0 181.020444 74.979555z" fill="#3A3A3A" p-id="1833"></path></svg>
+            <div id="txt-mx4foof7-ock" style="position: absolute; inset: 120px auto auto 24px; margin: 0px; padding: 2px 6px; min-width: 24px; font-size: 12px; font-weight: 700; line-height: 1.4; color: rgb(17, 24, 39); white-space: pre-wrap; z-index: 1000; transform: translate(140px, 20px);" data-ve-tx="140" data-ve-ty="20">Wealth</div></div>
+          </div>
+        </div>
+      </section><section class="cover-card" style="display: none;" data-ve-hidden="true">
         <div class="cover-top">
           <div>
             <h1 class="cover-title">mekyo · 语音房核心全链路（0-to-1 MVP 灰阶线框原型）</h1>
@@ -128,73 +217,7 @@
       </section>
 
       <!-- S01: Home Waterfall & Room List -->
-      <section class="board-section" id="s01" data-board-code="S01" data-board-name="首页房间瀑布流与列表">
-        <div class="board-section-header">
-          <h2 class="board-section-title">
-            <span class="board-id-tag">S01</span>
-            首页房间瀑布流 &amp; 分类列表
-            <span class="board-state-tag">Hot / New / Following + My Room</span>
-          </h2>
-          <p class="board-desc">覆盖：房间搜索入口、一人固定一房（My Room）、热门/新/我的关注切换、双列瀑布流（房间封面 + 实时在线人数 + 房间名称）。</p>
-        </div>
-        <div class="frames-row" data-ve-tx="0" data-ve-ty="0">
-          <div class="frame-unit">
-            <div class="frame-caption"><span>S01 · Home Room Waterfall (Default Hot)</span><span class="tabular">393×852</span></div>
-            <div class="phone-frame" translate="no">
-              <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
-              <div class="light-header" data-ve-tx="0" data-ve-ty="0">
-                <div class="search-trigger" style="display: none;" data-ve-hidden="true">
-                  <svg class="wf-icon"><use href="#ico-search"></use></svg>
-                  <span>Search Room ID or User ID</span>
-                </div>
-                <div class="my-room-btn" style="transform: translate(317px, 1px);" data-ve-tx="317" data-ve-ty="1">
-                  <svg class="wf-icon sm" style="display: none;" data-ve-hidden="true"><use href="#ico-mic"></use></svg>
-                  <span>+</span>
-                </div>
-              </div>
-              <div style="flex:1;display:flex;flex-direction:column;min-height:0;">
-                <div class="filter-tabs">
-                  <span class="filter-tab active" style="transform: translate(0px, -50px);" data-ve-tx="0" data-ve-ty="-50">热门</span>
-                  <span class="filter-tab" style="transform: translate(0px, -49px);" data-ve-tx="0" data-ve-ty="-49">新</span>
-                  <span class="filter-tab" style="transform: translate(4px, -49px); display: none;" data-ve-tx="4" data-ve-ty="-49" data-ve-hidden="true">关注</span>
-                </div>
-                <div class="waterfall-grid">
-                  <div class="room-wf-card">
-                    <div class="room-wf-cover">[Room Cover]<span class="online-badge tabular" style="transform: translate(4px, 98px);" data-ve-tx="4" data-ve-ty="98"><svg class="wf-icon sm"><use href="#ico-users"></use></svg>128</span></div>
-                    <div class="room-wf-foot"><span class="room-wf-name" data-ve-tx="0" data-ve-ty="0">Desert Lounge</span></div>
-                  </div>
-                  <div class="room-wf-card">
-                    <div class="room-wf-cover">[Room Cover]<span class="online-badge tabular" style="transform: translate(3px, 97px);" data-ve-tx="3" data-ve-ty="97"><svg class="wf-icon sm"><use href="#ico-users"></use></svg>94</span></div>
-                    <div class="room-wf-foot"><span class="room-wf-name">Istanbul Night Chill</span></div>
-                  </div>
-                  <div class="room-wf-card">
-                    <div class="room-wf-cover">[Room Cover]<span class="online-badge tabular" style="transform: translate(3px, 98px);" data-ve-tx="3" data-ve-ty="98"><svg class="wf-icon sm"><use href="#ico-users"></use></svg>67</span></div>
-                    <div class="room-wf-foot"><span class="room-wf-name">Riyadh Majlis 24/7</span></div>
-                  </div>
-                  <div class="room-wf-card">
-                    <div class="room-wf-cover">[Room Cover]<span class="online-badge tabular" style="transform: translate(2px, 96px);" data-ve-tx="2" data-ve-ty="96"><svg class="wf-icon sm"><use href="#ico-users"></use></svg>52</span></div>
-                    <div class="room-wf-foot"><span class="room-wf-name">Golden Friends Hub</span></div>
-                  </div>
-                  <div class="room-wf-card">
-                    <div class="room-wf-cover">[Room Cover]<span class="online-badge tabular" style="transform: translate(5px, 98px);" data-ve-tx="5" data-ve-ty="98"><svg class="wf-icon sm"><use href="#ico-users"></use></svg>31</span></div>
-                    <div class="room-wf-foot"><span class="room-wf-name">Ankara Tea Talk</span></div>
-                  </div>
-                  <div class="room-wf-card">
-                    <div class="room-wf-cover">[Room Cover]<span class="online-badge tabular" style="transform: translate(-1px, 0px);" data-ve-tx="-1" data-ve-ty="0"><svg class="wf-icon sm"><use href="#ico-users"></use></svg>18</span></div>
-                    <div class="room-wf-foot"><span class="room-wf-name">Late Night Vibes</span></div>
-                  </div>
-                </div>
-              </div>
-              <div class="bottom-tabbar">
-                <div class="tab-item active"><span>Rooms</span></div>
-                <div class="tab-item"><span>Messages</span></div>
-                <div class="tab-item"><span>Me</span></div>
-              </div>
-              <div class="home-indicator"></div>
-            </div>
-          </div>
-        </div>
-      </section>
+      
 
       <!-- S02: Search Page -->
       <section class="board-section" id="s02" data-board-code="S02" data-board-name="房间/用户 ID 搜索页">
@@ -202,14 +225,14 @@
           <h2 class="board-section-title">
             <span class="board-id-tag">S02</span>
             房间 ID / 用户 ID 精准搜索页
-            <span class="board-state-tag">匹配结果态 + 无结果空态对照</span>
+            
           </h2>
-          <p class="board-desc">覆盖：支持输入房间 ID 或用户 ID 检索，分组展示匹配房间（一键 Join）与匹配用户（一键 Follow），底部附无结果空态样式。</p>
+          
         </div>
-        <div class="frames-row">
+        <div class="frames-row" data-ve-tx="0" data-ve-ty="0">
           <div class="frame-unit">
-            <div class="frame-caption"><span>S02 · Search by Room ID / User ID</span><span class="tabular">393×852</span></div>
-            <div class="phone-frame" translate="no">
+            <div class="frame-caption"></div>
+            <div class="phone-frame notranslate" translate="no">
               <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
               <div class="light-header">
                 <div class="search-trigger" style="border-color:#0f172a;color:#0f172a;font-weight:600;">
@@ -225,18 +248,18 @@
                     <div class="avatar-wire sq">Cover</div>
                     <div class="row-meta">
                       <div class="row-title">Desert Lounge</div>
-                      <div class="row-sub tabular">Room ID: 4350032 · 26 online</div>
+                      <div class="row-sub tabular">Room ID: 4350032 </div>
                     </div>
                     <div class="wire-btn solid">Join</div>
                   </div>
                 </div>
-                <div class="search-section-box">
+                <div class="search-section-box" data-ve-tx="0" data-ve-ty="0">
                   <div class="sec-label">Users (2)</div>
                   <div class="result-row">
                     <div class="avatar-wire">HK</div>
                     <div class="row-meta">
-                      <div class="row-title">Hamad_KSA <span class="mp-pill tabular">Lv.16</span></div>
-                      <div class="row-sub tabular">ID: 4350032 · In Room</div>
+                      <div class="row-title" data-ve-tx="0" data-ve-ty="0">Hamad_KSA <span class="mp-pill tabular">Lv.16</span></div>
+                      <div class="row-sub tabular" data-ve-tx="0" data-ve-ty="0">ID: 4350032 </div>
                     </div>
                     <div class="wire-btn">+ Follow</div>
                   </div>
@@ -244,22 +267,22 @@
                     <div class="avatar-wire">NR</div>
                     <div class="row-meta">
                       <div class="row-title">Noor_TR <span class="mp-pill tabular">Lv.8</span></div>
-                      <div class="row-sub tabular">ID: 4350039 · Online</div>
+                      <div class="row-sub tabular">ID: 4350039</div>
                     </div>
                     <div class="wire-btn">+ Follow</div>
                   </div>
                 </div>
                 <div style="padding:12px 16px 0;">
-                  <div class="sec-label" style="margin-bottom:6px;">[Empty State Reference · 无匹配结果时展示]</div>
+                  
                 </div>
                 <div class="empty-state-box">
                   <svg class="wf-icon lg" style="margin-bottom:6px;"><use href="#ico-search"></use></svg>
                   <div style="font-weight:700;color:#0f172a;margin-bottom:2px;">No results found</div>
-                  <div style="font-size:11.5px;">Check the Room ID or User ID and try again.</div>
+                  
                 </div>
               </div>
               <div class="home-indicator"></div>
-            </div>
+            <svg xmlns="http://www.w3.org/2000/svg" t="1796106444999" class="icon" viewBox="0 0 1024 1024" version="1.1" p-id="2863" style="width: 12px; height: 12px; flex-shrink: 0; display: inline-block; vertical-align: middle; position: absolute; left: 24px; top: 96px; z-index: 999; margin: 0px; transform: translate(29px, 155px);" data-ve-tx="29" data-ve-ty="155"><path d="M512 512m-512 0a512 512 0 1 0 1024 0 512 512 0 1 0-1024 0Z" fill="#1afa29" p-id="2864"></path><path d="M512 512m-426.666667 0a426.666667 426.666667 0 1 0 853.333334 0 426.666667 426.666667 0 1 0-853.333334 0Z" fill="#1afa29" p-id="2865"></path></svg></div>
           </div>
         </div>
       </section>
@@ -268,63 +291,60 @@
       <section class="board-section" id="s03" data-board-code="S03" data-board-name="语音房主屏 · 10麦(2×5)">
         <div class="board-section-header">
           <h2 class="board-section-title">
-            <span class="board-id-tag">S03</span>
-            语音房主屏 · 默认 10 麦（2 排 × 5 列 YOOY 对称排布）
-            <span class="board-state-tag">底部礼物居中 · 常驻 ♥ 计数器</span>
-          </h2>
-          <p class="board-desc">与 YOOY 一致的上下每行 5 个麦位（1~5、6~10，1号位标 HOST 主持位），麦上昵称下方常驻展示每日自动清零的 ♥ 计数器，底部礼物按钮严格水平居中。</p>
+            
+            语音房主屏 · 默认 10 麦
+            
+          <span class="board-id-tag">S03</span></h2>
+          
         </div>
         <div class="frames-row">
           <div class="frame-unit">
-            <div class="frame-caption"><span>S03 · Voice Room Main (10 Mics = 2×5 Grid)</span><span class="tabular">393×852</span></div>
-            <div class="phone-frame room-theme" translate="no">
+            <div class="frame-caption"></div>
+            <div class="phone-frame room-theme notranslate" translate="no">
               <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
               <div>
                 <div class="room-top-bar">
-                  <div class="room-capsule">
+                  <div class="room-capsule" style="width: 168px;">
                     <div class="room-cap-cover">Cover</div>
                     <div class="room-cap-text">
                       <div class="room-cap-name">Desert Lounge</div>
                       <div class="room-cap-id tabular">ID: 4350032</div>
                     </div>
-                    <div class="room-follow-pill">+ Follow</div>
+                    
                   </div>
                   <div class="room-icon-btn" title="Minimize or Exit">
                     <svg class="wf-icon"><use href="#ico-power"></use></svg>
                   </div>
                 </div>
-                <div class="room-sub-bar">
+                <div class="room-sub-bar"><svg xmlns="http://www.w3.org/2000/svg" t="1796108475985" class="icon" viewBox="0 0 1130 1024" version="1.1" p-id="7236" style="width: 17px; height: 17px; flex-shrink: 0; display: inline-block; vertical-align: middle; position: relative; z-index: 10; transform: translate(300px, -42px);" data-ve-tx="300" data-ve-ty="-42"><path d="M1045.295643 1020.414871H78.260754A78.402121 78.402121 0 0 1 0 942.041023V275.184757a78.430394 78.430394 0 0 1 78.260754-78.402121h321.100934c0.763382-2.120505 1.102662-4.325829 2.318418-6.304967L500.128063 30.676447A69.411182 69.411182 0 0 1 556.392117 3.081615h0.056547a77.72356 77.72356 0 0 1 61.918732 31.2421l1.866044 2.770793 95.959899 159.688128h329.102304a78.402121 78.402121 0 0 1 78.260754 78.402121V942.041023a78.373848 78.373848 0 0 1-78.260754 78.373848zM563.91284 73.680279a10.432882 10.432882 0 0 0-7.49245-3.392807h-0.028273a5.117484 5.117484 0 0 0-2.233598 0.424101l-77.55392 126.071063h161.299712l-73.991471-123.102357z m492.579067 201.504478a11.365904 11.365904 0 0 0-11.196264-11.224537H78.260754a11.365904 11.365904 0 0 0-11.196264 11.224537V942.041023c0 6.050506 5.145758 11.196264 11.196264 11.196264h967.034889a11.365904 11.365904 0 0 0 11.196264-11.196264V275.184757z m-285.08063 265.289254H251.548385a33.560518 33.560518 0 0 1-33.532245-33.588792c0-18.57562 15.013172-33.617065 33.532245-33.617065h519.862892c18.519073 0 33.532245 15.041446 33.532245 33.617065 0 18.547346-15.013172 33.588792-33.532245 33.588792zM244.084209 700.982068h335.407271a33.588792 33.588792 0 0 1 0 67.205857H244.084209a33.588792 33.588792 0 1 1 0-67.205857z" fill="#ffffff" p-id="7237"></path></svg>
                   <div class="sub-left-group">
-                    <div class="room-stat-pill tabular">
+                    
+                    
+                  <div class="room-stat-pill tabular" style="transform: translate(-118px, 10px);" data-ve-tx="-118" data-ve-ty="10">
                       <svg class="wf-icon sm"><use href="#ico-trophy"></use></svg>
                       <span>12.8K</span>
-                    </div>
-                    <div class="room-stat-pill">
-                      <svg class="wf-icon sm"><use href="#ico-notice"></use></svg>
-                      <span>Notice</span>
-                    </div>
-                  </div>
+                    </div></div>
                   <div class="sub-right-group">
-                    <div class="online-stack">
-                      <span class="mini-av">HK</span>
-                      <span class="mini-av">TR</span>
-                      <span class="mini-av">NR</span>
+                    <div class="online-stack" style="transform: translate(-130px, 7px); width: 70px;" data-ve-tx="-130" data-ve-ty="7">
+                      
+                      
+                      
                     </div>
-                    <div class="room-stat-pill tabular">26</div>
+                    
                   </div>
                 </div>
               </div>
 
               <!-- 2 x 5 YOOY Mic Stage -->
-              <div class="mic-stage">
+              <div class="mic-stage" style="transform: translate(1px, 18px);" data-ve-tx="1" data-ve-ty="18">
                 <div class="mic-grid-5col">
                   <!-- Seat 1: Host / Owner -->
                   <div class="mic-slot is-occupied is-speaking">
                     <div class="mic-circle">
-                      <span class="host-tag">HOST</span>
+                      
                       <span>HK</span>
                     </div>
-                    <div class="mic-label"><span class="owner-dot">Owner</span>Hamad</div>
+                    <div class="mic-label" style="width: 39px; transform: translate(3px, 0px);" data-ve-tx="3" data-ve-ty="0">Hamad</div>
                     <div class="mic-counter-pill tabular"><svg class="wf-icon sm" style="width:10px;height:10px;"><use href="#ico-heart"></use></svg>1.2K</div>
                   </div>
                   <!-- Seat 2: Speaking -->
@@ -355,13 +375,13 @@
               </div>
 
               <!-- Public Chat -->
-              <div class="public-chat-zone">
-                <div class="sys-notice-bubble">Welcome to Mekyo! Please follow the community guidelines and keep chats friendly.</div>
+              <div class="public-chat-zone" style="transform: translate(-2px, 18px);" data-ve-tx="-2" data-ve-ty="18">
+                <div class="sys-notice-bubble">Welcome to [room name]</div>
                 <div class="chat-msg-item">
-                  <div class="chat-av">LA</div>
+                  <div class="chat-av" style="transform: translate(0px, 1px);" data-ve-tx="0" data-ve-ty="1">LA</div>
                   <div class="chat-bubble-box">
                     <div class="chat-sender-line"><span>Layla_AE</span><span class="lv-tag tabular">Lv.6</span></div>
-                    <div class="chat-text" style="color:#cbd5e1;">joined the room</div>
+                    <div class="chat-text" style="color:#cbd5e1;">Enter the room</div>
                   </div>
                 </div>
                 <div class="chat-msg-item">
@@ -397,7 +417,7 @@
                 </div>
               </div>
               <div class="home-indicator"></div>
-            </div>
+            <svg xmlns="http://www.w3.org/2000/svg" t="1796107663374" class="icon" viewBox="0 0 1024 1024" version="1.1" p-id="3860" style="width: 18px; height: 18px; flex-shrink: 0; display: inline-block; vertical-align: middle; position: absolute; left: 24px; top: 96px; z-index: 999; margin: 0px; transform: translate(130px, -41px);" data-ve-tx="130" data-ve-ty="-41"><path d="M810.666667 597.333333v128h128v85.333334h-128v128h-85.333334v-128h-128v-85.333334h128v-128h85.333334z m53.034666-394.368a256 256 0 0 1 21.632 337.493334 256 256 0 0 0-343.893333 346.752l-29.44 29.482666-361.770667-362.325333a256 256 0 0 1 361.813334-361.130667 255.914667 255.914667 0 0 1 351.658666 9.728z" fill="#d4237a" p-id="3861"></path></svg></div>
           </div>
         </div>
       </section>
@@ -408,26 +428,26 @@
           <h2 class="board-section-title">
             <span class="board-id-tag">S04</span>
             房内公屏文字输入激活态
-            <span class="board-state-tag">不含表情包展开态</span>
+            
           </h2>
-          <p class="board-desc">点击底栏文字图标唤起软键盘与单行输入框（Hello everyone! + Send），公屏随键盘高度上移不遮挡最新消息。</p>
+          
         </div>
         <div class="frames-row">
           <div class="frame-unit">
-            <div class="frame-caption"><span>S04 · Text Input Active (Keyboard Raised)</span><span class="tabular">393×852</span></div>
-            <div class="phone-frame room-theme" translate="no">
+            <div class="frame-caption"></div>
+            <div class="phone-frame room-theme notranslate" translate="no">
               <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
               <div class="room-top-bar">
-                <div class="room-capsule">
+                <div class="room-capsule" style="width: 167px;">
                   <div class="room-cap-cover">Cover</div>
                   <div class="room-cap-text"><div class="room-cap-name">Desert Lounge</div><div class="room-cap-id tabular">ID: 4350032</div></div>
-                  <div class="room-follow-pill">+ Follow</div>
+                  
                 </div>
                 <div class="room-icon-btn"><svg class="wf-icon"><use href="#ico-power"></use></svg></div>
               </div>
-              <div class="mic-stage mode-15" style="opacity:0.9;">
+              <div class="mic-stage mode-15" style="opacity: 0.9; transform: translate(0px, 44px);" data-ve-tx="0" data-ve-ty="44">
                 <div class="mic-grid-5col">
-                  <div class="mic-slot is-occupied"><div class="mic-circle"><span class="host-tag">HOST</span><span>HK</span></div><div class="mic-label">Hamad</div></div>
+                  <div class="mic-slot is-occupied"><div class="mic-circle"><span class="host-tag" style="transform: translate(209px, -102px); height: 14px; z-index: 7;" data-ve-tx="209" data-ve-ty="-102">HOST</span><span class="host-tag">HOST</span><span class="host-tag" style="transform: translate(281px, -214px);" data-ve-tx="281" data-ve-ty="-214">HOST</span><span class="host-tag" style="transform: translate(185px, -270px);" data-ve-tx="185" data-ve-ty="-270">HOST</span><span>HK</span></div><div class="mic-label">Hamad</div></div>
                   <div class="mic-slot is-occupied"><div class="mic-circle"><span>TR</span></div><div class="mic-label">Tariq_SA</div></div>
                   <div class="mic-slot is-occupied"><div class="mic-circle"><span>NR</span></div><div class="mic-label">Noor_TR</div></div>
                   <div class="mic-slot"><div class="mic-circle"><svg class="wf-icon sm"><use href="#ico-seat"></use></svg></div><span class="seat-num-pill tabular">4</span></div>
@@ -479,15 +499,15 @@
           <h2 class="board-section-title">
             <span class="board-id-tag">S05</span>
             麦位数量切换枚举对照（15 麦 = 3排×5列 ｜ 20 麦 = 4排×5列）
-            <span class="board-state-tag">与 YOOY 一致的上下每行 5 麦排布</span>
+            
           </h2>
-          <p class="board-desc">15 麦采用 3 排 × 5 列（编号 1~15），20 麦采用 4 排 × 5 列（编号 1~20），每行严格对齐 5 个麦位，底部保留公屏与居中送礼栏。</p>
+          
         </div>
         <div class="frames-row">
           <!-- S05-A: 15 Mics (3 x 5) -->
           <div class="frame-unit">
-            <div class="frame-caption"><span>S05-A · 15 Mics Mode (3 Rows × 5 Columns)</span><span class="tabular">393×852</span></div>
-            <div class="phone-frame room-theme" translate="no">
+            <div class="frame-caption"></div>
+            <div class="phone-frame room-theme notranslate" translate="no">
               <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
               <div class="room-top-bar">
                 <div class="room-capsule"><div class="room-cap-cover">Cover</div><div class="room-cap-text"><div class="room-cap-name">Desert Lounge</div><div class="room-cap-id tabular">ID: 4350032 · 15 Mics</div></div><div class="room-follow-pill">+ Follow</div></div>
@@ -495,8 +515,8 @@
               </div>
               <div class="room-sub-bar">
                 <div class="room-stat-pill tabular"><svg class="wf-icon sm"><use href="#ico-trophy"></use></svg>12.8K</div>
-                <div class="room-stat-pill tabular"><svg class="wf-icon sm"><use href="#ico-users"></use></svg>38</div>
-              </div>
+                
+              <div class="room-stat-pill tabular">38</div></div>
               <div class="mic-stage mode-15">
                 <div class="mic-grid-5col">
                   <div class="mic-slot is-occupied"><div class="mic-circle"><span class="host-tag">HOST</span><span>HK</span></div><div class="mic-label">Hamad</div><div class="mic-counter-pill tabular">♥ 1.2K</div></div>
@@ -516,23 +536,23 @@
                   <div class="mic-slot"><div class="mic-circle"><svg class="wf-icon sm"><use href="#ico-seat"></use></svg></div><span class="seat-num-pill tabular">15</span></div>
                 </div>
               </div>
-              <div class="public-chat-zone">
+              <div class="public-chat-zone"><svg xmlns="http://www.w3.org/2000/svg" t="1796111213712" class="icon" viewBox="0 0 1365 1024" version="1.1" p-id="8364" style="width: 18px; height: 18px; flex-shrink: 0; display: inline-block; vertical-align: middle; position: relative; z-index: 10; transform: translate(346px, 126px);" data-ve-tx="346" data-ve-ty="126"><path d="M1194.667 0h-1024C76.8 0 0 76.8 0 170.667v682.666C0 947.2 76.8 1024 170.667 1024h1024c93.866 0 170.666-76.8 170.666-170.667V170.667C1365.333 76.8 1288.533 0 1194.667 0z m-1024 85.333h1024c17.066 0 25.6 0 34.133 8.534 0 0 0 8.533-8.533 8.533L742.4 580.267c-34.133 34.133-85.333 34.133-119.467 0L136.533 102.4s0-8.533-8.533-8.533c17.067-8.534 25.6-8.534 42.667-8.534z m-85.334 768V170.667L435.2 520.533 85.333 861.867v-8.534z m1194.667 0V870.4L930.133 520.533 870.4 580.267l358.4 358.4H170.667c-8.534 0-17.067 0-34.134-8.534L486.4 580.267l68.267 68.266c68.266 68.267 170.666 68.267 238.933 0l128-128L1280 170.667v682.666z" fill="#ffffff" p-id="8365"></path></svg>
                 <div class="sys-notice-bubble">Room layout switched to 15 Mics (3×5 Grid).</div>
                 <div class="chat-msg-item"><div class="chat-av">TR</div><div class="chat-bubble-box"><div class="chat-sender-line"><span>Tariq_SA</span><span class="lv-tag tabular">Lv.18</span></div><div class="chat-text">More seats open now, hop on!</div></div></div>
               </div>
               <div class="room-bottom-bar">
                 <div class="bar-side-group"><div class="bar-circle-btn"><svg class="wf-icon"><use href="#ico-chat"></use></svg></div><div class="bar-circle-btn"><svg class="wf-icon"><use href="#ico-smile"></use></svg></div><div class="bar-circle-btn"><svg class="wf-icon"><use href="#ico-mic"></use></svg></div></div>
                 <div class="bar-gift-center"><svg class="wf-icon lg"><use href="#ico-gift"></use></svg></div>
-                <div class="bar-side-group"><div class="bar-circle-btn"><svg class="wf-icon"><use href="#ico-vol"></use></svg></div><div class="bar-circle-btn"><svg class="wf-icon"><use href="#ico-menu"></use></svg></div></div>
+                <div class="bar-side-group"><div class="bar-circle-btn" style="transform: translate(100px, -1px);" data-ve-tx="100" data-ve-ty="-1"></div><div class="bar-circle-btn" style="transform: translate(100px, -1px);" data-ve-tx="100" data-ve-ty="-1"></div><div class="bar-circle-btn" style="transform: translate(-35px, 0px);" data-ve-tx="-35" data-ve-ty="0"><svg class="wf-icon" style="transform: translate(-2px, 0px);" data-ve-tx="-2" data-ve-ty="0"><use href="#ico-vol"></use></svg></div><div class="bar-circle-btn" style="transform: translate(-33px, -1px);" data-ve-tx="-33" data-ve-ty="-1"><svg class="wf-icon"><use href="#ico-menu"></use></svg></div></div>
               </div>
               <div class="home-indicator"></div>
-            </div>
+            <div class="room-stat-pill tabular" style="position: absolute; z-index: 1001; width: 51px; inset: -10px auto auto 269px; margin: 0px; transform: translate(16px, -139px);" data-ve-tx="16" data-ve-ty="-139">38</div><div class="room-stat-pill tabular" style="white-space: nowrap; position: absolute; inset: -11px auto auto 290px; margin: 0px; z-index: 1002; transform: translate(-32px, 37px);" data-ve-tx="-32" data-ve-ty="37">38</div></div>
           </div>
 
           <!-- S05-B: 20 Mics (4 x 5) -->
           <div class="frame-unit">
-            <div class="frame-caption"><span>S05-B · 20 Mics Mode (4 Rows × 5 Columns)</span><span class="tabular">393×852</span></div>
-            <div class="phone-frame room-theme" translate="no">
+            <div class="frame-caption"><span class="tabular">393×852</span></div>
+            <div class="phone-frame room-theme notranslate" translate="no">
               <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
               <div class="room-top-bar">
                 <div class="room-capsule"><div class="room-cap-cover">Cover</div><div class="room-cap-text"><div class="room-cap-name">Desert Lounge</div><div class="room-cap-id tabular">ID: 4350032 · 20 Mics</div></div><div class="room-follow-pill">+ Follow</div></div>
@@ -570,11 +590,7 @@
                 <div class="sys-notice-bubble">Room layout switched to 20 Mics (4×5 Grid).</div>
                 <div class="chat-msg-item"><div class="chat-av">EM</div><div class="chat-bubble-box"><div class="chat-sender-line"><span>Emre_TR</span><span class="lv-tag tabular">Lv.9</span></div><div class="chat-text">Full party mode ready!</div></div></div>
               </div>
-              <div class="room-bottom-bar">
-                <div class="bar-side-group"><div class="bar-circle-btn"><svg class="wf-icon"><use href="#ico-chat"></use></svg></div><div class="bar-circle-btn"><svg class="wf-icon"><use href="#ico-smile"></use></svg></div><div class="bar-circle-btn"><svg class="wf-icon"><use href="#ico-mic"></use></svg></div></div>
-                <div class="bar-gift-center"><svg class="wf-icon lg"><use href="#ico-gift"></use></svg></div>
-                <div class="bar-side-group"><div class="bar-circle-btn"><svg class="wf-icon"><use href="#ico-vol"></use></svg></div><div class="bar-circle-btn"><svg class="wf-icon"><use href="#ico-menu"></use></svg></div></div>
-              </div>
+              
               <div class="home-indicator"></div>
             </div>
           </div>
@@ -587,15 +603,15 @@
           <h2 class="board-section-title">
             <span class="board-id-tag">S06</span>
             点击「空麦位」角色区分矩阵（普通用户 / 本人 vs 房主 / 管理员）
-            <span class="board-state-tag">空麦必须按角色分流交互</span>
+            
           </h2>
-          <p class="board-desc">左屏：观众点普通空麦直接自由上麦（点空 1 号 Host 位拦截提示），已在麦本人点自己麦弹闭麦/下麦；右屏：房主/管理员点空麦弹出管理菜单（自己上麦 / 空位禁麦 / 抱观众上麦）。</p>
+          
         </div>
         <div class="frames-row">
           <!-- S06-A: Viewer / Self Role -->
           <div class="frame-unit">
-            <div class="frame-caption"><span>S06-A · Listener Taps Empty Mic &amp; Self Mic Sheet</span><span class="tabular">393×852</span></div>
-            <div class="phone-frame room-theme" translate="no">
+            <div class="frame-caption"></div>
+            <div class="phone-frame room-theme notranslate" translate="no">
               <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
               <div class="room-top-bar">
                 <div class="room-capsule"><div class="room-cap-cover">Cover</div><div class="room-cap-text"><div class="room-cap-name">Desert Lounge</div><div class="room-cap-id tabular">ID: 4350032</div></div></div>
@@ -617,8 +633,8 @@
               </div>
               <div class="sheet-scrim" style="position:relative;flex:1;background:rgba(9,9,11,0.38);">
                 <div style="padding:10px 14px;display:flex;flex-direction:column;gap:6px;margin-bottom:auto;">
-                  <div class="inline-toast">[Rule 1 · 观众点 2~10 空麦] Joined Mic #3 directly</div>
-                  <div class="inline-toast" style="background:#27272a;color:#f8fafc;border-color:#94a3b8;">[Rule 2 · 观众点 1 号 Host 空麦] Host seat is for Owner/Admin only.</div>
+                  <div class="inline-toast">[Listener taps empty seat #2–10] Joined Mic #3 directly</div>
+                  <div class="inline-toast" style="background:#27272a;color:#f8fafc;border-color:#94a3b8;">[Listener taps empty Host seat] Owner/Admin only.</div>
                 </div>
                 <div class="bottom-sheet">
                   <div class="sheet-handle"></div>
@@ -638,8 +654,8 @@
 
           <!-- S06-B: Owner / Admin Role Taps Empty Mic -->
           <div class="frame-unit">
-            <div class="frame-caption"><span>S06-B · Owner / Admin Taps Empty Mic (#4)</span><span class="tabular">393×852</span></div>
-            <div class="phone-frame room-theme" translate="no">
+            <div class="frame-caption"></div>
+            <div class="phone-frame room-theme notranslate" translate="no">
               <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
               <div class="room-top-bar">
                 <div class="room-capsule"><div class="room-cap-cover">Cover</div><div class="room-cap-text"><div class="room-cap-name">Desert Lounge</div><div class="room-cap-id tabular">ID: 4350032</div></div></div>
@@ -670,7 +686,7 @@
                     <div class="action-row-btn primary"><span>1. Take Seat (Sit on Mic #4)</span><span>→</span></div>
                     <div class="action-row-btn"><span>2. Mute Seat (Pre-mute Mic #4)</span><svg class="wf-icon"><use href="#ico-mic-off"></use></svg></div>
                   </div>
-                  <div class="sec-label" style="margin-bottom:6px;">3. Invite to Mic (抱在线观众上 #4 麦)</div>
+                  <div class="sec-label" style="margin-bottom:6px;">3. Invite to Mic (Select online user for Mic #4)</div>
                   <div style="display:flex;flex-direction:column;gap:6px;">
                     <div class="result-row" style="padding:7px 10px;">
                       <div class="avatar-wire" style="width:32px;height:32px;">LA</div>
@@ -696,15 +712,15 @@
           <h2 class="board-section-title">
             <span class="board-id-tag">S07</span>
             点击「有人麦位」角色区分矩阵（迷你资料卡：普通用户 vs 房主/管理员）
-            <span class="board-state-tag">社交三按钮 vs 房管控麦区</span>
+            
           </h2>
-          <p class="board-desc">左屏：普通观众/麦友点他人麦位仅展示资料与关注/聊天/送礼；右屏：房主/管理员额外展示抱下麦（Move Off Mic）、禁麦（Mute Mic）与设房管（Set Admin）。</p>
+          
         </div>
         <div class="frames-row">
           <!-- S07-A: Regular Viewer Mini Card -->
           <div class="frame-unit">
-            <div class="frame-caption"><span>S07-A · Mini Profile Card (Listener / Regular Role)</span><span class="tabular">393×852</span></div>
-            <div class="phone-frame room-theme" translate="no">
+            <div class="frame-caption"></div>
+            <div class="phone-frame room-theme notranslate" translate="no">
               <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
               <div class="room-top-bar">
                 <div class="room-capsule"><div class="room-cap-cover">Cover</div><div class="room-cap-text"><div class="room-cap-name">Desert Lounge</div><div class="room-cap-id tabular">ID: 4350032</div></div></div>
@@ -754,8 +770,8 @@
 
           <!-- S07-B: Owner / Admin Mini Card with Mic Management -->
           <div class="frame-unit">
-            <div class="frame-caption"><span>S07-B · Mini Profile Card (Owner / Admin Role)</span><span class="tabular">393×852</span></div>
-            <div class="phone-frame room-theme" translate="no">
+            <div class="frame-caption"></div>
+            <div class="phone-frame room-theme notranslate" translate="no">
               <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
               <div class="room-top-bar">
                 <div class="room-capsule"><div class="room-cap-cover">Cover</div><div class="room-cap-text"><div class="room-cap-name">Desert Lounge</div><div class="room-cap-id tabular">ID: 4350032</div></div></div>
@@ -799,7 +815,7 @@
                     <div class="wire-btn solid" style="height:36px;">Send Gift</div>
                   </div>
                   <div class="mp-mgmt-zone">
-                    <div class="sec-label">Room Mic &amp; Role Controls (仅房主/管理员可见)</div>
+                    <div class="sec-label">Room Mic &amp; Role Controls (Owner / Admin Only)</div>
                     <div class="mp-mgmt-grid">
                       <div class="mgmt-btn">Move Off Mic</div>
                       <div class="mgmt-btn">Mute Mic</div>
@@ -819,14 +835,14 @@
           <h2 class="board-section-title">
             <span class="board-id-tag">S08</span>
             房间资料/公告 &amp; 房间管理员列表
-            <span class="board-state-tag">封面 · 房间昵称 · 房间公告 · 管理员增删</span>
+            
           </h2>
-          <p class="board-desc">覆盖房内信息维护：左屏查看/修改房间封面、房间名称、房间公告；右屏房主增删房间管理员。</p>
+          
         </div>
         <div class="frames-row">
           <div class="frame-unit">
-            <div class="frame-caption"><span>S08-A · Room Cover, Name &amp; Notice</span><span class="tabular">393×852</span></div>
-            <div class="phone-frame room-theme" translate="no">
+            <div class="frame-caption"><span class="tabular">393×852</span></div>
+            <div class="phone-frame room-theme notranslate" translate="no">
               <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
               <div class="room-top-bar"><div class="room-capsule"><div class="room-cap-cover">Cover</div><div class="room-cap-text"><div class="room-cap-name">Desert Lounge</div><div class="room-cap-id tabular">ID: 4350032</div></div></div></div>
               <div class="sheet-scrim" style="position:relative;flex:1;">
@@ -840,7 +856,7 @@
                       <div class="chat-input-field" style="border-radius:8px;">Desert Lounge</div>
                     </div>
                   </div>
-                  <div class="sec-label" style="margin-bottom:4px;">Room Notice (房间公告)</div>
+                  <div class="sec-label" style="margin-bottom:4px;">Room Notice</div>
                   <div style="border:1.5px solid #cbd5e1;border-radius:8px;padding:8px 10px;background:#f8fafc;font-size:12px;min-height:74px;margin-bottom:12px;">
                     Welcome to Desert Lounge! Respect everyone on mic, daily chill talks 20:00–24:00.
                   </div>
@@ -851,8 +867,8 @@
           </div>
 
           <div class="frame-unit">
-            <div class="frame-caption"><span>S08-B · Room Admins Management</span><span class="tabular">393×852</span></div>
-            <div class="phone-frame room-theme" translate="no">
+            <div class="frame-caption"><span class="tabular">393×852</span></div>
+            <div class="phone-frame room-theme notranslate" translate="no">
               <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
               <div class="room-top-bar"><div class="room-capsule"><div class="room-cap-cover">Cover</div><div class="room-cap-text"><div class="room-cap-name">Desert Lounge</div><div class="room-cap-id tabular">ID: 4350032</div></div></div></div>
               <div class="sheet-scrim" style="position:relative;flex:1;">
@@ -891,7 +907,7 @@
         <div class="frames-row">
           <div class="frame-unit">
             <div class="frame-caption"><span>S09-A · Real-Time Online List</span><span class="tabular">393×852</span></div>
-            <div class="phone-frame room-theme" translate="no">
+            <div class="phone-frame room-theme notranslate" translate="no">
               <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
               <div class="room-top-bar"><div class="room-capsule"><div class="room-cap-cover">Cover</div><div class="room-cap-text"><div class="room-cap-name">Desert Lounge</div><div class="room-cap-id tabular">ID: 4350032</div></div></div></div>
               <div class="sheet-scrim" style="position:relative;flex:1;">
@@ -914,7 +930,7 @@
 
           <div class="frame-unit">
             <div class="frame-caption"><span>S09-B · Room Contribution Ranking</span><span class="tabular">393×852</span></div>
-            <div class="phone-frame room-theme" translate="no">
+            <div class="phone-frame room-theme notranslate" translate="no">
               <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
               <div class="room-top-bar"><div class="room-capsule"><div class="room-cap-cover">Cover</div><div class="room-cap-text"><div class="room-cap-name">Desert Lounge</div><div class="room-cap-id tabular">ID: 4350032</div></div></div></div>
               <div class="sheet-scrim" style="position:relative;flex:1;">
@@ -953,7 +969,7 @@
         <div class="frames-row">
           <div class="frame-unit">
             <div class="frame-caption"><span>S10-A · Exit Popover &amp; Room Settings Sheet</span><span class="tabular">393×852</span></div>
-            <div class="phone-frame room-theme" translate="no">
+            <div class="phone-frame room-theme notranslate" translate="no">
               <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
               <div class="room-top-bar">
                 <div class="room-capsule"><div class="room-cap-cover">Cover</div><div class="room-cap-text"><div class="room-cap-name">Desert Lounge</div><div class="room-cap-id tabular">ID: 4350032</div></div></div>
@@ -985,7 +1001,7 @@
 
           <div class="frame-unit">
             <div class="frame-caption"><span>S10-B · Minimized Floating Window on Home</span><span class="tabular">393×852</span></div>
-            <div class="phone-frame" translate="no">
+            <div class="phone-frame notranslate" translate="no">
               <div class="status-bar"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
               <div class="light-header">
                 <div class="search-trigger"><svg class="wf-icon"><use href="#ico-search"></use></svg><span>Search Room ID or User ID</span></div>
@@ -1031,9 +1047,9 @@
         <div class="frames-row">
           <div class="frame-unit">
             <div class="frame-caption"><span>S11 · Arabic RTL Mirror &amp; Non-Flip Exemptions</span><span class="tabular">393×852</span></div>
-            <div class="phone-frame room-theme rtl-frame" translate="no">
+            <div class="phone-frame room-theme rtl-frame notranslate" translate="no">
               <div class="status-bar" dir="ltr"><span class="tabular">9:41</span><span class="status-icons">5G · 100%</span></div>
-              <div class="rtl-legend-banner">RTL Spec: 顶底栏与 2×5 麦位从右向左排列，公屏右对齐；虚线框（ID / 序号 / 数值 / Lv.）豁免翻转。</div>
+              <div class="rtl-legend-banner">RTL Spec: Top/Bottom bars &amp; 2x5 mics mirror RTL; dashed IDs, seat numbers, counts &amp; Lv. stay LTR.</div>
               <div class="room-top-bar">
                 <div class="room-capsule">
                   <div class="room-cap-cover">غلاف</div>
@@ -1099,10 +1115,43 @@
           </div>
         </div>
       </section>
-    </main>
+    <svg xmlns="http://www.w3.org/2000/svg" t="1796107663374" class="icon" viewBox="0 0 1024 1024" version="1.1" p-id="3860" style="width: 18px; height: 18px; flex-shrink: 0; display: inline-block; vertical-align: middle; position: absolute; inset: 2857px auto auto 228px; z-index: 1003; margin: 0px; transform: translate(-46px, 69px);" data-ve-tx="-46" data-ve-ty="69"><path d="M810.666667 597.333333v128h128v85.333334h-128v128h-85.333334v-128h-128v-85.333334h128v-128h85.333334z m53.034666-394.368a256 256 0 0 1 21.632 337.493334 256 256 0 0 0-343.893333 346.752l-29.44 29.482666-361.770667-362.325333a256 256 0 0 1 361.813334-361.130667 255.914667 255.914667 0 0 1 351.658666 9.728z" fill="#d4237a" p-id="3861"></path></svg></main>
   </div>
 
   <script src="js/app.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
