@@ -11,7 +11,7 @@
 ## 2. 指令提炼、归类与写入门禁
 
 - **触发与归类**：用户对同一项输出主动纠正、调整或补充 ≥ 1 次时，任务结束前评估是否沉淀，并归入 5 类之一：
-  1. `通用指令` → 工作区根目录对应规则文件（`AGENTS.md` / `COMMON_UI_RULES.md` / `product-rules.md` / 本文件）；
+  1. `通用指令` → 工作区根目录对应规则文件（`AGENTS.md` / `COMMON_UI_RULES.md` / 本文件）；
   2. `项目指令` → 对应项目目录（如 `Projects/laka/AGENTS.md`、`ui/UI_SYSTEM.md` 或对应页面 `SCREEN_SPEC.md`）；
   3. `知识库` → `Agent-KB/` 对应目录（**必须获明确知识库写入授权**）；
   4. `单次需求规则` → 仅写入当前需求 `PRD.md` / `README.md`；

@@ -47,12 +47,14 @@ Before editing project files, reuse the confirmed project path (ask if missing/a
 
 | Trigger | Required source |
 |---|---|
-| New product requirement, feature idea, optimization direction, or business problem | [product-rules.md](product-rules.md): 新需求端到端产品协作规则 (respect discussion-only requests) |
-| Preparing a handoff from cloud LLM brainstorming to prototype build | `~/.kb/templates/feature-contract-template.md` |
-| Drafting, reviewing, or auditing a PRD for edge cases and logic gaps | `~/.kb/templates/prd-template.md` + `~/.kb/pm-kb/pm-kb.md` (pre-check personal blindspots) |
+| New product requirement, feature idea, optimization direction, or business problem | `~/.kb/skills/pm-delivery-workflow/SKILL.md` (respect discussion-only requests) |
+| Voice-room / overseas social gameplay mechanism, dual-currency monetization, or pre-contract solution design | `~/.kb/skills/mena-social-pm/SKILL.md` (pair with project `AGENTS.md` / `PROJECT_CONTEXT.md` + `~/.kb/pm-kb/pm-kb.md`) |
+| Teardown of voice-room / social competitor screenshots, recordings, monetization hooks, or migration fit | `~/.kb/skills/social-competitor-teardown/SKILL.md` |
+| Planning or reviewing AI / LLM / voice-AI features (icebreakers, NPC hosts, live translation, cost & latency, safety valves) | `~/.kb/skills/social-ai-architect/SKILL.md` |
+| Drafting, reviewing, or auditing a PRD (including metric / tracking definitions and edge cases) | `~/.kb/templates/prd-template.md` + `~/.kb/pm-kb/pm-kb.md` (pre-check personal blindspots) |
+| Pre-delivery red-team audit of a social / voice-room PRD (financial idempotency, RTC reconnect, iOS/Android split, RTL, tracking metrics) | `~/.kb/skills/social-prd-auditor/SKILL.md` |
 | Post-dev PRD patch, PM/tech concept explanation, to-learn note, or periodic review | `~/.kb/pm-kb/pm-kb.md` (A-mode 3-line confirmation before writing; sync `review.html` via `~/.kb/pm-kb/sync-kb.mjs`) |
-| Product documentation or metric / tracking definitions | [product-rules.md](product-rules.md): Product Documentation Rules |
-| Delivering a product HTML prototype from a confirmed Feature Contract | [product-rules.md](product-rules.md): Product Prototype Skill Routing (`pm-delivery-workflow` is the only orchestrator) |
+| Delivering a product HTML prototype and PRD from discussion or a confirmed Feature Contract | `~/.kb/skills/pm-delivery-workflow/SKILL.md` (`pm-delivery-workflow` is the only orchestrator) |
 | HTML / UI prototype creation, modification, review, or delivery | [COMMON_UI_RULES.md](COMMON_UI_RULES.md) |
 | Authoring or reviewing English UI copy / domain terminology for social or consumer app prototypes | `~/.kb/skills/social-ui-copy/SKILL.md` (pair with project `ui/COPY_GLOSSARY.md` when present) |
 | Installing, updating, renaming, moving, or removing a KB Skill | [rule-maintenance.md](rule-maintenance.md): Skill Change Synchronization (review `AGENTS.md`, `GEMINI.md` & `CLAUDE.md`) |

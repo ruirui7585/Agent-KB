@@ -2,7 +2,7 @@
 
 > Version: 2.1 (Slim & Deduplicated) | Updated: 2026-11-19 | Project: Laka
 
-本文件是 **Laka** 的专属执行协议，继承工作区 [AGENTS.md](../../AGENTS.md)、[COMMON_UI_RULES.md](../../COMMON_UI_RULES.md) 与 [product-rules.md](../../product-rules.md)，不复述通用条款。新需求默认继承 Laka 既有背景、决策、需求状态与真实 UI 基线。
+本文件是 **Laka** 的专属执行协议，继承工作区 [AGENTS.md](../../AGENTS.md) 与 [COMMON_UI_RULES.md](../../COMMON_UI_RULES.md)，不复述通用条款。新需求默认继承 Laka 既有背景、决策、需求状态与真实 UI 基线。
 
 ## 1. 语言、命名与环境路径
 

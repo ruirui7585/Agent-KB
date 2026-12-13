@@ -5,7 +5,7 @@
 | Directory | Purpose |
 |---|---|
 | `./skills/` | 正式启用的跨项目通用 Skill |
-| `./templates/` | 跨项目标准模板（契约 / PRD） |
+| `./templates/` | 跨项目标准模板（`prd-template.md`） |
 | `./pm-kb/` | PM 个人成长可视化知识库（唯一事实源 `pm-kb.md` + 离线复盘页 `review.html` + 同步脚本 `sync-kb.mjs`） |
 
 ## 规则

@@ -11,7 +11,6 @@ Gemini / Antigravity、Codex、Claude Code、Cursor 及其他 AI Agent 共用的
 | [GEMINI.md](GEMINI.md) | Gemini / Antigravity 专用薄入口，继承 AGENTS.md |
 | [CLAUDE.md](CLAUDE.md) | Claude / Claude Code 专用薄入口，继承 AGENTS.md |
 | [COMMON_UI_RULES.md](COMMON_UI_RULES.md) | 通用 UI / HTML 原型执行规范 |
-| [product-rules.md](product-rules.md) | 新需求端到端产品协作、文档标准与原型 Skill 路由 |
 | [rule-maintenance.md](rule-maintenance.md) | Skill 变更同步与长期指令提炼/确认门禁 |
 | [Agent-KB/AGENTS.md](Agent-KB/AGENTS.md) | 共享知识库使用规则 |
 

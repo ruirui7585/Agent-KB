@@ -13,7 +13,7 @@
 ## 2. 文案、高保真外壳与文件结构
 
 - **语言与头像**：App 前台默认英文（除非要求中文）；头像优先项目正式素材或契合目标市场的成年写实临时图。
-- **英文取词与双语**：前台英文统一按 `~/.kb/skills/social-ui-copy/SKILL.md`（配合项目 `ui/COPY_GLOSSARY.md`）；仅明确 `bilingual` 时加顶部中英切换，且全页（含标题/目录/状态/规则）同步无混排。
+- **英文取词与双语**：前台英文优先沿用截图原词与项目既有词表，新词分叉按需查 `~/.kb/skills/social-ui-copy/SKILL.md`；仅明确 `bilingual` 时加顶部中英切换，且全页（含标题/目录/状态/规则）同步无混排。
 - **静态高保真外壳**：在唯一 `index.html` 中以独立静态画板展示白名单页面与状态（弹窗/Sheet 静态展开，不写业务点击流转；编号/状态/规则 ID 放画板外上方）；含演示封面与背景卡、左侧直读 DOM 可折叠目录。
 - **外联与路径**：拆分为 `index.html` + `css/style.css` + `js/app.js` + `assets/`（全相对路径，禁 `/Users/...`、`file://...`、大段内联 CSS/Base64、空目录及 `delivery.html`/`wireframe.html`/`final.html` 等平行入口）；核心视觉资源优先本地化；交付流程见 `pm-delivery-workflow`。
 

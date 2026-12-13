@@ -13,7 +13,7 @@ argument-hint: "[HTML file or project directory path]"
 1. **文字与样式直改**：开启「页面编辑」后拦截原跳转/表单；点击文字纯文本直改，停顿 `500ms` 或失焦自动写回原 `.html`；支持 8 向拖拽缩放（`Shift`/锁定等比）、W/H 与 Scale (%)、加粗/对齐、颜色/字号/内外边距/圆角、显隐恢复。
 2. **组件复制、调序、拖拽与换图**：`Cmd/Ctrl+D` 同级复制（自动生成唯一 `id`）、上下调序、`Alt/Option` 自由拖拽；点击或拖入图片直接替换，自动保存至 `./assets/images/` 并以相对路径写回。
 3. **纯净写回与多画板/iframe 兼容**：纯静态 HTML 写回后不残留编辑器 UI 或脚本；JS 动态渲染 / 多 `<iframe>` 原型在父窗口统一挂载面板，改动存 `visual-edits.json` 并通过极简只读加载器 `.visual-editor/ve-apply.js` 生效。
-4. **自动部署与公网整站只读**（遵循 `pm-delivery-workflow` 第 4 步公网只读红线）：本地落盘后进入 `6s` 静默合并倒计时（可开关或手动一键发布），自动执行 `vercel deploy --prod --yes`（未关联时先 `vercel link --yes`）；在非本地公网域名（如 `*.vercel.app`）下完全禁用编辑器与一切修改能力。
+4. **自动部署与公网整站只读**（遵循 `pm-delivery-workflow` 公网只读部署规范）：本地落盘后进入 `6s` 静默合并倒计时（可开关或手动一键发布），自动执行 `vercel deploy --prod --yes`（未关联时先 `vercel link --yes`）；在非本地公网域名（如 `*.vercel.app`）下完全禁用编辑器与一切修改能力。
 
 ## 启用方式
 
