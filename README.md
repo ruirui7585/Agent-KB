@@ -1,6 +1,6 @@
 # Agent Workspace
 
-Gemini / Antigravity、Codex、Claude Code、Cursor 及其他 AI Agent 共用的工作区：`/Users/shilv/Agent-Workspace`。
+Gemini / Antigravity、Codex、Claude Code、Cursor 及其他 AI Agent 共用的工作区：`/Users/judy/Agent`。
 本文件提供目录说明与导航；执行规则以对应入口和规则文件为准。
 
 ## 规则与入口

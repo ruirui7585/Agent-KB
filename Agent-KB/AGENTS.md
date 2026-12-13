@@ -1,6 +1,6 @@
 # Agent Knowledge Base
 
-位置：`~/.kb/` → `/Users/shilv/Agent-Workspace/Agent-KB`（跨 Agent 复用，默认只读）。
+位置：`~/.kb/` → `/Users/judy/Agent/Agent-KB`（跨 Agent 复用，默认只读）。
 
 | Directory | Purpose |
 |---|---|

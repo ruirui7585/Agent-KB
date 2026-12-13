@@ -41,7 +41,7 @@ description: >-
    - 对照 `README.md` 和刚写好的 `index.html` 实际界面，按 `~/.kb/templates/prd-template.md` 写出 `<需求目录>/PRD.md`（开头关联 `./index.html`，正文提页面时标上 `[S01]`，用不上的章节填 `N/A` 别直接删掉，没拍板的点分 `P0/P1` 放进 `TBD`）。
 4. 跑脚本校验与质量检查：
    - 运行 `/usr/local/bin/node ~/.kb/skills/pm-delivery-workflow/scripts/validate-boards.mjs <需求目录>`，并按 `COMMON_UI_RULES.md` §3 打开本地预览自检。
-   - 如果需求涉及钱、多角色复杂权限，或者画板达到 5 张以上，额外派一个只读 `pro` 子 Agent（只给它看项目 `AGENTS.md` 和刚写好的三个文件），专门挑有没有乱加功能、图文不一致或漏掉的异常边界，改完再跑一次校验脚本。
+   - 如果需求涉及钱、多角色复杂权限，或者画板达到 5 张以上，额外派一个只读 `pro` 子 Agent（只给它看项目 `AGENTS.md` 和刚写好的三个文件），专门挑有没有乱加功能、图文不一致或漏掉的异常边界（子 Agent 仅返回 `| 级别(P0/P1) | 文件与画板号 | 问题 | 修复动作 |` 表格，无问题仅回 `PASS`），改完再跑一次校验脚本。
    - 只有用户明确要线上链接评审时，才读取同目录的 `references/vercel-readonly-deploy.md` 部署。
 
 ## 5. 安全约束
