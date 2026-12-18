@@ -106,9 +106,41 @@
   padding: 0 !important;
 }
 
-#ve-editor-root .ve-icon-btn:hover {
+#ve-editor-root .ve-icon-btn:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.15) !important;
   color: #ffffff !important;
+}
+
+#ve-editor-root .ve-undo-pill {
+  height: 23px !important;
+  padding: 0 8px !important;
+  border-radius: 6px !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #e5e7eb !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  cursor: pointer !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  transition: all 0.12s ease !important;
+}
+
+#ve-editor-root .ve-undo-pill:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  color: #ffffff !important;
+}
+
+#ve-editor-root .ve-icon-btn:disabled,
+#ve-editor-root .ve-undo-pill:disabled,
+#ve-editor-root .ve-btn:disabled,
+#ve-editor-root .ve-btn-disabled {
+  opacity: 0.36 !important;
+  cursor: not-allowed !important;
 }
 
 #ve-editor-root .ve-status-bar {
@@ -133,6 +165,11 @@
 
 #ve-editor-root .ve-status-text.ve-saving {
   color: #fbbf24 !important;
+}
+
+#ve-editor-root .ve-status-text.ve-warn {
+  color: #fbbf24 !important;
+  font-weight: 600 !important;
 }
 
 #ve-editor-root .ve-status-text.ve-saved {
@@ -386,6 +423,27 @@ html[data-ve-mode="on"][data-ve-drag="on"] *[data-ve-selected="true"]:active {
   cursor: grabbing !important;
 }
 
+html[data-ve-mode="on"] *[contenteditable="plaintext-only"],
+html[data-ve-mode="on"] *[contenteditable="true"] {
+  cursor: text !important;
+  outline: 2px solid #3b82f6 !important;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.22) !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+}
+
+*[data-ve-placeholder]:empty::before {
+  content: attr(data-ve-placeholder);
+  opacity: 0.48;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+html[data-ve-mode="on"][data-ve-text-tool="on"],
+html[data-ve-mode="on"][data-ve-text-tool="on"] *:not(#ve-editor-root):not(#ve-editor-root *) {
+  cursor: text !important;
+}
+
 /* Hidden element reveal mode */
 *[data-ve-hidden="true"] {
   display: none !important;
@@ -439,3 +497,39 @@ html[data-ve-mode="on"] .reference-screen {
 #ve-resize-overlay .ve-rh-s  { bottom: -5px !important; left: 50% !important; transform: translateX(-50%) !important; cursor: ns-resize !important; }
 #ve-resize-overlay .ve-rh-sw { bottom: -5px !important; left: -5px !important; cursor: nesw-resize !important; }
 #ve-resize-overlay .ve-rh-w  { top: 50% !important; left: -5px !important; transform: translateY(-50%) !important; cursor: ew-resize !important; }
+
+/* Floating toast feedback */
+#ve-toast {
+  position: fixed !important;
+  top: 20px !important;
+  left: 50% !important;
+  transform: translate(-50%, -10px) !important;
+  z-index: 2147483647 !important;
+  pointer-events: none !important;
+  padding: 8px 16px !important;
+  border-radius: 999px !important;
+  background: rgba(17, 24, 39, 0.94) !important;
+  color: #f9fafb !important;
+  border: 1px solid rgba(52, 211, 153, 0.45) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  white-space: nowrap !important;
+  max-width: 88vw !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  opacity: 0 !important;
+  transition: opacity 0.18s ease, transform 0.18s ease !important;
+}
+
+#ve-toast.ve-toast-visible {
+  opacity: 1 !important;
+  transform: translate(-50%, 0) !important;
+}
+
+#ve-toast.ve-toast-error {
+  border-color: rgba(248, 113, 113, 0.6) !important;
+  color: #fecaca !important;
+}

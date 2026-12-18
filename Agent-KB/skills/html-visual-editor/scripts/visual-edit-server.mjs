@@ -118,8 +118,32 @@ function injectRuntimeTags(html) {
   return `${html}\n${snippet}\n`;
 }
 
+function atomicWriteFile(filePath, content) {
+  const tempFile = `${filePath}.ve-tmp-${process.pid}-${crypto.randomBytes(4).toString("hex")}`;
+  fs.writeFileSync(tempFile, content, "utf8");
+  fs.renameSync(tempFile, filePath);
+}
+
+function hasActiveVisualEdits(editsFile) {
+  if (!fs.existsSync(editsFile)) return false;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(editsFile, "utf8"));
+    if (!parsed || typeof parsed !== "object" || !parsed.scopes) return false;
+    return Object.values(parsed.scopes).some((s) => {
+      if (!s || typeof s !== "object") return false;
+      const hasPatches = s.patches && Object.keys(s.patches).length > 0;
+      const hasOps = Array.isArray(s.ops) && s.ops.length > 0;
+      const hasReorders = Array.isArray(s.reorders) && s.reorders.length > 0;
+      return hasPatches || hasOps || hasReorders;
+    });
+  } catch {
+    return false;
+  }
+}
+
 function stripInjectedRuntimeTags(html) {
   return String(html || "")
+    .replace(/<!-- html-visual-editor runtime -->[\s\S]*?<!-- \/html-visual-editor runtime -->\s*/gi, "")
     .replace(/<link[^>]*data-ve-injected=["']true["'][^>]*>\s*/gi, "")
     .replace(/<script[^>]*data-ve-injected=["']true["'][^>]*><\/script>\s*/gi, "")
     .replace(/<link[^>]*href=["']\/__visual_editor\/visual-editor\.css["'][^>]*>\s*/gi, "")
@@ -166,9 +190,7 @@ function ensureReadOnlyApplyScriptWired(root, htmlPaths) {
     } else {
       raw = `${raw}\n${snippet}\n`;
     }
-    const tmp = `${htmlFile}.ve-tmp`;
-    fs.writeFileSync(tmp, raw, "utf8");
-    fs.renameSync(tmp, htmlFile);
+    atomicWriteFile(htmlFile, raw);
   }
 }
 
@@ -429,6 +451,7 @@ function createServer(args) {
           return send(res, 404, JSON.stringify({ ok: false, error: "HTML file not found" }));
         }
         const rawHtml = fs.readFileSync(htmlFile, "utf8");
+        const docRelativePath = "/" + path.relative(root, htmlFile).split(path.sep).join("/");
         return send(
           res,
           200,
@@ -436,6 +459,7 @@ function createServer(args) {
             ok: true,
             path: targetParam,
             filePath: htmlFile,
+            docRelativePath,
             html: stripInjectedRuntimeTags(rawHtml),
             deploy: serializeDeployState(),
           })
@@ -455,9 +479,14 @@ function createServer(args) {
         if (!cleanHtml.trim() || !/<html/i.test(cleanHtml)) {
           return send(res, 400, JSON.stringify({ ok: false, error: "Refusing to save empty or invalid HTML document" }));
         }
-        const tempFile = `${htmlFile}.ve-tmp`;
-        fs.writeFileSync(tempFile, cleanHtml, "utf8");
-        fs.renameSync(tempFile, htmlFile);
+        const prevHtml = fs.readFileSync(htmlFile, "utf8");
+        const hadApplyMarker = prevHtml.includes(APPLY_MARKER_START);
+        atomicWriteFile(htmlFile, cleanHtml);
+        let applyScriptWired = false;
+        if ((hadApplyMarker || hasActiveVisualEdits(editsPath)) && hasActiveVisualEdits(editsPath) && !cleanHtml.includes("ve-apply.js")) {
+          ensureReadOnlyApplyScriptWired(root, [targetParam]);
+          applyScriptWired = true;
+        }
         const updatedAt = new Date().toISOString();
 
         if (deployState.enabled) {
@@ -473,6 +502,7 @@ function createServer(args) {
             bytes: Buffer.byteLength(cleanHtml, "utf8"),
             reason: payload.reason || "auto",
             updatedAt,
+            applyScriptWired,
             deploy: serializeDeployState(),
           })
         );
@@ -492,11 +522,12 @@ function createServer(args) {
         const edits = payload.edits && typeof payload.edits === "object" ? payload.edits : { version: "1.0", scopes: {} };
         edits.version = edits.version || "1.0";
         edits.updatedAt = new Date().toISOString();
-        const tmp = `${editsPath}.ve-tmp`;
-        fs.writeFileSync(tmp, JSON.stringify(edits, null, 2) + "\n", "utf8");
-        fs.renameSync(tmp, editsPath);
+        atomicWriteFile(editsPath, JSON.stringify(edits, null, 2) + "\n");
 
-        ensureReadOnlyApplyScriptWired(root, payload.htmlPaths || []);
+        const activeEdits = hasActiveVisualEdits(editsPath);
+        if (activeEdits) {
+          ensureReadOnlyApplyScriptWired(root, payload.htmlPaths || []);
+        }
 
         if (deployState.enabled) {
           scheduleVercelDeploy(payload.reason || "auto-patch");
@@ -509,6 +540,7 @@ function createServer(args) {
             ok: true,
             editsPath,
             updatedAt: edits.updatedAt,
+            applyScriptWired: activeEdits,
             deploy: serializeDeployState(),
           })
         );
@@ -578,6 +610,9 @@ function createServer(args) {
       }
 
       const filePath = safeResolveHtml(root, pathname);
+      if (pathname === "/.visual-editor/ve-apply.js") {
+        return send(res, 200, fs.readFileSync(path.join(ASSET_DIR, "ve-apply.js"), "utf8"), MIME[".js"]);
+      }
       if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
         return send(res, 404, "Not found", "text/plain; charset=utf-8");
       }

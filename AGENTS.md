@@ -3,8 +3,8 @@
 ## Workspace & Directory Boundaries
 
 - **Supported Agents**: Applies to **Gemini / Antigravity, Codex, Claude Code, Cursor, and any other AI Agent**. This file is the single source of truth; platform entries ([GEMINI.md](GEMINI.md), [CLAUDE.md](CLAUDE.md), `.cursorrules`) are thin wrappers only.
-- **Default Workspace**: `/Users/judy/Agent` (do not treat `~/.codex/`, `~/.gemini/`, `Desktop/`, `Documents/`, `Downloads/`, or other folders as the project workspace unless explicitly specified).
-- **Active Knowledge Base**: `~/.kb/` → `/Users/judy/Agent/Agent-KB` (read-only by default; writing requires explicit authorization such as “update knowledge base / update skill / save this rule / 更新知识库”).
+- **Default Workspace**: `/Users/shilv/Agent-Workspace` (do not treat `~/.codex/`, `~/.gemini/`, `Desktop/`, `Documents/`, `Downloads/`, or other folders as the project workspace unless explicitly specified).
+- **Active Knowledge Base**: `~/.kb/` → `/Users/shilv/Agent-Workspace/Agent-KB` (read-only by default; writing requires explicit authorization such as “update knowledge base / update skill / save this rule / 更新知识库”).
 
 | Directory | Purpose | Default Access |
 |---|---|---|
@@ -15,9 +15,9 @@
 ## Priority Order & Efficient Reading
 
 Load missing applicable rules once per task (reuse what is already in context; do not replay the reading chain):
-1. `/Users/judy/Agent/AGENTS.md`
+1. `/Users/shilv/Agent-Workspace/AGENTS.md`
 2. `~/.kb/AGENTS.md` (when using shared skills, templates, or standards)
-3. `/Users/judy/Agent/Projects/<project-name>/AGENTS.md` (+ platform entry such as `CLAUDE.md` / `GEMINI.md` if present and applicable) before accessing project files
+3. `/Users/shilv/Agent-Workspace/Projects/<project-name>/AGENTS.md` (+ platform entry such as `CLAUDE.md` / `GEMINI.md` if present and applicable) before accessing project files
 4. Applicable `~/.kb/skills/<skill-name>/SKILL.md` only at the stage it triggers
 
 - **Information & conflict priority (high → low)**: User's latest explicit instruction > latest valid spec > runtime/active code & confirmed UI refs > active project context/decisions (project rules win inside that project) > workspace/KB rules > authorized archive > low-risk inference. Never silently blend conflicting rules or let archive overwrite active files.
@@ -47,15 +47,14 @@ Before editing project files, reuse the confirmed project path (ask if missing/a
 
 | Trigger | Required source |
 |---|---|
-| New product requirement, feature idea, optimization direction, or business problem | `~/.kb/skills/pm-delivery-workflow/SKILL.md` (respect discussion-only requests) |
-| Drafting, reviewing, or auditing a PRD (including metric / tracking definitions and edge cases) | `~/.kb/templates/prd-template.md` + `~/.kb/pm-kb/pm-kb.md` (pre-check personal blindspots) |
+| New product requirement, feature idea, optimization direction, or business problem | [product-rules.md](product-rules.md): 新需求端到端产品协作规则 (respect discussion-only requests) |
+| Preparing a handoff from cloud LLM brainstorming to prototype build | `~/.kb/templates/feature-contract-template.md` |
+| Drafting, reviewing, slimming, or entering a PRD / backend logic table into TAPD | `~/.kb/skills/product-prd-writer/SKILL.md` + `~/.kb/pm-kb/pm-kb.md` (pre-check personal blindspots only; do not copy generic engineering boilerplate into PRD body) |
 | Post-dev PRD patch, PM/tech concept explanation, to-learn note, or periodic review | `~/.kb/pm-kb/pm-kb.md` (A-mode 3-line confirmation before writing; sync `review.html` via `~/.kb/pm-kb/sync-kb.mjs`) |
-| Delivering a product HTML prototype and PRD from discussion or a confirmed Feature Contract | `~/.kb/skills/pm-delivery-workflow/SKILL.md` (`pm-delivery-workflow` is the only orchestrator) |
+| Product documentation or metric / tracking definitions | [product-rules.md](product-rules.md): Product Documentation Rules |
+| Delivering a product HTML prototype from a confirmed Feature Contract | [product-rules.md](product-rules.md): Product Prototype Skill Routing (`pm-delivery-workflow` is the only orchestrator) |
 | HTML / UI prototype creation, modification, review, or delivery | [COMMON_UI_RULES.md](COMMON_UI_RULES.md) |
-| Enabling visual direct-editing, auto-writeback, or read-only Vercel deploy for local static HTML prototypes | `~/.kb/skills/html-visual-editor/SKILL.md` |
 | Authoring or reviewing English UI copy / domain terminology for social or consumer app prototypes | `~/.kb/skills/social-ui-copy/SKILL.md` (pair with project `ui/COPY_GLOSSARY.md` when present) |
-| Translating Chinese product copy into overseas social mobile English microcopy (single item or PRD batch table) | `~/.kb/skills/social-app-en-translator/SKILL.md` |
-| Surfacing accurate technical terminology + VibeHub links when the user describes UI/code/Git/Agent concepts colloquially | `~/.kb/skills/vibehub/SKILL.md` |
 | Installing, updating, renaming, moving, or removing a KB Skill | [rule-maintenance.md](rule-maintenance.md): Skill Change Synchronization (review `AGENTS.md`, `GEMINI.md` & `CLAUDE.md`) |
 | User adjusts, corrects, or supplements the same output at least once | [rule-maintenance.md](rule-maintenance.md): 指令提炼与归类规则 |
 | Creating or revising permanent instructions | [rule-maintenance.md](rule-maintenance.md): classification, storage, and explicit confirmation gates |

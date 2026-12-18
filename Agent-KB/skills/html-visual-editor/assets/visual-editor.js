@@ -68,10 +68,13 @@
   var protectedTextMap = new WeakMap();
   var textObserverByDoc = new WeakMap();
   var isApplyingEditorText = false;
+  var inlineEditStartText = new WeakMap();
+  var removedDynamicOps = [];
 
   var state = {
     active: Boolean(CONFIG.defaultActive),
-    dragMode: false,
+    dragMode: true,
+    textTool: false,
     showHidden: false,
     collapsed: Boolean(CONFIG.collapsed),
     selectedEl: null,
@@ -91,15 +94,43 @@
     lockAspectRatio: false,
     aspectRatio: 1,
     saveTimer: null,
+    saveInFlight: false,
+    saveQueued: false,
+    saveQueuedReason: "",
+    savePromise: null,
     history: [],
     historyIndex: -1,
     suppressHistory: false,
     isDraggingElement: false,
     isResizingElement: false,
     isComposing: false,
+    copiedElement: null,
   };
 
   var STORAGE_KEY = "ve_autosave_draft::" + (window.location.href || window.location.pathname || "index.html");
+  var COPIED_STORAGE_KEY = "ve_copied_clipboard::" + (window.location.origin || "local");
+  var toastTimer = null;
+  var lastHandledCopyAt = 0;
+  var pasteEventSeq = 0;
+  var suppressNextClickUntil = 0;
+  var lastCopiedElRef = null;
+  var isInternalExecCopy = false;
+  var IS_MAC_PLATFORM = typeof navigator !== "undefined" && /mac/i.test(navigator.platform || navigator.userAgent || "");
+
+  function isShortcutKey(e, letter, codeName) {
+    if (!e) return false;
+    if (e.code === codeName) return true;
+    if (typeof e.key === "string") {
+      var k = e.key.toLowerCase();
+      if (k === letter) return true;
+      var ctrlCharCode = letter.charCodeAt(0) - 96;
+      if (ctrlCharCode >= 1 && ctrlCharCode <= 26 && e.key.length === 1 && e.key.charCodeAt(0) === ctrlCharCode) {
+        return true;
+      }
+    }
+    if (typeof e.keyCode === "number" && e.keyCode === letter.toUpperCase().charCodeAt(0)) return true;
+    return false;
+  }
 
   function isFileMode() {
     return window.location.protocol === "file:";
@@ -113,6 +144,9 @@
     if (isFileMode()) {
       var sep = url.indexOf("?") === -1 ? "?" : "&";
       url += sep + "fileUrl=" + encodeURIComponent(window.location.href.split("#")[0]);
+    } else if (window.location.pathname && window.location.pathname.indexOf("/__project/") === 0 && url.indexOf("pagePath=") === -1) {
+      var sepP = url.indexOf("?") === -1 ? "?" : "&";
+      url += sepP + "pagePath=" + encodeURIComponent(window.location.pathname);
     }
     return url;
   }
@@ -124,8 +158,18 @@
     if (window.__VE_EXTENSION_BRIDGE__) {
       return new Promise(function (resolve, reject) {
         var reqId = "ve_req_" + (++bridgeSeq) + "_" + Date.now();
+        var settled = false;
+        var timer = setTimeout(function () {
+          if (settled) return;
+          settled = true;
+          window.removeEventListener("message", onMsg);
+          reject(new Error("扩展通信超时，请确认通用保存服务(4199)已启动或刷新页面"));
+        }, 10000);
         function onMsg(event) {
           if (event.source !== window || !event.data || !event.data.__veBridgeResponse || event.data.id !== reqId) return;
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
           window.removeEventListener("message", onMsg);
           if (event.data.error) {
             reject(new Error(event.data.error));
@@ -160,6 +204,7 @@
   function isEditorOrAnnotationNode(el) {
     if (!el || el.nodeType !== 1) return true;
     if (el.id === "ve-editor-root" || (el.closest && el.closest("#ve-editor-root"))) return true;
+    if (el.id === "ve-toast" || (el.closest && el.closest("#ve-toast"))) return true;
     if (el.id === "ve-resize-overlay" || (el.closest && el.closest("#ve-resize-overlay"))) return true;
     if (el.id === "ve-runtime-style" || el.id === "ve-runtime-script" || el.id === "ve-resize-overlay-style") return true;
     if (
@@ -175,7 +220,7 @@
       return true;
     }
     var tag = el.tagName ? el.tagName.toLowerCase() : "";
-    if (tag === "html" || tag === "head" || tag === "script" || tag === "style" || tag === "link" || tag === "meta") {
+    if (tag === "html" || tag === "body" || tag === "head" || tag === "script" || tag === "style" || tag === "link" || tag === "meta") {
       return true;
     }
     return false;
@@ -222,55 +267,6 @@
     return rel.startsWith(".") ? rel : "./" + rel;
   }
 
-  function getStructuralPath(el, rootBody) {
-    var doc = el.ownerDocument || document;
-    var body = rootBody || doc.body;
-    if (!el || el === body || !body.contains(el)) return [];
-    var path = [];
-    var curr = el;
-    while (curr && curr !== body && curr.parentElement) {
-      var parent = curr.parentElement;
-      var index = 0;
-      var siblings = parent.children;
-      for (var i = 0; i < siblings.length; i++) {
-        var sib = siblings[i];
-        if (parent === body && isEditorOrAnnotationNode(sib)) continue;
-        if (sib === curr) {
-          path.unshift(index);
-          break;
-        }
-        index++;
-      }
-      curr = parent;
-    }
-    return path;
-  }
-
-  function resolveStructuralPath(doc, path) {
-    if (!doc || !doc.body || !Array.isArray(path)) return null;
-    var curr = doc.body;
-    for (var i = 0; i < path.length; i++) {
-      var targetIdx = path[i];
-      var count = 0;
-      var found = null;
-      var children = curr.children;
-      for (var j = 0; j < children.length; j++) {
-        var child = children[j];
-        if (curr === doc.body && isEditorOrAnnotationNode(child)) {
-          continue;
-        }
-        if (count === targetIdx) {
-          found = child;
-          break;
-        }
-        count++;
-      }
-      if (!found) return null;
-      curr = found;
-    }
-    return curr;
-  }
-
   function buildStableSelector(el, doc) {
     if (!el || el.nodeType !== 1) return "";
     var body = doc.body;
@@ -286,7 +282,9 @@
       }
       var parent = curr.parentElement;
       var tag = curr.tagName.toLowerCase();
+      var veAddedNoTr = curr.hasAttribute("data-ve-added-notranslate");
       var classes = Array.from(curr.classList || []).filter(function (c) {
+        if (c === "notranslate" && veAddedNoTr) return false;
         return c.indexOf("ve-") !== 0 && c.indexOf("sa-") !== 0 && c !== "active";
       });
       var siblings = Array.from(parent.children).filter(function (s) {
@@ -319,17 +317,115 @@
     return parts.join(" > ");
   }
 
-  function isStaticElement(el, ds) {
-    if (!el || !ds || !ds.rawSourceDoc) return false;
-    var doc = el.ownerDocument;
-    var curr = el;
-    while (curr && curr !== doc.body) {
-      if (curr.id && DYNAMIC_CONTAINER_IDS.has(curr.id)) return false;
-      curr = curr.parentElement;
+  function isSkippableLiveSibling(sib, parent, body, rawDoc) {
+    if (!sib || sib.nodeType !== 1) return true;
+    if (sib.getAttribute("data-ve-draft") === "1") return true;
+    if (sib.hasAttribute("data-ve-created-op")) return true;
+    if (sib.getAttribute("data-ve-ui") === "1") return true;
+    if (isEditorOrAnnotationNode(sib)) return true;
+    if (parent === body) {
+      if (sib.shadowRoot) return true;
+      if (sib.tagName && sib.tagName.indexOf("-") !== -1 && (!rawDoc || !rawDoc.querySelector(sib.tagName.toLowerCase()))) return true;
+      if (sib.classList && sib.classList.contains("skiptranslate")) return true;
+      if (sib.id && rawDoc && !rawDoc.getElementById(sib.id)) return true;
     }
-    var path = getStructuralPath(el, doc.body);
-    var srcEl = resolveStructuralPath(ds.rawSourceDoc, path);
-    return Boolean(srcEl && srcEl.tagName === el.tagName);
+    return false;
+  }
+
+  function getStableClassList(el) {
+    if (!el || !el.classList) return [];
+    return Array.from(el.classList).filter(function (c) {
+      return c && c.indexOf("ve-") !== 0 && c.indexOf("sa-") !== 0 && c !== "active" && c !== "is-active" && c !== "open" && c !== "notranslate";
+    });
+  }
+
+  function isElementIdentityCompatible(liveEl, srcEl) {
+    if (!liveEl || !srcEl) return false;
+    if (liveEl.tagName.toLowerCase() !== srcEl.tagName.toLowerCase()) return false;
+    if (liveEl.id && srcEl.id && liveEl.id !== srcEl.id) return false;
+    if (liveEl.id && !srcEl.id) return false;
+    var liveCls = getStableClassList(liveEl);
+    var srcCls = getStableClassList(srcEl);
+    if (liveCls.length > 0 && srcCls.length > 0) {
+      var shared = liveCls.some(function (c) { return srcCls.indexOf(c) !== -1; });
+      if (!shared) return false;
+    }
+    return true;
+  }
+
+  function resolveSourceElement(el, ds) {
+    if (!el || !ds || !ds.rawSourceDoc || el.nodeType !== 1) return null;
+    var doc = el.ownerDocument;
+    var rawDoc = ds.rawSourceDoc;
+    if (!doc || !doc.body || !rawDoc.body) return null;
+    if (el === doc.body) return rawDoc.body;
+    if (!doc.body.contains(el)) return null;
+    if (el.getAttribute("data-ve-draft") === "1" || el.hasAttribute("data-ve-created-op")) return null;
+
+    var check = el;
+    while (check && check !== doc.body) {
+      if (check.id && DYNAMIC_CONTAINER_IDS.has(check.id)) return null;
+      if (check.hasAttribute("data-ve-created-op")) return null;
+      check = check.parentElement;
+    }
+
+    // Anchor at nearest ancestor (or self) with a unique id matching rawSourceDoc
+    var rawAnchor = rawDoc.body;
+    var path = [];
+    var curr = el;
+    while (curr && curr !== doc.body && curr.parentElement) {
+      if (curr.id) {
+        var rawById = rawDoc.getElementById(curr.id);
+        if (rawById && rawById.tagName.toLowerCase() === curr.tagName.toLowerCase()) {
+          var escId = typeof CSS !== "undefined" && CSS.escape ? CSS.escape(curr.id) : curr.id;
+          if (doc.querySelectorAll("#" + escId).length === 1 && rawDoc.querySelectorAll("#" + escId).length === 1) {
+            rawAnchor = rawById;
+            break;
+          }
+        }
+      }
+      var parent = curr.parentElement;
+      var index = 0;
+      var foundIdx = -1;
+      for (var i = 0; i < parent.children.length; i++) {
+        var sib = parent.children[i];
+        if (isSkippableLiveSibling(sib, parent, doc.body, rawDoc)) continue;
+        if (sib === curr) {
+          foundIdx = index;
+          break;
+        }
+        index++;
+      }
+      if (foundIdx === -1) return null;
+      path.unshift(foundIdx);
+      curr = parent;
+    }
+
+    var rawCurr = rawAnchor;
+    for (var p = 0; p < path.length; p++) {
+      var targetIdx = path[p];
+      var count = 0;
+      var found = null;
+      for (var j = 0; j < rawCurr.children.length; j++) {
+        var child = rawCurr.children[j];
+        if (isEditorOrAnnotationNode(child)) continue;
+        if (count === targetIdx) {
+          found = child;
+          break;
+        }
+        count++;
+      }
+      if (!found) return null;
+      rawCurr = found;
+    }
+
+    if (rawCurr === rawDoc.body && el !== doc.body) return null;
+    if (!isElementIdentityCompatible(el, rawCurr)) return null;
+    return rawCurr;
+  }
+
+  function isStaticElement(el, ds) {
+    return Boolean(resolveSourceElement(el, ds));
   }
 
   function rgbToHex(rgb) {
@@ -372,8 +468,7 @@
       return c.tagName && c.tagName.toLowerCase() === "font";
     });
     if (!allFont || !ds || !ds.rawSourceDoc || !el.ownerDocument || !el.ownerDocument.body) return false;
-    var path = getStructuralPath(el, el.ownerDocument.body);
-    var srcEl = resolveStructuralPath(ds.rawSourceDoc, path);
+    var srcEl = resolveSourceElement(el, ds);
     return Boolean(srcEl && srcEl.children.length === 0);
   }
 
@@ -595,9 +690,8 @@
     }
     var doc = el.ownerDocument;
     var ds = docStates.get(doc);
-    if (ds && isStaticElement(el, ds)) {
-      var path = getStructuralPath(el, doc.body);
-      var srcEl = resolveStructuralPath(ds.rawSourceDoc, path);
+    if (ds) {
+      var srcEl = resolveSourceElement(el, ds);
       if (srcEl) {
         var srcText = getDirectText(srcEl);
         var liveText = getDirectText(el);
@@ -706,25 +800,80 @@
     "padding",
     "margin",
     "position",
+    "left",
+    "top",
+    "right",
+    "bottom",
     "zIndex",
     "transform",
     "transformOrigin",
     "backgroundImage",
     "backgroundSize",
+    "backgroundRepeat",
     "backgroundPosition",
+    "whiteSpace",
+    "lineHeight",
+    "minWidth",
+    "isolation",
+    "objectFit",
+    "opacity",
   ];
+
+  function hasPendingDynamicEdits(editsObj) {
+    if (!editsObj || typeof editsObj !== "object" || !editsObj.scopes) return false;
+    return Object.keys(editsObj.scopes).some(function (k) {
+      var s = editsObj.scopes[k];
+      if (!s || typeof s !== "object") return false;
+      var hasPatches = s.patches && Object.keys(s.patches).length > 0;
+      var hasOps = Array.isArray(s.ops) && s.ops.length > 0;
+      var hasReorders = Array.isArray(s.reorders) && s.reorders.length > 0;
+      return hasPatches || hasOps || hasReorders;
+    });
+  }
+
+  function pushApplyDataToDoc(doc, editsObj, options) {
+    if (!doc || !doc.defaultView || typeof doc.defaultView.__VE_APPLY_DATA__ !== "function") return;
+    var ds = docStates.get(doc);
+    var hint = ds && ds.pathname ? ds.pathname : "";
+    doc.defaultView.__VE_APPLY_DATA__(editsObj, hint, options);
+  }
+
+  function clearStaleDynamicPatch(liveEl, doc, ds) {
+    if (!state.visualEdits || !state.visualEdits.scopes) return;
+    var scope = getDocScope(doc);
+    var scopeData = state.visualEdits.scopes[scope];
+    if (!scopeData || !scopeData.patches) return;
+    var removedAny = false;
+    var exactSel = buildStableSelector(liveEl, doc);
+    Object.keys(scopeData.patches).forEach(function (sel) {
+      var matched = sel === exactSel;
+      if (!matched) {
+        try { matched = doc.querySelector(sel) === liveEl; } catch (e) {}
+      }
+      if (matched) {
+        delete scopeData.patches[sel];
+        removedAny = true;
+      }
+    });
+    if (removedAny) {
+      state.dirtyDynamic = true;
+      touchedDynamicPaths.add(ds ? ds.pathname : normalizePathname(doc.defaultView.location.pathname));
+      pushApplyDataToDoc(doc, state.visualEdits);
+    }
+  }
 
   // Sync an edited element either to static rawSourceDoc OR to dynamic visualEdits
   function syncElementChange(liveEl) {
     if (!liveEl || !liveEl.ownerDocument) return;
+    if (liveEl.getAttribute("data-ve-draft") === "1") {
+      if (!commitDraftTextElement(liveEl)) return;
+      return;
+    }
     var doc = liveEl.ownerDocument;
     var ds = docStates.get(doc);
+    var srcEl = ds ? resolveSourceElement(liveEl, ds) : null;
 
-    if (ds && isStaticElement(liveEl, ds)) {
-      var path = getStructuralPath(liveEl, doc.body);
-      var srcEl = resolveStructuralPath(ds.rawSourceDoc, path);
-      if (!srcEl) return;
-
+    if (srcEl) {
       var liveStyle = liveEl.getAttribute("style");
       if (liveStyle && liveStyle.trim()) {
         srcEl.setAttribute("style", liveStyle);
@@ -739,13 +888,21 @@
         srcEl.removeAttribute("data-ve-hidden");
       }
 
-      ["data-ve-tx", "data-ve-ty", "data-ve-scale"].forEach(function (attr) {
+      ["data-ve-tx", "data-ve-ty", "data-ve-scale", "data-ve-image-src"].forEach(function (attr) {
         if (liveEl.hasAttribute(attr)) {
           srcEl.setAttribute(attr, liveEl.getAttribute(attr));
         } else {
           srcEl.removeAttribute(attr);
         }
       });
+
+      if (liveEl.hasAttribute("data-ve-image-src") && liveEl.children.length === srcEl.children.length) {
+        for (var ci = 0; ci < liveEl.children.length; ci++) {
+          if (liveEl.children[ci].style.display === "none") {
+            srcEl.children[ci].style.display = "none";
+          }
+        }
+      }
 
       if (liveEl.tagName.toLowerCase() === "img") {
         if (liveEl.getAttribute("src")) srcEl.setAttribute("src", liveEl.getAttribute("src"));
@@ -761,6 +918,7 @@
         }
       }
 
+      clearStaleDynamicPatch(liveEl, doc, ds);
       pendingStaticDocs.add(doc);
       return;
     }
@@ -824,20 +982,21 @@
     scopeEdits.patches[selector] = patch;
     state.dirtyDynamic = true;
     touchedDynamicPaths.add(ds ? ds.pathname : normalizePathname(doc.defaultView.location.pathname));
-    if (doc.defaultView && typeof doc.defaultView.__VE_APPLY_DATA__ === "function") {
-      doc.defaultView.__VE_APPLY_DATA__(state.visualEdits);
-    }
+    pushApplyDataToDoc(doc, state.visualEdits);
   }
 
   function cleanDocumentTree(doc) {
     var transientSelectors = [
       "#ve-editor-root",
+      "#ve-toast",
       "#ve-resize-overlay",
       "#ve-resize-overlay-style",
       "#ve-runtime-style",
       "#ve-runtime-script",
       "script[data-ve-injected]",
       "link[data-ve-injected]",
+      "[data-ve-draft='1']",
+      "[data-ve-ui='1']",
     ];
     transientSelectors.forEach(function (sel) {
       doc.querySelectorAll(sel).forEach(function (n) {
@@ -850,7 +1009,10 @@
       "data-ve-selected",
       "data-ve-mode",
       "data-ve-drag",
+      "data-ve-text-tool",
       "data-ve-show-hidden",
+      "data-ve-draft",
+      "data-ve-placeholder",
       "contenteditable",
       "spellcheck",
     ];
@@ -915,6 +1077,28 @@
     if (!el) return;
     el.className = "ve-status-text " + (type ? "ve-" + type : "");
     el.textContent = text;
+  }
+
+  function showToast(message, variant) {
+    var host = document.documentElement || document.body;
+    if (!host) return;
+    var toast = document.getElementById("ve-toast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "ve-toast";
+      toast.setAttribute("role", "status");
+      toast.setAttribute("aria-live", "polite");
+      host.appendChild(toast);
+    }
+    toast.textContent = String(message || "");
+    toast.classList.remove("ve-toast-error");
+    if (variant === "error") toast.classList.add("ve-toast-error");
+    void toast.offsetWidth;
+    toast.classList.add("ve-toast-visible");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toast.classList.remove("ve-toast-visible");
+    }, 2200);
   }
 
   function formatTime(isoStr) {
@@ -1045,6 +1229,163 @@
     }
   }
 
+  function saveAndNotify(reason, okMessage) {
+    return performSaveNow(reason).then(function (ok) {
+      if (ok && okMessage) {
+        setSaveStatus("saved", okMessage);
+      }
+      return ok;
+    });
+  }
+
+  function clearLocalDraftBanner() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    var wrap = document.getElementById("ve-draft-restore-wrap");
+    if (wrap) wrap.classList.add("ve-hidden");
+  }
+
+  function currentPagePathParam() {
+    return window.location.pathname && window.location.pathname.indexOf("/__project/") === 0
+      ? window.location.pathname
+      : undefined;
+  }
+
+  async function executeSavePass(reason, explicitReason) {
+    var cleanTopHtml = serializeCleanHTML(document);
+    if (reason !== "undo-redo") {
+      pushHistorySnapshot();
+    }
+
+    if (state.serverAvailable) {
+      var docsToSave = Array.from(pendingStaticDocs);
+      pendingStaticDocs.clear();
+      var saveDynamicNow = Boolean(state.dirtyDynamic);
+      state.dirtyDynamic = false;
+
+      if (docsToSave.length === 0 && !saveDynamicNow) {
+        if (explicitReason) {
+          docsToSave.push(document);
+        } else {
+          return false;
+        }
+      }
+
+      setSaveStatus("saving", "正在保存...");
+      var savedDynamic = !saveDynamicNow;
+      var remainingDocs = docsToSave.slice();
+
+      try {
+        var latestDeploy = null;
+
+        // 1. Persist dynamic patches first so /save knows whether to preserve ve-apply.js
+        if (saveDynamicNow) {
+          var patchRes = await apiFetch(CONFIG.savePatchUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              edits: state.visualEdits,
+              htmlPaths: Array.from(touchedDynamicPaths),
+              pagePath: currentPagePathParam(),
+              fileUrl: isFileMode() ? window.location.href.split("#")[0] : undefined,
+              reason: reason || "auto-patch",
+            }),
+          });
+          var patchData = await patchRes.json();
+          if (!patchRes.ok || !patchData || !patchData.ok) {
+            throw new Error((patchData && patchData.error) || "保存动态补丁失败");
+          }
+          savedDynamic = true;
+          if (patchData.deploy) latestDeploy = patchData.deploy;
+        }
+
+        // 2. Persist any modified static HTML documents
+        for (var i = 0; i < docsToSave.length; i++) {
+          var targetDoc = docsToSave[i];
+          var ds = docStates.get(targetDoc);
+          var docPath = ds ? ds.pathname : normalizePathname(window.location.pathname);
+          var htmlStr = serializeCleanHTML(targetDoc);
+          var res = await apiFetch(CONFIG.saveUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              path: docPath,
+              pagePath: currentPagePathParam(),
+              fileUrl: isFileMode() ? window.location.href.split("#")[0] : undefined,
+              html: htmlStr,
+              reason: reason || "auto",
+            }),
+          });
+          var data = await res.json();
+          if (!res.ok || !data || !data.ok) {
+            throw new Error((data && data.error) || "保存接口返回错误");
+          }
+          remainingDocs.shift();
+          if (data.deploy) latestDeploy = data.deploy;
+        }
+
+        clearLocalDraftBanner();
+        setSaveStatus("saved", "已自动保存 ✓ (" + formatTime() + ")");
+        if (latestDeploy) applyDeployStateToUI(latestDeploy);
+        return true;
+      } catch (err) {
+        remainingDocs.forEach(function (d) { pendingStaticDocs.add(d); });
+        if (!savedDynamic) state.dirtyDynamic = true;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            updatedAt: new Date().toISOString(),
+            pathname: window.location.pathname,
+            html: cleanTopHtml,
+            edits: state.visualEdits,
+          }));
+        } catch (eDraft) {}
+        setSaveStatus("error", "保存失败(已留草稿): " + err.message);
+        var deployTextEl = document.getElementById("ve-deploy-text");
+        if (deployTextEl) {
+          deployTextEl.textContent = "⚠️ 本地服务连接中断，未触发公网同步（请重试）";
+        }
+        stopDeployStatusPolling();
+        return false;
+      }
+    }
+
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          updatedAt: new Date().toISOString(),
+          pathname: window.location.pathname,
+          html: cleanTopHtml,
+          edits: state.visualEdits,
+        })
+      );
+    } catch (e) {
+      // ignore storage quota errors
+    }
+
+    if (state.fileHandle) {
+      setSaveStatus("saving", "正在写入本地文件...");
+      try {
+        var writable = await state.fileHandle.createWritable();
+        await writable.write(cleanTopHtml);
+        await writable.close();
+        pendingStaticDocs.clear();
+        clearLocalDraftBanner();
+        if (hasPendingDynamicEdits(state.visualEdits)) {
+          setSaveStatus("warn", "⚠️ 已写回静态 HTML，动态区改动需启动编辑服务保存");
+        } else {
+          setSaveStatus("saved", "已自动写回本地文件 ✓ (" + formatTime() + ")");
+        }
+        return true;
+      } catch (err) {
+        setSaveStatus("error", "文件写入失败，请重新点「绑定本地文件」");
+        return false;
+      }
+    }
+
+    setSaveStatus("warn", "⚠️ 未连保存服务，仅暂存浏览器（点「绑定本地文件」或启动编辑服务）");
+    return false;
+  }
+
   async function performSaveNow(reason) {
     if (state.saveTimer) {
       clearTimeout(state.saveTimer);
@@ -1064,112 +1405,37 @@
       return false;
     }
 
-    var cleanTopHtml = serializeCleanHTML(document);
-    pushHistorySnapshot();
+    if (state.saveInFlight) {
+      state.saveQueued = true;
+      state.saveQueuedReason = reason || "queued";
+      return state.savePromise || false;
+    }
 
+    state.saveInFlight = true;
+    var passPromise = executeSavePass(reason, explicitReason);
+    state.savePromise = passPromise;
+    var ok = false;
     try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({
-          updatedAt: new Date().toISOString(),
-          pathname: window.location.pathname,
-          html: cleanTopHtml,
-          edits: state.visualEdits,
-        })
-      );
-    } catch (e) {
-      // ignore storage quota errors
+      ok = await passPromise;
+    } finally {
+      state.saveInFlight = false;
+      if (state.savePromise === passPromise) state.savePromise = null;
     }
 
-    setSaveStatus("saving", "正在自动保存...");
-
-    if (state.serverAvailable) {
-      try {
-        var latestDeploy = null;
-
-        // If neither static nor dynamic flagged (e.g. manual save button), still save top-level HTML
-        if (pendingStaticDocs.size === 0 && !state.dirtyDynamic) {
-          pendingStaticDocs.add(document);
-        }
-
-        // 1. Persist any modified static HTML documents
-        var docsToSave = Array.from(pendingStaticDocs);
-        for (var i = 0; i < docsToSave.length; i++) {
-          var targetDoc = docsToSave[i];
-          var ds = docStates.get(targetDoc);
-          var docPath = ds ? ds.pathname : normalizePathname(window.location.pathname);
-          var htmlStr = serializeCleanHTML(targetDoc);
-          var res = await apiFetch(CONFIG.saveUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              path: docPath,
-              fileUrl: isFileMode() ? window.location.href.split("#")[0] : undefined,
-              html: htmlStr,
-              reason: reason || "auto",
-            }),
-          });
-          var data = await res.json();
-          if (!res.ok || !data || !data.ok) {
-            throw new Error((data && data.error) || "保存接口返回错误");
-          }
-          if (data.deploy) latestDeploy = data.deploy;
-        }
-        pendingStaticDocs.clear();
-
-        // 2. Persist dynamic JS-rendered / multi-iframe patches
-        if (state.dirtyDynamic) {
-          var patchRes = await apiFetch(CONFIG.savePatchUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              edits: state.visualEdits,
-              htmlPaths: Array.from(touchedDynamicPaths),
-              fileUrl: isFileMode() ? window.location.href.split("#")[0] : undefined,
-              reason: reason || "auto-patch",
-            }),
-          });
-          var patchData = await patchRes.json();
-          if (!patchRes.ok || !patchData || !patchData.ok) {
-            throw new Error((patchData && patchData.error) || "保存动态补丁失败");
-          }
-          state.dirtyDynamic = false;
-          if (patchData.deploy) latestDeploy = patchData.deploy;
-        }
-
-        setSaveStatus("saved", "已自动保存 ✓ (" + formatTime() + ")");
-        if (latestDeploy) applyDeployStateToUI(latestDeploy);
-        return true;
-      } catch (err) {
-        setSaveStatus("error", "服务保存失败: " + err.message);
-        var deployTextEl = document.getElementById("ve-deploy-text");
-        if (deployTextEl) {
-          deployTextEl.textContent = "⚠️ 本地服务连接中断，未触发公网同步（请刷新或重试）";
-        }
-        stopDeployStatusPolling();
-        return false;
-      }
+    if (state.saveQueued) {
+      var nextReason = state.saveQueuedReason || "queued";
+      state.saveQueued = false;
+      state.saveQueuedReason = "";
+      return performSaveNow(nextReason);
     }
-
-    if (state.fileHandle) {
-      try {
-        var writable = await state.fileHandle.createWritable();
-        await writable.write(cleanTopHtml);
-        await writable.close();
-        setSaveStatus("saved", "已自动写回本地文件 ✓ (" + formatTime() + ")");
-        return true;
-      } catch (err) {
-        setSaveStatus("error", "文件写入失败，请重新点绑定文件");
-        return false;
-      }
-    }
-
-    setSaveStatus("saved", "已自动暂存 (点「绑定本地文件」可直写磁盘)");
-    return false;
+    return ok;
   }
 
   function scheduleAutoSave(reason) {
     if (state.selectedEl) {
+      if (state.selectedEl.getAttribute("data-ve-draft") === "1" && !getDirectText(state.selectedEl).trim()) {
+        return;
+      }
       state.dirtySelected = true;
       syncElementChange(state.selectedEl);
     }
@@ -1213,7 +1479,12 @@
     a.click();
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    setSaveStatus("saved", "已导出 HTML 文件 ✓");
+    if (hasPendingDynamicEdits(state.visualEdits)) {
+      setSaveStatus("warn", "⚠️ 已导出静态 HTML，不含动态区 visual-edits.json 补丁");
+      showToast("已导出静态 HTML（动态区改动需启动编辑服务保存）");
+    } else {
+      setSaveStatus("saved", "已导出 HTML 文件 ✓");
+    }
   }
 
   function updateHiddenCountUI() {
@@ -1241,6 +1512,7 @@
       if (!doc.documentElement) return;
       doc.documentElement.setAttribute("data-ve-mode", state.active ? "on" : "off");
       doc.documentElement.setAttribute("data-ve-drag", state.dragMode ? "on" : "off");
+      doc.documentElement.setAttribute("data-ve-text-tool", state.textTool && state.active ? "on" : "off");
       doc.documentElement.setAttribute("data-ve-show-hidden", state.showHidden ? "on" : "off");
     });
     updateResizeOverlay();
@@ -1388,16 +1660,33 @@
   }
 
   function selectElement(el) {
+    if (el && isEditorOrAnnotationNode(el)) return;
     if (state.selectedEl && state.selectedEl !== el) {
       var prevEl = state.selectedEl;
+      if (state.isComposing && prevEl.hasAttribute("contenteditable")) {
+        state.isComposing = false;
+        var prevCompVal = getDirectText(prevEl);
+        recordEditedText(prevEl, prevCompVal, null);
+        state.dirtySelected = true;
+      }
       prevEl.removeAttribute("data-ve-selected");
       prevEl.removeAttribute("contenteditable");
-      if (protectedTextMap.has(prevEl)) {
-        writeProtectedTextToLiveEl(prevEl, protectedTextMap.get(prevEl).value, true);
-      }
-      if (state.dirtySelected) {
-        syncElementChange(prevEl);
-        state.dirtySelected = false;
+      if (prevEl.getAttribute("data-ve-draft") === "1") {
+        var draftRes = discardOrCommitDraftText(prevEl);
+        if (draftRes === "committed") {
+          state.dirtySelected = false;
+          performSaveNow("add-text");
+        } else {
+          state.dirtySelected = false;
+        }
+      } else {
+        if (protectedTextMap.has(prevEl)) {
+          writeProtectedTextToLiveEl(prevEl, protectedTextMap.get(prevEl).value, true);
+        }
+        if (state.dirtySelected) {
+          syncElementChange(prevEl);
+          state.dirtySelected = false;
+        }
       }
     }
 
@@ -1414,11 +1703,37 @@
 
     // Inline contenteditable on pure leaf text elements (mixed text+child elements edit cleanly via panel textarea)
     if (state.active && !state.dragMode && hasDirectTextEditability(el) && el.children.length === 0) {
+      inlineEditStartText.set(el, getDirectText(el));
       el.setAttribute("contenteditable", "plaintext-only");
       el.setAttribute("spellcheck", "false");
       try { el.focus({ preventScroll: true }); } catch (e) {}
     } else {
       el.removeAttribute("contenteditable");
+      var elDoc = el.ownerDocument || document;
+      var elWin = elDoc.defaultView || window;
+      [elDoc, document].forEach(function (d) {
+        if (!d || !d.activeElement || d.activeElement === el) return;
+        var aTag = d.activeElement.tagName ? d.activeElement.tagName.toLowerCase() : "";
+        if (
+          aTag === "input" ||
+          aTag === "textarea" ||
+          aTag === "select" ||
+          d.activeElement.isContentEditable ||
+          d.activeElement.hasAttribute("contenteditable")
+        ) {
+          try { d.activeElement.blur(); } catch (eBlurSel) {}
+        }
+      });
+      try {
+        var curSel = elWin.getSelection ? elWin.getSelection() : null;
+        if (curSel && !curSel.isCollapsed) {
+          var anchorEl = curSel.anchorNode && (curSel.anchorNode.nodeType === 1 ? curSel.anchorNode : curSel.anchorNode.parentElement);
+          if (!anchorEl || !isEditorOrAnnotationNode(anchorEl)) {
+            curSel.removeAllRanges();
+          }
+        }
+      } catch (eSelClear) {}
+      try { elWin.focus(); } catch (eWinFocus) {}
     }
 
     populateInspectorUI(el);
@@ -1440,11 +1755,12 @@
 
     emptyHint.style.display = "none";
     inspectorWrap.style.display = "flex";
-    tagBadge.textContent = getElementLabel(el);
 
     var doc = el.ownerDocument;
     var win = doc.defaultView || window;
     var cs = win.getComputedStyle(el);
+    var curZLabel = el.style.zIndex || (cs.zIndex && cs.zIndex !== "auto" ? cs.zIndex : "auto");
+    tagBadge.textContent = getElementLabel(el) + " · z:" + curZLabel;
 
     var textArea = document.getElementById("ve-prop-text");
     var textSection = document.getElementById("ve-section-text");
@@ -1522,8 +1838,8 @@
 
     var hideBtn = document.getElementById("ve-btn-hide-toggle");
     var isHidden = el.getAttribute("data-ve-hidden") === "true";
-    hideBtn.textContent = isHidden ? "👁 恢复显示该元素" : "🙈 隐藏该元素";
-    hideBtn.className = isHidden ? "ve-btn ve-btn-active" : "ve-btn ve-btn-danger";
+    hideBtn.textContent = isHidden ? "👁 恢复" : "🙈 隐藏";
+    hideBtn.className = isHidden ? "ve-btn ve-btn-sm ve-btn-active" : "ve-btn ve-btn-sm ve-btn-danger";
 
     var isImg = el.tagName.toLowerCase() === "img";
     var currentSrc = isImg
@@ -1540,24 +1856,27 @@
     var doc = el.ownerDocument;
     var ds = docStates.get(doc);
 
-    if (ds && isStaticElement(el, ds)) {
-      var path = getStructuralPath(el, doc.body);
-      var srcEl = resolveStructuralPath(ds.rawSourceDoc, path);
+    var srcEl = ds ? resolveSourceElement(el, ds) : null;
+    if (srcEl) {
       if (direction === "up") {
         var prev = el.previousElementSibling;
         while (prev && isEditorOrAnnotationNode(prev)) prev = prev.previousElementSibling;
         if (!prev) return;
         el.parentElement.insertBefore(el, prev);
-        if (srcEl && srcEl.parentElement && srcEl.previousElementSibling) {
-          srcEl.parentElement.insertBefore(srcEl, srcEl.previousElementSibling);
+        var srcPrev = srcEl.previousElementSibling;
+        while (srcPrev && isEditorOrAnnotationNode(srcPrev)) srcPrev = srcPrev.previousElementSibling;
+        if (srcEl.parentElement && srcPrev) {
+          srcEl.parentElement.insertBefore(srcEl, srcPrev);
         }
       } else {
         var next = el.nextElementSibling;
         while (next && isEditorOrAnnotationNode(next)) next = next.nextElementSibling;
         if (!next) return;
         el.parentElement.insertBefore(next, el);
-        if (srcEl && srcEl.parentElement && srcEl.nextElementSibling) {
-          srcEl.parentElement.insertBefore(srcEl.nextElementSibling, srcEl);
+        var srcNext = srcEl.nextElementSibling;
+        while (srcNext && isEditorOrAnnotationNode(srcNext)) srcNext = srcNext.nextElementSibling;
+        if (srcEl.parentElement && srcNext) {
+          srcEl.parentElement.insertBefore(srcNext, srcEl);
         }
       }
       pendingStaticDocs.add(doc);
@@ -1602,9 +1921,7 @@
 
     var reorderOpIdx = scopeEdits.ops.length;
     el.setAttribute("data-ve-op-" + reorderOpIdx, "1");
-    el.setAttribute("data-ve-reordered-" + (scopeEdits.reorders.length), "1");
     scopeEdits.ops.push({ type: "reorder", selector: oldSelEl, direction: direction });
-    scopeEdits.reorders.push({ selector: oldSelEl, direction: direction });
     state.dirtyDynamic = true;
     touchedDynamicPaths.add(ds ? ds.pathname : normalizePathname(doc.defaultView.location.pathname));
     updateResizeOverlay();
@@ -1650,6 +1967,9 @@
       }
       el.removeAttribute("data-ve-selected");
       el.removeAttribute("data-ve-hover");
+      el.removeAttribute("data-ve-draft");
+      el.removeAttribute("data-ve-placeholder");
+      el.removeAttribute("data-ve-created-op");
       el.removeAttribute("contenteditable");
       el.removeAttribute("spellcheck");
       Array.from(el.attributes || []).forEach(function (attr) {
@@ -1667,21 +1987,286 @@
     }
   }
 
+  var ARTBOARD_SELECTOR =
+    ".phone-frame, .artboard, .device-frame, .mobile-frame, [data-ve-artboard]";
+
+  function findPrototypeRoot(el) {
+    if (!el || !el.ownerDocument) return document.body;
+    var doc = el.ownerDocument;
+    if (el.matches && el.matches(ARTBOARD_SELECTOR)) return el;
+    var inside = el.closest ? el.closest(ARTBOARD_SELECTOR) : null;
+    if (inside) return inside;
+    if (el.querySelector) {
+      var childBoard = el.querySelector(ARTBOARD_SELECTOR);
+      if (childBoard) return childBoard;
+    }
+    if (el.parentElement && el.parentElement.querySelector) {
+      var sibBoard = el.parentElement.querySelector(ARTBOARD_SELECTOR);
+      if (sibBoard) return sibBoard;
+    }
+    return doc.body || el.parentElement;
+  }
+
+  function isOuterLayoutWrapper(el) {
+    if (!el || el.nodeType !== 1) return false;
+    var tag = el.tagName ? el.tagName.toLowerCase() : "";
+    if (tag === "body" || tag === "html" || tag === "main") return true;
+    if (el.matches && el.matches(".frames-row, .frame-unit, .board-section, .workspace-shell")) return true;
+    if (el.querySelector && (!el.closest || !el.closest(ARTBOARD_SELECTOR)) && el.querySelector(ARTBOARD_SELECTOR)) {
+      return true;
+    }
+    return false;
+  }
+
+  function isArtboardVisibleInViewport(root) {
+    if (!root || !root.ownerDocument) return false;
+    var doc = root.ownerDocument;
+    var vh = window.innerHeight || 800;
+    var vw = window.innerWidth || 1200;
+    var r =
+      doc === document
+        ? root.getBoundingClientRect()
+        : doc.defaultView && doc.defaultView.frameElement
+          ? doc.defaultView.frameElement.getBoundingClientRect()
+          : root.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && r.bottom > 40 && r.top < vh - 40 && r.right > 40 && r.left < vw - 40;
+  }
+
+  function findDefaultVisibleArtboard() {
+    var docs = [document];
+    boundDocs.forEach(function (d) {
+      if (d !== document) docs.push(d);
+    });
+    for (var d = 0; d < docs.length; d++) {
+      var boards = Array.from(docs[d].querySelectorAll(ARTBOARD_SELECTOR));
+      for (var i = 0; i < boards.length; i++) {
+        if (isArtboardVisibleInViewport(boards[i])) return boards[i];
+      }
+      if (boards.length > 0) return boards[0];
+    }
+    return document.body;
+  }
+
+  function computeMaxZIndex(root) {
+    if (!root || !root.ownerDocument) return 0;
+    var win = root.ownerDocument.defaultView || window;
+    var maxZ = 0;
+    var all = root.querySelectorAll ? root.querySelectorAll("*") : [];
+    for (var i = 0; i < all.length; i++) {
+      var node = all[i];
+      if (isEditorOrAnnotationNode(node)) continue;
+      var zStr = node.style.zIndex || win.getComputedStyle(node).zIndex;
+      var zNum = parseInt(zStr, 10);
+      if (!isNaN(zNum) && zNum > maxZ && zNum < 2147483000) {
+        maxZ = zNum;
+      }
+    }
+    return maxZ;
+  }
+
+  function findArtboardAtRect(doc, rect) {
+    if (!doc || !rect) return null;
+    var cx = rect.left + rect.width / 2;
+    var cy = rect.top + rect.height / 2;
+    var boards = Array.from(doc.querySelectorAll(ARTBOARD_SELECTOR));
+    for (var i = 0; i < boards.length; i++) {
+      var r = boards[i].getBoundingClientRect();
+      if (cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom) {
+        return boards[i];
+      }
+    }
+    return null;
+  }
+
+  function bringSelectedToPrototypeTop() {
+    var el = state.selectedEl;
+    if (!el || !el.parentElement) return;
+    var doc = el.ownerDocument;
+    if (!doc || el === doc.body || el === doc.documentElement || isEditorOrAnnotationNode(el)) return;
+
+    var elRectInitial = el.getBoundingClientRect();
+    var root = findPrototypeRoot(el);
+    if (el !== root && !isOuterLayoutWrapper(el)) {
+      var hitBoard = findArtboardAtRect(doc, elRectInitial);
+      if (hitBoard) {
+        root = hitBoard;
+      } else if (root && root.matches && root.matches(ARTBOARD_SELECTOR)) {
+        var rBounds = root.getBoundingClientRect();
+        var cx0 = elRectInitial.left + elRectInitial.width / 2;
+        var cy0 = elRectInitial.top + elRectInitial.height / 2;
+        if (cx0 < rBounds.left || cx0 > rBounds.right || cy0 < rBounds.top || cy0 > rBounds.bottom) {
+          root = doc.querySelector(".canvas-main") || doc.body;
+        }
+      }
+    }
+    if (!root) return;
+    var win = doc.defaultView || window;
+
+    // If the artboard root itself is selected, just bump its z-index
+    if (el === root) {
+      var csRootSelf = win.getComputedStyle(el);
+      if (csRootSelf.position === "static") el.style.position = "relative";
+      var nextRootZ = Math.max(10, (parseInt(csRootSelf.zIndex, 10) || 0) + 1);
+      el.style.zIndex = String(nextRootZ);
+      state.dirtySelected = true;
+      populateInspectorUI(el);
+      updateResizeOverlay();
+      saveAndNotify("bring-to-front", "已提升画板层级 z:" + nextRootZ + " ✓");
+      return;
+    }
+
+    var ds = docStates.get(doc);
+    var elRect = el.getBoundingClientRect();
+    var rootRect = root.getBoundingClientRect();
+    var rootCs = win.getComputedStyle(root);
+    if (rootCs.position === "static") {
+      root.style.position = "relative";
+      syncElementChange(root);
+    }
+
+    var elScale = parseFloat(el.getAttribute("data-ve-scale") || "1");
+    if (isNaN(elScale) || elScale <= 0) elScale = 1;
+    var unscaledW = elRect.width / elScale;
+    var unscaledH = elRect.height / elScale;
+    var offsetLeftFix = (unscaledW - elRect.width) / 2;
+    var offsetTopFix = (unscaledH - elRect.height) / 2;
+
+    var scrollLeft = root === doc.body ? 0 : root.scrollLeft;
+    var scrollTop = root === doc.body ? 0 : root.scrollTop;
+    var leftPx = Math.round(elRect.left - rootRect.left - (root.clientLeft || 0) + scrollLeft - offsetLeftFix);
+    var topPx = Math.round(elRect.top - rootRect.top - (root.clientTop || 0) + scrollTop - offsetTopFix);
+    var nextZ = Math.max(999, computeMaxZIndex(root) + 1);
+
+    // Capture source nodes BEFORE moving DOM nodes
+    var srcEl = ds ? resolveSourceElement(el, ds) : null;
+    var srcRoot = ds ? resolveSourceElement(root, ds) : null;
+    var isStatic = Boolean(srcEl && srcRoot);
+
+    // Dynamic ops metadata BEFORE moving
+    var scope = !isStatic ? getDocScope(doc) : null;
+    var oldSelEl = !isStatic ? buildStableSelector(el, doc) : "";
+    var rootSel = !isStatic ? buildStableSelector(root, doc) : "";
+    var oldParent = el.parentElement;
+    var beforePairs = [];
+    if (!isStatic && oldParent) {
+      Array.from(oldParent.children)
+        .filter(function (s) { return !isEditorOrAnnotationNode(s) && s !== el; })
+        .forEach(function (sib) {
+          beforePairs.push([sib, buildStableSelector(sib, doc)]);
+        });
+    }
+
+    var tag = el.tagName.toLowerCase();
+    var csEl = win.getComputedStyle(el);
+    var isLeafSingleLine =
+      el.children.length === 0 &&
+      (csEl.whiteSpace === "nowrap" || (unscaledH > 0 && unscaledH <= 42));
+    if (tag !== "svg" && tag !== "img" && !el.style.width && unscaledW > 0) {
+      if (isLeafSingleLine) {
+        el.style.whiteSpace = "nowrap";
+      } else {
+        el.style.width = Math.ceil(unscaledW) + "px";
+      }
+    }
+    el.removeAttribute("data-ve-tx");
+    el.removeAttribute("data-ve-ty");
+    applyElementTransform(el);
+    el.style.position = "absolute";
+    el.style.left = leftPx + "px";
+    el.style.top = topPx + "px";
+    el.style.right = "auto";
+    el.style.bottom = "auto";
+    el.style.margin = "0";
+    el.style.zIndex = String(nextZ);
+
+    var needsMove = el.parentElement !== root || el !== root.lastElementChild;
+    if (needsMove) {
+      root.appendChild(el);
+    }
+
+    if (isStatic) {
+      if (srcEl && srcRoot && needsMove) {
+        srcRoot.appendChild(srcEl);
+      }
+      syncElementChange(el);
+      pendingStaticDocs.add(doc);
+    } else if (scope && oldSelEl && rootSel) {
+      var scopeEdits = ensureScopeEdits(scope);
+      if (needsMove) {
+        var shiftedPatches = {};
+        beforePairs.forEach(function (pair) {
+          var newSibSel = buildStableSelector(pair[0], doc);
+          if (pair[1] && newSibSel && pair[1] !== newSibSel && scopeEdits.patches[pair[1]]) {
+            shiftedPatches[newSibSel] = scopeEdits.patches[pair[1]];
+            delete scopeEdits.patches[pair[1]];
+          }
+        });
+        Object.keys(shiftedPatches).forEach(function (k) {
+          scopeEdits.patches[k] = shiftedPatches[k];
+        });
+        if (scopeEdits.patches[oldSelEl]) {
+          var movedPatch = scopeEdits.patches[oldSelEl];
+          delete scopeEdits.patches[oldSelEl];
+          var newMovedSel = buildStableSelector(el, doc);
+          if (newMovedSel) scopeEdits.patches[newMovedSel] = movedPatch;
+        }
+        var opIdx = scopeEdits.ops.length;
+        el.setAttribute("data-ve-op-" + opIdx, "1");
+        scopeEdits.ops.push({
+          type: "promoteTop",
+          selector: oldSelEl,
+          rootSelector: rootSel,
+          left: leftPx + "px",
+          top: topPx + "px",
+          zIndex: String(nextZ),
+        });
+      }
+      syncElementChange(el);
+      state.dirtyDynamic = true;
+      touchedDynamicPaths.add(ds ? ds.pathname : normalizePathname(doc.defaultView.location.pathname));
+    }
+
+    state.dirtySelected = false;
+    populateInspectorUI(el);
+    updateResizeOverlay();
+    saveAndNotify("bring-to-front", "已置于当前页面最顶层 (z:" + nextZ + ") ✓");
+    showToast("已置于当前页面最顶层 (z:" + nextZ + ")");
+  }
+
   function duplicateSelectedElement() {
     var el = state.selectedEl;
     if (!el || !el.parentElement) return;
     var doc = el.ownerDocument;
     if (!doc || el === doc.body || el === doc.documentElement || isEditorOrAnnotationNode(el)) return;
+    var elTag = el.tagName ? el.tagName.toLowerCase() : "";
+    if (elTag === "svg" || elTag === "img" || Boolean(getSingleVisibleIconChild(el))) {
+      if (copySelectedElement(null) && state.copiedElement) {
+        pasteCopiedElementPayload(state.copiedElement);
+        showToast("已复制图标图层 ✓（独立悬浮可叠加，不挤占原位置）");
+      }
+      return;
+    }
     var ds = docStates.get(doc);
 
-    if (ds && isStaticElement(el, ds)) {
-      var path = getStructuralPath(el, doc.body);
-      var srcEl = resolveStructuralPath(ds.rawSourceDoc, path);
+    var srcEl = ds ? resolveSourceElement(el, ds) : null;
+    if (srcEl) {
       var staticSuffix = "copy-" + Date.now().toString(36).slice(-4);
 
       var liveClone = el.cloneNode(true);
       stripTransientAttrsFromClone(liveClone);
       var idMap = assignUniqueCloneIds(liveClone, doc, staticSuffix, null);
+
+      var origCs = (doc.defaultView || window).getComputedStyle(el);
+      if (origCs.position === "absolute" || origCs.position === "fixed") {
+        var curTx = parseFloat(liveClone.getAttribute("data-ve-tx") || "0") || 0;
+        var curTy = parseFloat(liveClone.getAttribute("data-ve-ty") || "0") || 0;
+        liveClone.setAttribute("data-ve-tx", String(curTx + 14));
+        liveClone.setAttribute("data-ve-ty", String(curTy + 14));
+        applyElementTransform(liveClone);
+        var origZ = parseInt(origCs.zIndex, 10);
+        if (!isNaN(origZ)) liveClone.style.zIndex = String(origZ + 1);
+      }
+
       el.parentElement.insertBefore(liveClone, el.nextElementSibling);
 
       if (srcEl && srcEl.parentElement) {
@@ -1709,7 +2294,7 @@
       pendingStaticDocs.add(doc);
       selectElement(liveClone);
       updateHiddenCountUI();
-      performSaveNow("duplicate");
+      saveAndNotify("duplicate", "已复制组件 ✓（点「⬆ 最顶层」可浮在页面最上方）");
       return;
     }
 
@@ -1750,6 +2335,7 @@
     });
 
     clone.setAttribute("data-ve-op-" + opIdx, "1");
+    clone.setAttribute("data-ve-created-op", String(opIdx));
     scopeEdits.ops.push({ type: "duplicate", selector: oldSelEl, suffix: suffix });
 
     var newSelEl = buildStableSelector(el, doc);
@@ -1780,6 +2366,111 @@
     touchedDynamicPaths.add(ds ? ds.pathname : normalizePathname(doc.defaultView.location.pathname));
     updateHiddenCountUI();
     performSaveNow("duplicate");
+  }
+
+  function deleteSelectedElement() {
+    var el = state.selectedEl;
+    if (!el || !el.parentElement) return;
+    var doc = el.ownerDocument;
+    if (
+      !doc ||
+      el === doc.body ||
+      el === doc.documentElement ||
+      isEditorOrAnnotationNode(el) ||
+      (el.matches && el.matches(".workspace-shell, .canvas-main, #board-sidebar"))
+    ) {
+      setSaveStatus("error", "页面主框架不可直接删除");
+      return;
+    }
+
+    if (el.getAttribute("data-ve-draft") === "1") {
+      el.removeAttribute("data-ve-draft");
+      el.removeAttribute("data-ve-placeholder");
+      editedTextMap.delete(el);
+      protectedTextMap.delete(el);
+      el.remove();
+      state.selectedEl = null;
+      state.dirtySelected = false;
+      populateInspectorUI(null);
+      hideResizeOverlay(null);
+      updateHiddenCountUI();
+      showToast("已取消新建文本");
+      return;
+    }
+
+    var ds = docStates.get(doc);
+    var srcEl = ds ? resolveSourceElement(el, ds) : null;
+    if (srcEl) {
+      clearStaleDynamicPatch(el, doc, ds);
+      editedTextMap.delete(el);
+      protectedTextMap.delete(el);
+      el.remove();
+      if (srcEl && srcEl.parentElement) {
+        srcEl.remove();
+      }
+      pendingStaticDocs.add(doc);
+      selectElement(null);
+      updateHiddenCountUI();
+      saveAndNotify("delete", "已删除组件 ✓（可按 ⌘Z 撤销）");
+      return;
+    }
+
+    // Dynamic JS-rendered element delete
+    var scope = getDocScope(doc);
+    var scopeEdits = ensureScopeEdits(scope);
+    var oldSelEl = buildStableSelector(el, doc);
+    var parent = el.parentElement;
+    var nextSib = el.nextSibling;
+    var beforePairs = [];
+    if (parent) {
+      Array.from(parent.children)
+        .filter(function (s) { return !isEditorOrAnnotationNode(s) && s !== el; })
+        .forEach(function (sib) {
+          beforePairs.push([sib, buildStableSelector(sib, doc)]);
+        });
+    }
+
+    var survivingSibs = parent ? Array.from(parent.children).filter(function (c) { return c !== el; }) : [];
+    editedTextMap.delete(el);
+    protectedTextMap.delete(el);
+    el.remove();
+
+    if (oldSelEl) {
+      delete scopeEdits.patches[oldSelEl];
+      var shiftedPatches = {};
+      beforePairs.forEach(function (pair) {
+        var newSibSel = buildStableSelector(pair[0], doc);
+        if (pair[1] && newSibSel && pair[1] !== newSibSel && scopeEdits.patches[pair[1]]) {
+          shiftedPatches[newSibSel] = scopeEdits.patches[pair[1]];
+          delete scopeEdits.patches[pair[1]];
+        }
+      });
+      Object.keys(shiftedPatches).forEach(function (k) {
+        scopeEdits.patches[k] = shiftedPatches[k];
+      });
+      var removeOpIdx = scopeEdits.ops.length;
+      scopeEdits.ops.push({ type: "remove", selector: oldSelEl });
+      if (doc.defaultView && typeof doc.defaultView.__VE_MARK_REMOVED__ === "function" && parent) {
+        doc.defaultView.__VE_MARK_REMOVED__(scope, removeOpIdx, oldSelEl, parent, survivingSibs);
+      }
+      if (parent) {
+        removedDynamicOps.push({
+          doc: doc,
+          scope: scope,
+          opIdx: removeOpIdx,
+          parent: parent,
+          nextSibling: nextSib,
+          node: el,
+        });
+        if (removedDynamicOps.length > 40) removedDynamicOps.shift();
+      }
+    }
+
+    state.dirtyDynamic = true;
+    touchedDynamicPaths.add(ds ? ds.pathname : normalizePathname(doc.defaultView.location.pathname));
+    selectElement(null);
+    updateHiddenCountUI();
+    saveAndNotify("delete", "已删除组件 ✓（可按 ⌘Z 撤销）");
   }
 
   async function uploadImageFileToProject(file, docPathname) {
@@ -1963,10 +2654,18 @@
     if (!svgEl || !svgEl.ownerDocument) return "";
     var doc = svgEl.ownerDocument;
     var clone = svgEl.cloneNode(true);
-    clone.removeAttribute("data-ve-selected");
-    clone.removeAttribute("data-ve-hover");
-    clone.removeAttribute("data-ve-orig-translate");
-    clone.removeAttribute("data-ve-added-notranslate");
+    stripTransientAttrsFromClone(clone);
+    clone.removeAttribute("data-ve-tx");
+    clone.removeAttribute("data-ve-ty");
+    clone.removeAttribute("data-ve-scale");
+    clone.style.position = "";
+    clone.style.left = "";
+    clone.style.top = "";
+    clone.style.right = "";
+    clone.style.bottom = "";
+    clone.style.margin = "";
+    clone.style.zIndex = "";
+    clone.style.transform = "";
     if (!clone.getAttribute("xmlns")) clone.setAttribute("xmlns", SVG_NS);
 
     // Resolve <use href="#symbol-id"> sprites into self-contained standalone SVG
@@ -1989,11 +2688,19 @@
     });
 
     var cs = (doc.defaultView || window).getComputedStyle(svgEl);
-    if (!clone.getAttribute("width") && cs.width && parseFloat(cs.width) > 0) {
-      clone.setAttribute("width", String(Math.round(parseFloat(cs.width))));
+    var rect = svgEl.getBoundingClientRect();
+    var visualW = Math.round(rect.width || parseFloat(cs.width) || 0);
+    var visualH = Math.round(rect.height || parseFloat(cs.height) || 0);
+    if (!clone.style.color && cs.color) {
+      clone.style.color = cs.color;
     }
-    if (!clone.getAttribute("height") && cs.height && parseFloat(cs.height) > 0) {
-      clone.setAttribute("height", String(Math.round(parseFloat(cs.height))));
+    if (visualW > 0) {
+      if (!clone.getAttribute("width")) clone.setAttribute("width", String(visualW));
+      if (clone.style.width) clone.style.width = visualW + "px";
+    }
+    if (visualH > 0) {
+      if (!clone.getAttribute("height")) clone.setAttribute("height", String(visualH));
+      if (clone.style.height) clone.style.height = visualH + "px";
     }
     if (!clone.getAttribute("fill") && cs.fill === "none") clone.setAttribute("fill", "none");
     if (!clone.getAttribute("stroke") && cs.stroke && cs.stroke !== "none") {
@@ -2082,15 +2789,12 @@
     );
     applySvgAttrsAndChildren(targetSvg, pastedSvg, hasHostClassOrSize);
 
-    if (ds && isStaticElement(targetSvg, ds)) {
-      var path = getStructuralPath(targetSvg, doc.body);
-      var srcEl = resolveStructuralPath(ds.rawSourceDoc, path);
-      if (srcEl) {
-        applySvgAttrsAndChildren(srcEl, pastedSvg, hasHostClassOrSize);
-        srcEl.style.backgroundImage = "";
-        srcEl.removeAttribute("data-ve-image-src");
-        pendingStaticDocs.add(doc);
-      }
+    var srcEl = ds ? resolveSourceElement(targetSvg, ds) : null;
+    if (srcEl) {
+      applySvgAttrsAndChildren(srcEl, pastedSvg, hasHostClassOrSize);
+      srcEl.style.backgroundImage = "";
+      srcEl.removeAttribute("data-ve-image-src");
+      pendingStaticDocs.add(doc);
       syncElementChange(targetSvg);
     } else {
       var scope = getDocScope(doc);
@@ -2120,39 +2824,66 @@
   function insertIconNodeIntoContainer(containerEl, iconNode, isPlaceholder) {
     var doc = containerEl.ownerDocument;
     var ds = docStates.get(doc);
+    var insertAsOverlay = !isPlaceholder;
+    var targetContainer = insertAsOverlay ? findPrototypeRoot(containerEl) : containerEl;
 
-    if (isPlaceholder) {
-      editedTextMap.delete(containerEl);
-      protectedTextMap.delete(containerEl);
-      containerEl.textContent = "";
-      containerEl.appendChild(iconNode);
+    if (insertAsOverlay) {
+      var rootWin = doc.defaultView || window;
+      var rootCs = rootWin.getComputedStyle(targetContainer);
+      if (rootCs.position === "static") {
+        targetContainer.style.position = "relative";
+        syncElementChange(targetContainer);
+      }
+      var leftPx = 24;
+      var topPx = 96;
+      if (containerEl && containerEl !== targetContainer && !isOuterLayoutWrapper(containerEl) && targetContainer.contains(containerEl)) {
+        var rRect = targetContainer.getBoundingClientRect();
+        var cRect = containerEl.getBoundingClientRect();
+        var sLeft = targetContainer === doc.body ? 0 : targetContainer.scrollLeft;
+        var sTop = targetContainer === doc.body ? 0 : targetContainer.scrollTop;
+        leftPx = Math.max(0, Math.round(cRect.left - rRect.left - (targetContainer.clientLeft || 0) + sLeft));
+        topPx = Math.max(0, Math.round(cRect.top - rRect.top - (targetContainer.clientTop || 0) + sTop));
+      }
+      var nextTopZ = Math.max(999, computeMaxZIndex(targetContainer) + 1);
+      iconNode.style.position = "absolute";
+      iconNode.style.left = leftPx + "px";
+      iconNode.style.top = topPx + "px";
+      iconNode.style.zIndex = String(nextTopZ);
+      iconNode.style.margin = "0";
+      targetContainer.appendChild(iconNode);
+    } else if (isPlaceholder) {
+      editedTextMap.delete(targetContainer);
+      protectedTextMap.delete(targetContainer);
+      targetContainer.textContent = "";
+      targetContainer.appendChild(iconNode);
     } else {
-      if (editedTextMap.has(containerEl)) {
-        editedTextMap.get(containerEl).isLeaf = false;
+      if (editedTextMap.has(targetContainer)) {
+        editedTextMap.get(targetContainer).isLeaf = false;
       }
-      if (protectedTextMap.has(containerEl)) {
-        protectedTextMap.get(containerEl).isLeaf = false;
+      if (protectedTextMap.has(targetContainer)) {
+        protectedTextMap.get(targetContainer).isLeaf = false;
       }
-      containerEl.insertBefore(iconNode, containerEl.firstChild);
+      if (!iconNode.style.position) iconNode.style.position = "relative";
+      if (!iconNode.style.zIndex) iconNode.style.zIndex = "10";
+      targetContainer.insertBefore(iconNode, targetContainer.firstChild);
     }
 
-    if (ds && isStaticElement(containerEl, ds)) {
-      var path = getStructuralPath(containerEl, doc.body);
-      var srcContainer = resolveStructuralPath(ds.rawSourceDoc, path);
-      if (srcContainer) {
-        var srcIcon = ds.rawSourceDoc.importNode(iconNode, true);
-        stripTransientAttrsFromClone(srcIcon);
-        if (isPlaceholder) {
-          srcContainer.textContent = "";
-          srcContainer.appendChild(srcIcon);
-        } else {
-          srcContainer.insertBefore(srcIcon, srcContainer.firstChild);
-        }
-        pendingStaticDocs.add(doc);
+    var srcContainer = ds ? resolveSourceElement(targetContainer, ds) : null;
+    if (srcContainer) {
+      var srcIcon = ds.rawSourceDoc.importNode(iconNode, true);
+      stripTransientAttrsFromClone(srcIcon);
+      if (insertAsOverlay) {
+        srcContainer.appendChild(srcIcon);
+      } else if (isPlaceholder) {
+        srcContainer.textContent = "";
+        srcContainer.appendChild(srcIcon);
+      } else {
+        srcContainer.insertBefore(srcIcon, srcContainer.firstChild);
       }
+      pendingStaticDocs.add(doc);
     } else {
       var scope = getDocScope(doc);
-      var containerSel = buildStableSelector(containerEl, doc);
+      var containerSel = buildStableSelector(targetContainer, doc);
       if (containerSel) {
         var scopeEdits = ensureScopeEdits(scope);
         var opIdx = scopeEdits.ops.length;
@@ -2160,22 +2891,21 @@
         stripTransientAttrsFromClone(cleanClone);
         var cleanHtml = cleanClone.outerHTML || new XMLSerializer().serializeToString(cleanClone);
         iconNode.setAttribute("data-ve-op-" + opIdx, "1");
+        iconNode.setAttribute("data-ve-created-op", String(opIdx));
         scopeEdits.ops.push({
           type: "insertIcon",
           selector: containerSel,
-          position: isPlaceholder ? "replace" : "prepend",
+          position: insertAsOverlay ? "append" : (isPlaceholder ? "replace" : "prepend"),
           html: cleanHtml,
         });
         state.dirtyDynamic = true;
         touchedDynamicPaths.add(ds ? ds.pathname : normalizePathname(doc.defaultView.location.pathname));
-        if (doc.defaultView && typeof doc.defaultView.__VE_APPLY_DATA__ === "function") {
-          doc.defaultView.__VE_APPLY_DATA__(state.visualEdits);
-        }
+        pushApplyDataToDoc(doc, state.visualEdits);
       }
     }
 
     selectElement(iconNode);
-    performSaveNow("paste-icon");
+    saveAndNotify("paste-icon", insertAsOverlay ? "已粘贴到画板最顶层 ✓（可直接拖拽摆放）" : "");
   }
 
   function applyPastedSvgToTarget(targetEl, rawSvgText) {
@@ -2183,30 +2913,6 @@
     var doc = targetEl.ownerDocument;
     var parsedSvg = parseAndSanitizeSvg(rawSvgText, doc);
     if (!parsedSvg) return false;
-
-    var tag = targetEl.tagName.toLowerCase();
-    if (tag === "svg") {
-      replaceSvgElementWithParsed(targetEl, parsedSvg);
-      return true;
-    }
-    if (tag === "img") {
-      var svgBlob = new Blob([new XMLSerializer().serializeToString(parsedSvg)], { type: "image/svg+xml" });
-      svgBlob.name = "pasted-icon.svg";
-      handleImageFileUpload(svgBlob, targetEl);
-      return true;
-    }
-
-    var singleIcon = getSingleVisibleIconChild(targetEl);
-    if (singleIcon) {
-      if (singleIcon.tagName.toLowerCase() === "svg") {
-        replaceSvgElementWithParsed(singleIcon, parsedSvg);
-        return true;
-      }
-      var svgBlobChild = new Blob([new XMLSerializer().serializeToString(parsedSvg)], { type: "image/svg+xml" });
-      svgBlobChild.name = "pasted-icon.svg";
-      handleImageFileUpload(svgBlobChild, singleIcon);
-      return true;
-    }
 
     var isPlaceholder = isPlaceholderOrEmptyContainer(targetEl);
     var size = computePastedIconSize(targetEl);
@@ -2263,8 +2969,7 @@
         imgEl.style.objectFit = "contain";
         imgEl.style.display = "inline-block";
         imgEl.style.flexShrink = "0";
-        var path = getStructuralPath(targetEl, doc.body);
-        var srcSvg = resolveStructuralPath(ds.rawSourceDoc, path);
+        var srcSvg = resolveSourceElement(targetEl, ds);
         targetEl.replaceWith(imgEl);
         if (srcSvg) {
           var srcImg = ds.rawSourceDoc.importNode(imgEl, true);
@@ -2368,27 +3073,44 @@
   }
 
   async function pasteIconPayloadToSelected(payload) {
-    if (!state.selectedEl) {
-      setSaveStatus("error", "请先点击选中一个图标、按钮或容器后再粘贴 (⌘V)");
+    if (!payload) return false;
+    var resolved = resolveTargetPageAndRootForPaste();
+    var target = resolved.target;
+    if (!target || isOuterLayoutWrapper(target)) {
+      target = resolved.root || findDefaultVisibleArtboard();
+    }
+    if (!target) {
+      setSaveStatus("error", "未找到可粘贴的目标画板");
+      showToast("未找到可粘贴的目标画板", "error");
       return false;
     }
-    if (!payload) return false;
     if (payload.kind === "svg") {
       if (payload.file) {
         var txt = await payload.file.text();
-        return applyPastedSvgToTarget(state.selectedEl, txt);
+        return applyPastedSvgToTarget(target, txt);
       }
-      return applyPastedSvgToTarget(state.selectedEl, payload.svgText);
+      return applyPastedSvgToTarget(target, payload.svgText);
     }
     if (payload.kind === "file") {
       if (payload.file && payload.file.type === "image/svg+xml") {
         var svgContent = await payload.file.text();
-        return applyPastedSvgToTarget(state.selectedEl, svgContent);
+        return applyPastedSvgToTarget(target, svgContent);
       }
-      return applyPastedImageFileToTarget(state.selectedEl, payload.file);
+      return applyPastedImageFileToTarget(target, payload.file);
     }
     if (payload.kind === "imgSrc" && payload.src) {
-      applyImageSrcToElement(state.selectedEl, payload.src);
+      var targetTag = target.tagName ? target.tagName.toLowerCase() : "";
+      if (targetTag === "img" || getSingleVisibleIconChild(target) || !isOuterLayoutWrapper(target)) {
+        applyImageSrcToElement(target, payload.src);
+        return true;
+      }
+      var newImg = target.ownerDocument.createElement("img");
+      newImg.setAttribute("src", payload.src);
+      newImg.setAttribute("alt", "icon");
+      newImg.style.width = "24px";
+      newImg.style.height = "24px";
+      newImg.style.objectFit = "contain";
+      insertIconNodeIntoContainer(target, newImg, false);
       return true;
     }
     return false;
@@ -2396,8 +3118,8 @@
 
   async function pasteIconFromNavigatorClipboard() {
     if (!state.selectedEl) {
-      setSaveStatus("error", "请先点击选中一个图标、按钮或容器后再粘贴");
-      return;
+      var fallbackBoard = findDefaultVisibleArtboard();
+      if (fallbackBoard) selectElement(fallbackBoard);
     }
     if (navigator.clipboard && typeof navigator.clipboard.read === "function") {
       try {
@@ -2445,12 +3167,777 @@
         // permission denied
       }
     }
+    var localCopied = readCopiedPayload();
+    if (localCopied) {
+      pasteCopiedElementPayload(localCopied);
+      return;
+    }
     setSaveStatus("error", "请点击目标元素后直接按 ⌘V / Ctrl+V 粘贴图标或图片");
   }
 
-  function applyHistorySnapshot(index) {
+  function inlineSvgUsesInSubtree(rootEl, srcDoc) {
+    if (!rootEl || !srcDoc) return;
+    var svgs = [];
+    if (rootEl.tagName && rootEl.tagName.toLowerCase() === "svg") svgs.push(rootEl);
+    if (rootEl.querySelectorAll) {
+      rootEl.querySelectorAll("svg").forEach(function (s) { svgs.push(s); });
+    }
+    svgs.forEach(function (svg) {
+      var uses = Array.from(svg.querySelectorAll("use"));
+      uses.forEach(function (useEl) {
+        var ref = useEl.getAttribute("href") || useEl.getAttribute("xlink:href") || "";
+        if (ref.charAt(0) !== "#") return;
+        var sym = srcDoc.getElementById(ref.slice(1));
+        if (!sym) return;
+        if (!svg.getAttribute("viewBox") && sym.getAttribute("viewBox")) {
+          svg.setAttribute("viewBox", sym.getAttribute("viewBox"));
+        }
+        var frag = srcDoc.createDocumentFragment();
+        Array.from(sym.childNodes).forEach(function (ch) {
+          frag.appendChild(ch.cloneNode(true));
+        });
+        useEl.replaceWith(frag);
+      });
+    });
+  }
+
+  function snapshotPortableVisualStyles(srcEl, cloneEl, doc, isRootNode) {
+    if (!srcEl || !cloneEl || srcEl.nodeType !== 1 || cloneEl.nodeType !== 1) return;
+    var tag = srcEl.tagName ? srcEl.tagName.toLowerCase() : "";
+    if (srcEl.namespaceURI === "http://www.w3.org/2000/svg" && tag !== "svg") return;
+    var win = doc.defaultView || window;
+    var cs = win.getComputedStyle(srcEl);
+    if (!cloneEl.style.color && cs.color) cloneEl.style.color = cs.color;
+    if (!cloneEl.style.fontSize && cs.fontSize) cloneEl.style.fontSize = cs.fontSize;
+    if (!cloneEl.style.fontWeight && cs.fontWeight && cs.fontWeight !== "400" && cs.fontWeight !== "normal") {
+      cloneEl.style.fontWeight = cs.fontWeight;
+    }
+    if (!cloneEl.style.lineHeight && cs.lineHeight && cs.lineHeight !== "normal") {
+      cloneEl.style.lineHeight = cs.lineHeight;
+    }
+    if (
+      !cloneEl.style.backgroundColor &&
+      cs.backgroundColor &&
+      cs.backgroundColor !== "rgba(0, 0, 0, 0)" &&
+      cs.backgroundColor !== "transparent"
+    ) {
+      cloneEl.style.backgroundColor = cs.backgroundColor;
+    }
+    if (!cloneEl.style.borderRadius && cs.borderRadius && cs.borderRadius !== "0px") {
+      cloneEl.style.borderRadius = cs.borderRadius;
+    }
+    if (!cloneEl.style.padding && cs.padding && cs.padding !== "0px") {
+      cloneEl.style.padding = cs.padding;
+    }
+    if (!cloneEl.style.border && cs.borderTopWidth && parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== "none") {
+      cloneEl.style.borderTop = cs.borderTopWidth + " " + cs.borderTopStyle + " " + cs.borderTopColor;
+    }
+    if (!cloneEl.style.borderRight && cs.borderRightWidth && parseFloat(cs.borderRightWidth) > 0 && cs.borderRightStyle !== "none") {
+      cloneEl.style.borderRight = cs.borderRightWidth + " " + cs.borderRightStyle + " " + cs.borderRightColor;
+    }
+    if (!cloneEl.style.borderBottom && cs.borderBottomWidth && parseFloat(cs.borderBottomWidth) > 0 && cs.borderBottomStyle !== "none") {
+      cloneEl.style.borderBottom = cs.borderBottomWidth + " " + cs.borderBottomStyle + " " + cs.borderBottomColor;
+    }
+    if (!cloneEl.style.borderLeft && cs.borderLeftWidth && parseFloat(cs.borderLeftWidth) > 0 && cs.borderLeftStyle !== "none") {
+      cloneEl.style.borderLeft = cs.borderLeftWidth + " " + cs.borderLeftStyle + " " + cs.borderLeftColor;
+    }
+    if (!cloneEl.style.boxShadow && cs.boxShadow && cs.boxShadow !== "none") {
+      cloneEl.style.boxShadow = cs.boxShadow;
+    }
+    if (!cloneEl.style.display && (cs.display === "flex" || cs.display === "inline-flex" || cs.display === "grid" || cs.display === "inline-block")) {
+      cloneEl.style.display = cs.display;
+      if (cs.display === "flex" || cs.display === "inline-flex" || cs.display === "grid") {
+        if (!cloneEl.style.flexDirection && cs.flexDirection && cs.flexDirection !== "row") {
+          cloneEl.style.flexDirection = cs.flexDirection;
+        }
+        if (!cloneEl.style.alignItems && cs.alignItems && cs.alignItems !== "normal") {
+          cloneEl.style.alignItems = cs.alignItems;
+        }
+        if (!cloneEl.style.justifyContent && cs.justifyContent && cs.justifyContent !== "normal") {
+          cloneEl.style.justifyContent = cs.justifyContent;
+        }
+        if (!cloneEl.style.gap && cs.gap && cs.gap !== "normal" && cs.gap !== "0px") {
+          cloneEl.style.gap = cs.gap;
+        }
+      }
+    }
+    if (tag === "svg") {
+      if (!cloneEl.getAttribute("xmlns")) cloneEl.setAttribute("xmlns", SVG_NS);
+      if (!cloneEl.getAttribute("width") && cs.width && parseFloat(cs.width) > 0) {
+        cloneEl.setAttribute("width", String(Math.round(parseFloat(cs.width))));
+      }
+      if (!cloneEl.getAttribute("height") && cs.height && parseFloat(cs.height) > 0) {
+        cloneEl.setAttribute("height", String(Math.round(parseFloat(cs.height))));
+      }
+      if (!cloneEl.getAttribute("fill") && cs.fill === "none") cloneEl.setAttribute("fill", "none");
+      if (!cloneEl.getAttribute("stroke") && cs.stroke && cs.stroke !== "none") {
+        cloneEl.setAttribute("stroke", "currentColor");
+        if (!cloneEl.getAttribute("stroke-width") && cs.strokeWidth) {
+          cloneEl.setAttribute("stroke-width", cs.strokeWidth);
+        }
+        if (!cloneEl.getAttribute("stroke-linecap") && cs.strokeLinecap && cs.strokeLinecap !== "butt") {
+          cloneEl.setAttribute("stroke-linecap", cs.strokeLinecap);
+        }
+        if (!cloneEl.getAttribute("stroke-linejoin") && cs.strokeLinejoin && cs.strokeLinejoin !== "miter") {
+          cloneEl.setAttribute("stroke-linejoin", cs.strokeLinejoin);
+        }
+      }
+    }
+    if (isRootNode && !cloneEl.style.boxSizing && cs.boxSizing) {
+      cloneEl.style.boxSizing = cs.boxSizing;
+    }
+    var srcKids = srcEl.children || [];
+    var cloneKids = cloneEl.children || [];
+    if (srcKids.length === cloneKids.length) {
+      for (var i = 0; i < srcKids.length; i++) {
+        snapshotPortableVisualStyles(srcKids[i], cloneKids[i], doc, false);
+      }
+    }
+  }
+
+  function saveCopiedPayload(payload, sourceEl) {
+    state.copiedElement = payload;
+    lastCopiedElRef = sourceEl || null;
+    try {
+      localStorage.setItem(COPIED_STORAGE_KEY, JSON.stringify(payload));
+    } catch (e) {}
+  }
+
+  function readCopiedPayload() {
+    var localParsed = null;
+    try {
+      var raw = localStorage.getItem(COPIED_STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.html) {
+          localParsed = parsed;
+        }
+      }
+    } catch (e) {}
+    if (localParsed && (!state.copiedElement || (localParsed.copiedAt || 0) >= (state.copiedElement.copiedAt || 0))) {
+      state.copiedElement = localParsed;
+      return localParsed;
+    }
+    return state.copiedElement || null;
+  }
+
+  function buildVeClipboardHtml(payload) {
+    var kindAttr = payload && payload.kind ? ' data-ve-kind="' + String(payload.kind).replace(/"/g, "&quot;") + '"' : "";
+    var wAttr = payload && payload.width ? ' data-ve-w="' + Math.round(payload.width) + '"' : "";
+    var hAttr = payload && payload.height ? ' data-ve-h="' + Math.round(payload.height) + '"' : "";
+    var slAttr = payload && payload.isSingleLine ? ' data-ve-single-line="1"' : "";
+    return '<div data-ve-clipboard="1"' + kindAttr + wAttr + hAttr + slAttr + ">" + (payload ? payload.html : "") + "</div>";
+  }
+
+  function extractVeClipboardPayload(rawHtml, plainStr) {
+    if (!rawHtml || rawHtml.indexOf("data-ve-clipboard=") === -1) return null;
+    try {
+      var tpl = document.createElement("template");
+      tpl.innerHTML = rawHtml;
+      var box = tpl.content.querySelector("[data-ve-clipboard]");
+      if (!box) return null;
+      var inner = box.innerHTML.trim();
+      if (!inner) return null;
+      var kind = box.getAttribute("data-ve-kind") || (/^<svg[\s>]/i.test(inner) ? "svg" : "component");
+      var w = parseInt(box.getAttribute("data-ve-w") || "0", 10) || 0;
+      var h = parseInt(box.getAttribute("data-ve-h") || "0", 10) || 0;
+      var isSingleLine = box.getAttribute("data-ve-single-line") === "1";
+      var cachedCopied = readCopiedPayload();
+      if (cachedCopied && (cachedCopied.html === inner || (kind === "svg" && cachedCopied.kind === "svg" && plainStr && cachedCopied.plainText === plainStr))) {
+        return cachedCopied;
+      }
+      var res = {
+        kind: kind,
+        html: inner,
+        plainText: plainStr || inner,
+        isSingleLine: isSingleLine,
+      };
+      if (kind === "svg") res.svgText = (plainStr && /^<svg[\s>]/i.test(plainStr.trim())) ? plainStr.trim() : inner;
+      if (w > 0) res.width = w;
+      if (h > 0) res.height = h;
+      return res;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writePayloadViaExecCopy(payload, doc) {
+    var targetDoc = doc || document;
+    if (!targetDoc || !targetDoc.body || typeof targetDoc.execCommand !== "function") return false;
+    var win = targetDoc.defaultView || window;
+    var wrote = false;
+    var onCopyIntercept = function (ev) {
+      if (!ev.clipboardData) return;
+      ev.clipboardData.setData("text/html", buildVeClipboardHtml(payload));
+      ev.clipboardData.setData("text/plain", payload.plainText || payload.html);
+      ev.preventDefault();
+      if (typeof ev.stopImmediatePropagation === "function") ev.stopImmediatePropagation();
+      else ev.stopPropagation();
+      wrote = true;
+    };
+    var tempSpan = targetDoc.createElement("span");
+    tempSpan.setAttribute("data-ve-ui", "1");
+    tempSpan.textContent = payload.plainText || payload.html || " ";
+    tempSpan.style.cssText = "position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none;white-space:pre;";
+    tempSpan.style.setProperty("user-select", "text", "important");
+    tempSpan.style.setProperty("-webkit-user-select", "text", "important");
+    targetDoc.body.appendChild(tempSpan);
+
+    var sel = win.getSelection ? win.getSelection() : null;
+    var savedRanges = [];
+    if (sel) {
+      for (var i = 0; i < sel.rangeCount; i++) {
+        try { savedRanges.push(sel.getRangeAt(i).cloneRange()); } catch (eSaveR) {}
+      }
+      try {
+        sel.removeAllRanges();
+        var range = targetDoc.createRange();
+        range.selectNodeContents(tempSpan);
+        sel.addRange(range);
+      } catch (eAddR) {}
+    }
+
+    isInternalExecCopy = true;
+    win.addEventListener("copy", onCopyIntercept, true);
+    try {
+      targetDoc.execCommand("copy");
+    } catch (errExec) {
+      // ignore
+    } finally {
+      win.removeEventListener("copy", onCopyIntercept, true);
+      isInternalExecCopy = false;
+      if (sel) {
+        try {
+          sel.removeAllRanges();
+          for (var j = 0; j < savedRanges.length; j++) {
+            sel.addRange(savedRanges[j]);
+          }
+        } catch (eRestoreR) {}
+      }
+      if (tempSpan.parentNode) tempSpan.parentNode.removeChild(tempSpan);
+    }
+    return wrote;
+  }
+
+  function copySelectedElement(clipboardDataOpt) {
+    var el = state.selectedEl;
+    if (!el || isEditorOrAnnotationNode(el) || isOuterLayoutWrapper(el)) return false;
+    var doc = el.ownerDocument;
+    if (!doc || el === doc.body || el === doc.documentElement) return false;
+    if (el.matches && el.matches(".workspace-shell, .canvas-main, #board-sidebar")) return false;
+
+    var tag = el.tagName.toLowerCase();
+    var payload = null;
+    var toastMsg = "";
+
+    if (tag === "svg") {
+      var svgStr = serializeCleanSvgForClipboard(el);
+      if (!svgStr) return false;
+      var svgRect = el.getBoundingClientRect();
+      payload = {
+        kind: "svg",
+        tag: "svg",
+        label: getElementLabel(el),
+        svgText: svgStr,
+        html: svgStr,
+        plainText: svgStr,
+        width: Math.max(10, Math.round(svgRect.width || 18)),
+        height: Math.max(10, Math.round(svgRect.height || 18)),
+        copiedAt: Date.now(),
+      };
+      toastMsg = "已复制 SVG 图标 ✓（可按 Ctrl/⌘+V 粘贴）";
+    } else if (tag === "img" && el.getAttribute("src")) {
+      var src = el.getAttribute("src");
+      var imgRect = el.getBoundingClientRect();
+      var imgW = Math.max(12, Math.round(imgRect.width || 24));
+      var imgH = Math.max(12, Math.round(imgRect.height || 24));
+      var imgHtml = '<img src="' + src.replace(/"/g, "&quot;") + '" alt="icon" style="width:' + imgW + "px;height:" + imgH + 'px;object-fit:contain;" />';
+      payload = {
+        kind: "imgSrc",
+        tag: "img",
+        label: getElementLabel(el),
+        src: src,
+        html: imgHtml,
+        plainText: src,
+        width: imgW,
+        height: imgH,
+        copiedAt: Date.now(),
+      };
+      toastMsg = "已复制图片 ✓（可按 Ctrl/⌘+V 粘贴）";
+    } else {
+      var win = doc.defaultView || window;
+      var rect = el.getBoundingClientRect();
+      var elScale = parseFloat(el.getAttribute("data-ve-scale") || "1");
+      if (isNaN(elScale) || elScale <= 0) elScale = 1;
+      var unscaledW = Math.ceil(rect.width / elScale);
+      var unscaledH = Math.ceil(rect.height / elScale);
+
+      var clone = el.cloneNode(true);
+      stripTransientAttrsFromClone(clone);
+      inlineSvgUsesInSubtree(clone, doc);
+      snapshotPortableVisualStyles(el, clone, doc, true);
+      if (editedTextMap.has(el)) {
+        var editedVal = editedTextMap.get(el).value;
+        if (editedTextMap.get(el).isLeaf || clone.children.length === 0) {
+          clone.textContent = editedVal;
+        } else {
+          setDirectText(clone, editedVal);
+        }
+      }
+      clone.removeAttribute("data-ve-tx");
+      clone.removeAttribute("data-ve-ty");
+      clone.style.position = "";
+      clone.style.left = "";
+      clone.style.top = "";
+      clone.style.right = "";
+      clone.style.bottom = "";
+      clone.style.margin = "";
+      clone.style.zIndex = "";
+      applyElementTransform(clone);
+
+      var cs = win.getComputedStyle(el);
+      var isPureText = el.children.length === 0 && hasDirectTextEditability(el);
+      var isSingleLine = isPureText && (cs.whiteSpace === "nowrap" || (unscaledH > 0 && unscaledH <= 42));
+      var cleanHtml = clone.outerHTML || new XMLSerializer().serializeToString(clone);
+      var plainText = (getTrueSourceText(el) || clone.textContent || "").trim() || cleanHtml;
+      var preview = plainText.replace(/\s+/g, " ").slice(0, 14);
+      if (plainText.length > 14) preview += "…";
+
+      payload = {
+        kind: isPureText ? "text" : "component",
+        tag: tag,
+        label: getElementLabel(el),
+        html: cleanHtml,
+        plainText: plainText,
+        isSingleLine: isSingleLine,
+        width: unscaledW,
+        height: unscaledH,
+        copiedAt: Date.now(),
+      };
+      toastMsg = isPureText
+        ? "已复制文本「" + (preview || tag) + "」✓（按 Ctrl/⌘+V 粘贴）"
+        : "已复制组件「" + payload.label + "」✓（按 Ctrl/⌘+V 粘贴）";
+    }
+
+    if (clipboardDataOpt) {
+      clipboardDataOpt.setData("text/html", buildVeClipboardHtml(payload));
+      clipboardDataOpt.setData("text/plain", payload.plainText || payload.html);
+      payload.syncedToSystemClipboard = true;
+    } else {
+      var copiedViaExec = writePayloadViaExecCopy(payload, doc);
+      payload.syncedToSystemClipboard = Boolean(copiedViaExec);
+      if (!copiedViaExec && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(payload.plainText || payload.html).catch(function () {});
+      }
+    }
+    saveCopiedPayload(payload, el);
+    lastHandledCopyAt = Date.now();
+
+    showToast(toastMsg);
+    return true;
+  }
+
+  function resolveTargetPageAndRootForPaste() {
+    var target = state.selectedEl;
+    if (target) {
+      var selRoot = findPrototypeRoot(target);
+      if (selRoot && !isArtboardVisibleInViewport(selRoot)) {
+        var visibleBoard = findDefaultVisibleArtboard();
+        if (visibleBoard) target = visibleBoard;
+      }
+    } else {
+      target = findDefaultVisibleArtboard();
+    }
+    if (!target) return { target: null, root: null };
+    var root = findPrototypeRoot(target);
+    return { target: target, root: root || target };
+  }
+
+  function pasteCopiedElementPayload(payload) {
+    if (!payload || !payload.html) return false;
+    var resolved = resolveTargetPageAndRootForPaste();
+    var target = resolved.target;
+    var root = resolved.root;
+    if (!root || !root.ownerDocument) {
+      showToast("未找到可粘贴的目标页面", "error");
+      return false;
+    }
+
+    var doc = root.ownerDocument;
+    var win = doc.defaultView || window;
+    var ds = docStates.get(doc);
+    var pastedNode = null;
+    if (payload.kind === "svg") {
+      pastedNode = parseAndSanitizeSvg(payload.svgText || payload.html, doc);
+      if (pastedNode) {
+        if (!pastedNode.style.width) pastedNode.style.width = (payload.width || 18) + "px";
+        if (!pastedNode.style.height) pastedNode.style.height = (payload.height || 18) + "px";
+        pastedNode.style.display = "inline-block";
+        pastedNode.style.flexShrink = "0";
+      }
+    } else {
+      var tpl = doc.createElement("template");
+      tpl.innerHTML = String(payload.html).replace(/<script[\s\S]*?<\/script>/gi, "").trim();
+      pastedNode = tpl.content ? tpl.content.firstElementChild : null;
+    }
+    if (!pastedNode) return false;
+
+    stripTransientAttrsFromClone(pastedNode);
+    assignUniqueCloneIds(pastedNode, doc, "paste-" + Date.now().toString(36).slice(-4), null);
+
+    var rootCs = win.getComputedStyle(root);
+    if (rootCs.position === "static") {
+      root.style.position = "relative";
+      syncElementChange(root);
+    }
+
+    var rootRect = root.getBoundingClientRect();
+    var scrollLeft = root === doc.body ? 0 : root.scrollLeft;
+    var scrollTop = root === doc.body ? 0 : root.scrollTop;
+    var leftPx = 24;
+    var topPx = root === doc.body ? Math.round((win.scrollY || 0) + 96) : 96;
+
+    if (target && target !== root && !isOuterLayoutWrapper(target) && root.contains(target)) {
+      var tRect = target.getBoundingClientRect();
+      var sameAsSource = lastCopiedElRef === target;
+      leftPx = Math.round(tRect.left - rootRect.left - (root.clientLeft || 0) + scrollLeft + (sameAsSource ? 14 : 0));
+      topPx = Math.round(tRect.top - rootRect.top - (root.clientTop || 0) + scrollTop + (sameAsSource ? 14 : 0));
+    }
+    var maxLeft = Math.max(0, (root.clientWidth || 393) - 28);
+    leftPx = Math.max(0, Math.min(maxLeft, leftPx));
+    topPx = Math.max(0, topPx);
+
+    var nextTopZ = Math.max(999, computeMaxZIndex(root) + 1);
+    pastedNode.style.position = "absolute";
+    pastedNode.style.left = leftPx + "px";
+    pastedNode.style.top = topPx + "px";
+    pastedNode.style.right = "auto";
+    pastedNode.style.bottom = "auto";
+    pastedNode.style.margin = "0";
+    pastedNode.style.zIndex = String(nextTopZ);
+    if (payload.kind === "text" && payload.isSingleLine) {
+      pastedNode.style.whiteSpace = "nowrap";
+    } else if (payload.kind === "component" && !pastedNode.style.width && payload.width > 0) {
+      pastedNode.style.width = Math.min(root.clientWidth || payload.width, payload.width) + "px";
+    }
+
+    root.appendChild(pastedNode);
+
+    var srcRoot = ds ? resolveSourceElement(root, ds) : null;
+    if (srcRoot) {
+      var srcClone = ds.rawSourceDoc.importNode(pastedNode, true);
+      stripTransientAttrsFromClone(srcClone);
+      srcRoot.appendChild(srcClone);
+      pendingStaticDocs.add(doc);
+    } else {
+      var scope = getDocScope(doc);
+      var rootSel = buildStableSelector(root, doc);
+      if (rootSel) {
+        var scopeEdits = ensureScopeEdits(scope);
+        var opIdx = scopeEdits.ops.length;
+        var cleanClone = pastedNode.cloneNode(true);
+        stripTransientAttrsFromClone(cleanClone);
+        var cleanHtml = cleanClone.outerHTML || new XMLSerializer().serializeToString(cleanClone);
+        pastedNode.setAttribute("data-ve-op-" + opIdx, "1");
+        pastedNode.setAttribute("data-ve-created-op", String(opIdx));
+        scopeEdits.ops.push({
+          type: "insertHtml",
+          selector: rootSel,
+          position: "append",
+          html: cleanHtml,
+        });
+        state.dirtyDynamic = true;
+        touchedDynamicPaths.add(ds ? ds.pathname : normalizePathname(win.location.pathname));
+        pushApplyDataToDoc(doc, state.visualEdits);
+      }
+    }
+
+    lastCopiedElRef = pastedNode;
+    selectElement(pastedNode);
+    var pasteMsg = "已粘贴到当前页面最顶层 (z:" + nextTopZ + ") ✓";
+    saveAndNotify("paste-element", pasteMsg);
+    showToast("已粘贴到当前页面最顶层 (z:" + nextTopZ + ")");
+    return true;
+  }
+
+  var addTextCascadeCount = 0;
+
+  function detectDefaultTextColorForRoot(root, win) {
+    try {
+      var curr = root;
+      while (curr && curr.nodeType === 1) {
+        var bg = win.getComputedStyle(curr).backgroundColor || "";
+        var m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+        if (m) {
+          var alpha = m[4] !== undefined ? parseFloat(m[4]) : 1;
+          if (alpha > 0.25) {
+            var lum = (0.299 * Number(m[1]) + 0.587 * Number(m[2]) + 0.114 * Number(m[3])) / 255;
+            return lum < 0.45 ? "#ffffff" : "#111827";
+          }
+        }
+        curr = curr.parentElement;
+      }
+    } catch (e) {}
+    return "#111827";
+  }
+
+  function setTextToolActive(on) {
+    var next = Boolean(on && state.active);
+    if (state.textTool === next) return;
+    state.textTool = next;
+    syncModeAttrsToAllDocs();
+    var btn = document.getElementById("ve-btn-add-text");
+    if (btn) {
+      btn.textContent = next ? "✕ 取消新增文本 (点击画板落字)" : "＋ 新增文本 (T)";
+      btn.classList.toggle("ve-btn-active", next);
+      btn.classList.toggle("ve-btn-primary", !next);
+    }
+    if (next) {
+      showToast("文本模式：点击画板任意位置添加文字（按 Esc 取消）");
+    }
+  }
+
+  function commitDraftTextElement(el) {
+    if (!el || el.getAttribute("data-ve-draft") !== "1") return false;
+    var val = getDirectText(el);
+    if (!val || !val.trim()) return false;
+    var root = el.parentElement;
+    var doc = el.ownerDocument;
+    if (!root || !doc) return false;
+    var win = doc.defaultView || window;
+    var ds = docStates.get(doc);
+
+    el.removeAttribute("data-ve-draft");
+    el.removeAttribute("data-ve-placeholder");
+    recordEditedText(el, val, null);
+
+    var srcRoot = ds ? resolveSourceElement(root, ds) : null;
+    if (srcRoot) {
+      var srcClone = ds.rawSourceDoc.importNode(el, true);
+      stripTransientAttrsFromClone(srcClone);
+      srcClone.textContent = val;
+      srcRoot.appendChild(srcClone);
+      pendingStaticDocs.add(doc);
+    } else {
+      var scope = getDocScope(doc);
+      var rootSel = buildStableSelector(root, doc);
+      if (rootSel) {
+        var scopeEdits = ensureScopeEdits(scope);
+        var opIdx = scopeEdits.ops.length;
+        var cleanClone = el.cloneNode(true);
+        stripTransientAttrsFromClone(cleanClone);
+        cleanClone.textContent = val;
+        var cleanHtml = cleanClone.outerHTML || new XMLSerializer().serializeToString(cleanClone);
+        el.setAttribute("data-ve-op-" + opIdx, "1");
+        el.setAttribute("data-ve-created-op", String(opIdx));
+        scopeEdits.ops.push({
+          type: "insertHtml",
+          selector: rootSel,
+          position: "append",
+          html: cleanHtml,
+        });
+        state.dirtyDynamic = true;
+        touchedDynamicPaths.add(ds ? ds.pathname : normalizePathname(win.location.pathname));
+        pushApplyDataToDoc(doc, state.visualEdits);
+      }
+    }
+    return true;
+  }
+
+  function discardOrCommitDraftText(el) {
+    if (!el || el.getAttribute("data-ve-draft") !== "1") return "none";
+    if (commitDraftTextElement(el)) return "committed";
+    el.removeAttribute("data-ve-draft");
+    el.removeAttribute("data-ve-placeholder");
+    editedTextMap.delete(el);
+    protectedTextMap.delete(el);
+    if (el.parentNode) el.remove();
+    if (state.selectedEl === el) {
+      state.selectedEl = null;
+      state.dirtySelected = false;
+      populateInspectorUI(null);
+      hideResizeOverlay(null);
+    }
+    return "discarded";
+  }
+
+  function findArtboardAtPoint(doc, clientX, clientY) {
+    if (!doc || typeof clientX !== "number" || typeof clientY !== "number") return null;
+    var boards = Array.from(doc.querySelectorAll(ARTBOARD_SELECTOR));
+    for (var i = 0; i < boards.length; i++) {
+      var r = boards[i].getBoundingClientRect();
+      if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
+        return boards[i];
+      }
+    }
+    return null;
+  }
+
+  function enterInlineTextEdit(el, selectAll) {
+    if (!el || !el.ownerDocument) return;
+    if (!hasDirectTextEditability(el) || el.children.length > 0) return;
+    var doc = el.ownerDocument;
+    var win = doc.defaultView || window;
+    inlineEditStartText.set(el, getDirectText(el));
+    el.setAttribute("contenteditable", "plaintext-only");
+    el.setAttribute("spellcheck", "false");
+    try { el.focus({ preventScroll: true }); } catch (e) {}
+    if (selectAll && doc.createRange && win.getSelection) {
+      try {
+        var range = doc.createRange();
+        range.selectNodeContents(el);
+        var sel = win.getSelection();
+        if (sel) {
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+      } catch (eSel) {}
+    }
+  }
+
+  function addNewTextElement(opts) {
+    var options = opts || {};
+    if (!state.active) {
+      var activeBtn = document.getElementById("ve-toggle-active");
+      if (activeBtn) activeBtn.click();
+    }
+
+    var target = null;
+    var root = null;
+    var hasPoint = typeof options.clientX === "number" && typeof options.clientY === "number";
+    if (options.hitTarget || hasPoint) {
+      var hit = options.hitTarget || null;
+      var hitDoc = options.doc || (hit && hit.ownerDocument) || document;
+      var hitBoard = hasPoint ? findArtboardAtPoint(hitDoc, options.clientX, options.clientY) : null;
+      if (hitBoard) {
+        root = hitBoard;
+      } else if (hit && hit.closest && hit.closest(ARTBOARD_SELECTOR)) {
+        root = hit.closest(ARTBOARD_SELECTOR);
+      } else if (hit && hit.matches && hit.matches(".canvas-main, .frames-row, .board-section")) {
+        root = hit;
+      } else {
+        root = hitDoc.querySelector(".canvas-main") || hitDoc.body;
+      }
+      target = hit;
+    } else {
+      var resolved = resolveTargetPageAndRootForPaste();
+      target = resolved.target;
+      root = resolved.root;
+    }
+    if (!root || !root.ownerDocument) {
+      showToast("未找到可新增文本的目标页面", "error");
+      return false;
+    }
+
+    var doc = root.ownerDocument;
+    var win = doc.defaultView || window;
+
+    var rootCs = win.getComputedStyle(root);
+    if (rootCs.position === "static") {
+      root.style.position = "relative";
+      syncElementChange(root);
+    }
+
+    var rootRect = root.getBoundingClientRect();
+    var scrollLeft = root === doc.body ? 0 : root.scrollLeft;
+    var scrollTop = root === doc.body ? 0 : root.scrollTop;
+    var leftPx = 24;
+    var topPx = root === doc.body ? Math.round((win.scrollY || 0) + 120) : 120;
+
+    if (hasPoint) {
+      leftPx = Math.round(options.clientX - rootRect.left - (root.clientLeft || 0) + scrollLeft - 4);
+      topPx = Math.round(options.clientY - rootRect.top - (root.clientTop || 0) + scrollTop - 11);
+    } else {
+      var cascadeOffset = (addTextCascadeCount % 5) * 16;
+      addTextCascadeCount += 1;
+      leftPx = 24 + cascadeOffset;
+      topPx = (root === doc.body ? Math.round((win.scrollY || 0) + 120) : 120) + cascadeOffset;
+      if (target && target !== root && !isOuterLayoutWrapper(target) && root.contains(target)) {
+        var tRect = target.getBoundingClientRect();
+        leftPx = Math.round(tRect.left - rootRect.left - (root.clientLeft || 0) + scrollLeft);
+        topPx = Math.round(tRect.bottom - rootRect.top - (root.clientTop || 0) + scrollTop + 8);
+      }
+    }
+
+    var maxLeft = Math.max(8, (root.clientWidth || 393) - 60);
+    leftPx = Math.max(8, Math.min(maxLeft, leftPx));
+    topPx = Math.max(8, topPx);
+
+    var nextTopZ = Math.max(999, computeMaxZIndex(root) + 1);
+    var defaultColor = detectDefaultTextColorForRoot(target || root, win);
+
+    var textNode = doc.createElement("div");
+    textNode.id = "txt-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 5);
+    textNode.textContent = "";
+    textNode.setAttribute("data-ve-draft", "1");
+    textNode.setAttribute("data-ve-placeholder", "输入文字...");
+    textNode.style.position = "absolute";
+    textNode.style.left = leftPx + "px";
+    textNode.style.top = topPx + "px";
+    textNode.style.right = "auto";
+    textNode.style.bottom = "auto";
+    textNode.style.margin = "0";
+    textNode.style.padding = "2px 6px";
+    textNode.style.minWidth = "24px";
+    textNode.style.minHeight = "20px";
+    textNode.style.fontSize = "14px";
+    textNode.style.fontWeight = "500";
+    textNode.style.lineHeight = "1.4";
+    textNode.style.color = defaultColor;
+    textNode.style.whiteSpace = "pre-wrap";
+    textNode.style.zIndex = String(nextTopZ);
+
+    root.appendChild(textNode);
+
+    selectElement(textNode);
+    enterInlineTextEdit(textNode, false);
+    setSaveStatus("saving", "正在输入新文本…（空内容离开自动取消）");
+    return true;
+  }
+
+  function flushPendingEditToHistory() {
+    var hadPending = Boolean(state.saveTimer || state.dirtySelected || pendingStaticDocs.size > 0 || state.dirtyDynamic);
+    if (state.saveTimer) {
+      clearTimeout(state.saveTimer);
+      state.saveTimer = null;
+    }
+    if (state.selectedEl && state.dirtySelected) {
+      syncElementChange(state.selectedEl);
+      state.dirtySelected = false;
+    }
+    if (hadPending) {
+      pushHistorySnapshot();
+    }
+  }
+
+  function performUndo() {
+    flushPendingEditToHistory();
+    if (state.historyIndex > 0) {
+      applyHistorySnapshot(state.historyIndex - 1, "undo");
+      return true;
+    }
+    showToast("已到最早一步，无法继续撤回");
+    return false;
+  }
+
+  function performRedo() {
+    if (state.historyIndex < state.history.length - 1) {
+      applyHistorySnapshot(state.historyIndex + 1, "redo");
+      return true;
+    }
+    showToast("已是最新一步，无法重做");
+    return false;
+  }
+
+  function applyHistorySnapshot(index, actionLabel) {
     if (index < 0 || index >= state.history.length) return;
     state.suppressHistory = true;
+    if (state.saveTimer) {
+      clearTimeout(state.saveTimer);
+      state.saveTimer = null;
+    }
+    var savedScrollX = window.scrollX || 0;
+    var savedScrollY = window.scrollY || 0;
     var snap = state.history[index];
     state.historyIndex = index;
 
@@ -2459,39 +3946,55 @@
     var parsed = parser.parseFromString(snap.topHtml, "text/html");
     var topDs = docStates.get(document);
     var prevRaw = topDs && topDs.rawSourceDoc;
-    var isPureStaticBody = false;
-    if (prevRaw && prevRaw.body && document.body && !document.querySelector("iframe")) {
+    var canRebuildStaticBody = false;
+    function isForeignRuntimeBodyChild(child) {
+      if (!child || child.nodeType !== 1) return false;
+      var t = child.tagName ? child.tagName.toLowerCase() : "";
+      if (isEditorOrAnnotationNode(child) || t === "script") return true;
+      if (child.shadowRoot) return true;
+      if (child.id) {
+        var inPrev = prevRaw && prevRaw.body && Boolean(prevRaw.getElementById(child.id));
+        var inParsed = parsed && parsed.body && Boolean(parsed.getElementById(child.id));
+        if (!inPrev && !inParsed) return true;
+      }
+      return false;
+    }
+
+    if (prevRaw && prevRaw.body && parsed.body && document.body && !document.querySelector("iframe")) {
       var prevBodyCount = Array.from(prevRaw.body.children).filter(function (c) {
-        return !isEditorOrAnnotationNode(c);
+        return !isEditorOrAnnotationNode(c) && c.tagName && c.tagName.toLowerCase() !== "script";
       }).length;
-      var liveBodyCount = Array.from(document.body.children).filter(function (c) {
-        return !isEditorOrAnnotationNode(c);
-      }).length;
-      if (prevBodyCount > 0 && prevBodyCount === liveBodyCount) {
-        isPureStaticBody = true;
+      var livePageChildren = Array.from(document.body.children).filter(function (c) {
+        return !isForeignRuntimeBodyChild(c);
+      });
+      var rawElCount = prevRaw.body.querySelectorAll("*").length;
+      var livePageElCount = 0;
+      livePageChildren.forEach(function (c) {
+        livePageElCount += 1 + (c.querySelectorAll ? c.querySelectorAll("*").length : 0);
+      });
+      if (prevBodyCount > 0 && rawElCount >= livePageElCount * 0.4) {
+        canRebuildStaticBody = true;
       }
     }
     if (topDs) topDs.rawSourceDoc = parsed.cloneNode(true);
 
-    // Revert dynamic elements whose patches disappeared in this snapshot
+    var hadDynamicBefore = hasPendingDynamicEdits(state.visualEdits);
+    // Restore dynamic visualEdits state from snapshot
     try {
       state.visualEdits = JSON.parse(snap.visualEdits || '{"version":"1.0","scopes":{}}');
     } catch (e) {
       state.visualEdits = { version: "1.0", scopes: {} };
     }
 
-    var hasScopes = state.visualEdits && state.visualEdits.scopes && Object.keys(state.visualEdits.scopes).length > 0;
-    if (isPureStaticBody && !hasScopes && parsed.body && document.body) {
+    if (canRebuildStaticBody && parsed.body && document.body) {
       var preservedNodes = [];
       Array.from(document.body.children).forEach(function (child) {
-        var t = child.tagName ? child.tagName.toLowerCase() : "";
-        if (isEditorOrAnnotationNode(child) || t === "script") {
+        if (isForeignRuntimeBodyChild(child)) {
           preservedNodes.push(child);
         }
       });
       Array.from(document.body.children).forEach(function (child) {
-        var t = child.tagName ? child.tagName.toLowerCase() : "";
-        if (!isEditorOrAnnotationNode(child) && t !== "script") {
+        if (!isForeignRuntimeBodyChild(child)) {
           child.remove();
         }
       });
@@ -2501,75 +4004,95 @@
         if (isEditorOrAnnotationNode(child) || t === "script") return;
         document.body.insertBefore(document.importNode(child, true), anchor);
       });
-    }
-
-    // Remove dynamic clones created by ops beyond snapshot length
-    boundDocs.forEach(function (doc) {
-      var scope = getDocScope(doc);
-      var scopeData = state.visualEdits.scopes && state.visualEdits.scopes[scope];
-      var opLen = scopeData && Array.isArray(scopeData.ops) ? scopeData.ops.length : 0;
-      doc.querySelectorAll("*").forEach(function (el) {
-        Array.from(el.attributes || []).forEach(function (attr) {
-          if (attr.name.indexOf("data-ve-op-") === 0) {
-            var idx = parseInt(attr.name.slice("data-ve-op-".length), 10);
-            if (!isNaN(idx) && idx >= opLen) {
-              if (el.parentElement) el.remove();
-            }
-          }
-        });
-      });
-    });
-
-    origByScopeSelector.forEach(function (orig) {
-      var scopeData = state.visualEdits.scopes && state.visualEdits.scopes[orig.scope];
-      var hasPatch = scopeData && scopeData.patches && scopeData.patches[orig.selector];
-      if (!hasPatch && orig.doc && orig.doc.defaultView && !orig.doc.defaultView.closed) {
-        var liveEl = null;
-        try { liveEl = orig.doc.querySelector(orig.selector); } catch (e) {}
-        if (liveEl) {
-          if (orig.text !== null && liveEl.children.length === 0) liveEl.textContent = orig.text;
-          else if (orig.textNodes !== null) setDirectText(liveEl, orig.textNodes.join(""));
-          if (orig.styleAttr) liveEl.setAttribute("style", orig.styleAttr);
-          else liveEl.removeAttribute("style");
-          if (orig.hidden) liveEl.setAttribute("data-ve-hidden", "true");
-          else liveEl.removeAttribute("data-ve-hidden");
-          if (orig.tx != null) liveEl.setAttribute("data-ve-tx", orig.tx);
-          else liveEl.removeAttribute("data-ve-tx");
-          if (orig.ty != null) liveEl.setAttribute("data-ve-ty", orig.ty);
-          else liveEl.removeAttribute("data-ve-ty");
-          if (orig.scale != null) liveEl.setAttribute("data-ve-scale", orig.scale);
-          else liveEl.removeAttribute("data-ve-scale");
-          if (orig.src !== null && liveEl.tagName.toLowerCase() === "img") liveEl.setAttribute("src", orig.src);
-          if (orig.svgHtml !== null && liveEl.tagName.toLowerCase() === "svg") {
-            if (orig.svgAttrs) {
-              Object.keys(orig.svgAttrs).forEach(function (attr) {
-                var val = orig.svgAttrs[attr];
-                if (val == null) liveEl.removeAttribute(attr);
-                else liveEl.setAttribute(attr, val);
-              });
-            }
-            liveEl.innerHTML = orig.svgHtml;
+    } else {
+      // Restore dynamically removed elements when rolling back before their remove op
+      for (var r = removedDynamicOps.length - 1; r >= 0; r--) {
+        var rem = removedDynamicOps[r];
+        if (!rem || !rem.doc || !rem.parent || !rem.node) continue;
+        var remScopeData = state.visualEdits.scopes && state.visualEdits.scopes[rem.scope];
+        var remOpLen = remScopeData && Array.isArray(remScopeData.ops) ? remScopeData.ops.length : 0;
+        if (rem.opIdx >= remOpLen && !rem.node.isConnected && rem.parent.isConnected) {
+          if (rem.nextSibling && rem.nextSibling.parentNode === rem.parent) {
+            rem.parent.insertBefore(rem.node, rem.nextSibling);
+          } else {
+            rem.parent.appendChild(rem.node);
           }
         }
       }
-    });
+
+      // Remove dynamic clones/insertions created by ops beyond snapshot length
+      boundDocs.forEach(function (doc) {
+        var scope = getDocScope(doc);
+        var scopeData = state.visualEdits.scopes && state.visualEdits.scopes[scope];
+        var opLen = scopeData && Array.isArray(scopeData.ops) ? scopeData.ops.length : 0;
+        doc.querySelectorAll("*").forEach(function (el) {
+          Array.from(el.attributes || []).forEach(function (attr) {
+            if (attr.name.indexOf("data-ve-op-") === 0) {
+              var idx = parseInt(attr.name.slice("data-ve-op-".length), 10);
+              if (!isNaN(idx) && idx >= opLen) {
+                if (el.parentElement) el.remove();
+              }
+            }
+          });
+        });
+      });
+
+      // Reset all tracked dynamic elements back to their original pre-edit baseline before re-applying snapshot patches
+      origByScopeSelector.forEach(function (orig) {
+        if (orig.doc && orig.doc.defaultView && !orig.doc.defaultView.closed) {
+          var liveEl = null;
+          try { liveEl = orig.doc.querySelector(orig.selector); } catch (e) {}
+          if (liveEl) {
+            if (orig.text !== null && liveEl.children.length === 0) liveEl.textContent = orig.text;
+            else if (orig.textNodes !== null) setDirectText(liveEl, orig.textNodes.join(""));
+            if (orig.styleAttr) liveEl.setAttribute("style", orig.styleAttr);
+            else liveEl.removeAttribute("style");
+            if (orig.hidden) liveEl.setAttribute("data-ve-hidden", "true");
+            else liveEl.removeAttribute("data-ve-hidden");
+            if (orig.tx != null) liveEl.setAttribute("data-ve-tx", orig.tx);
+            else liveEl.removeAttribute("data-ve-tx");
+            if (orig.ty != null) liveEl.setAttribute("data-ve-ty", orig.ty);
+            else liveEl.removeAttribute("data-ve-ty");
+            if (orig.scale != null) liveEl.setAttribute("data-ve-scale", orig.scale);
+            else liveEl.removeAttribute("data-ve-scale");
+            if (orig.src !== null && liveEl.tagName.toLowerCase() === "img") liveEl.setAttribute("src", orig.src);
+            if (orig.svgHtml !== null && liveEl.tagName.toLowerCase() === "svg") {
+              if (orig.svgAttrs) {
+                Object.keys(orig.svgAttrs).forEach(function (attr) {
+                  var val = orig.svgAttrs[attr];
+                  if (val == null) liveEl.removeAttribute(attr);
+                  else liveEl.setAttribute(attr, val);
+                });
+              }
+              liveEl.innerHTML = orig.svgHtml;
+            }
+          }
+        }
+      });
+    }
 
     editedTextMap = new WeakMap();
     protectedTextMap = new WeakMap();
     selectElement(null);
 
     boundDocs.forEach(function (doc) {
-      if (doc.defaultView && typeof doc.defaultView.__VE_APPLY_DATA__ === "function") {
-        doc.defaultView.__VE_APPLY_DATA__(state.visualEdits);
-      }
+      pushApplyDataToDoc(doc, state.visualEdits, { resetRemoved: true });
     });
 
-    state.dirtyDynamic = true;
+    try { window.scrollTo(savedScrollX, savedScrollY); } catch (eScroll) {}
+
+    if (hadDynamicBefore || hasPendingDynamicEdits(state.visualEdits)) {
+      state.dirtyDynamic = true;
+    }
     pendingStaticDocs.add(document);
     updateHiddenCountUI();
     updateUndoRedoButtons();
     state.suppressHistory = false;
     performSaveNow("undo-redo");
+    var tipText = actionLabel === "redo"
+      ? "已重做 ↷ (" + state.historyIndex + "/" + (state.history.length - 1) + ")"
+      : "已撤回 ↶ (" + state.historyIndex + "/" + (state.history.length - 1) + ")";
+    showToast(tipText);
   }
 
   function mountEditorUI() {
@@ -2612,16 +4135,26 @@
       "  </div>",
       "</div>",
       '<div class="ve-body">',
+      '  <div id="ve-draft-restore-wrap" class="ve-section ve-hidden" style="border:1px solid rgba(251,191,36,0.45);background:rgba(251,191,36,0.08);border-radius:8px;padding:8px;">',
+      '    <div class="ve-hint" id="ve-draft-restore-text" style="color:#fde68a !important;">检测到上次未落盘的浏览器草稿</div>',
+      '    <div class="ve-row" style="margin-top:6px;">',
+      '      <button type="button" class="ve-btn ve-btn-active" id="ve-btn-restore-draft" style="flex:1;">恢复草稿</button>',
+      '      <button type="button" class="ve-btn" id="ve-btn-discard-draft" style="flex:1;">忽略</button>',
+      "    </div>",
+      "  </div>",
       '  <div id="ve-iframe-bridge-wrap" class="ve-section ve-hidden">',
       '    <div class="ve-hint">当前通过本地文件打开且包含多画面(iframe)，浏览器禁止跨画板直接编辑。</div>',
       '    <button type="button" class="ve-btn ve-btn-primary" id="ve-btn-open-http">⚡ 一键切到完整可编辑模式</button>',
       "  </div>",
       '  <div class="ve-row">',
-      '    <button type="button" class="ve-btn" id="ve-toggle-drag" style="flex:1;" title="开启后可用鼠标直接拖拽元素位置">✥ 鼠标拖拽挪位: 关</button>',
+      '    <button type="button" class="ve-btn ve-btn-primary" id="ve-btn-add-text" style="flex:1;" title="按 T 键后单击画板任意位置添加文本，或直接双击画板空白处">＋ 新增文本 (T)</button>',
+      "  </div>",
+      '  <div class="ve-row">',
+      '    <button type="button" class="ve-btn ve-btn-active" id="ve-toggle-drag" style="flex:1;" title="开启后可用鼠标直接拖拽元素位置">✥ 鼠标拖拽挪位: 开</button>',
       '    <button type="button" class="ve-btn" id="ve-toggle-show-hidden" style="flex:1;">显示已隐藏项 (0)</button>',
       "  </div>",
       '  <div id="ve-empty-hint" class="ve-section">',
-      '    <div class="ve-hint">💡 <b>操作指南：</b><br/>1. 单击任意页面或画板内的<b>文字</b>直接打字修改（停顿 0.5 秒自动保存）；<br/>2. 单击任意<b>图标/卡片/按钮</b>可调样式、拖图或按 <b>⌘V 直接粘贴</b>复制的 SVG/图片图标；<br/>3. 停手 6 秒后<b>自动部署至 Vercel 公网</b>（多端打开均为最新）。</div>',
+      '    <div class="ve-hint">💡 <b>操作指南：</b><br/>1. 按 <b>T</b> 后单击画板（或<b>双击空白处</b>）直接新建文字，双击已有文字原地修改（停顿 0.5 秒自动保存）；<br/>2. 选中元素按 <b>⌘/Ctrl+C</b> 复制、<b>⌘/Ctrl+V</b> 粘贴，也支持直接粘贴外部 SVG/图片；<br/>3. 停手 6 秒后自动部署 Vercel（可在上方开关）。</div>',
       "  </div>",
       '  <div id="ve-inspector-controls" style="display:none;flex-direction:column;gap:10px;">',
       '    <div class="ve-section">',
@@ -2634,14 +4167,16 @@
       '        <button type="button" class="ve-btn" id="ve-btn-move-up" title="在同级元素中上移一位">↑ 上移顺序</button>',
       '        <button type="button" class="ve-btn" id="ve-btn-move-down" title="在同级元素中下移一位">↓ 下移顺序</button>',
       "      </div>",
-      '      <div class="ve-grid-3">',
-      '        <button type="button" class="ve-btn" id="ve-btn-z-up" title="提升层级 z-index">层级 +1</button>',
-      '        <button type="button" class="ve-btn" id="ve-btn-z-down" title="降低层级 z-index">层级 -1</button>',
-      '        <button type="button" class="ve-btn" id="ve-btn-reset-pos" title="重置拖拽偏移位置">重置位置</button>',
+      '      <div class="ve-grid-4">',
+      '        <button type="button" class="ve-btn ve-btn-sm ve-btn-active" id="ve-btn-bring-front" title="脱离原父级遮挡，按当前位置放到手机画板最顶层 (z:999+)">⬆ 最顶层</button>',
+      '        <button type="button" class="ve-btn ve-btn-sm" id="ve-btn-z-up" title="提升同级层级 z-index +1">层级 +1</button>',
+      '        <button type="button" class="ve-btn ve-btn-sm" id="ve-btn-z-down" title="降低同级层级 z-index -1">层级 -1</button>',
+      '        <button type="button" class="ve-btn ve-btn-sm" id="ve-btn-reset-pos" title="重置拖拽偏移位置">重置位置</button>',
       "      </div>",
-      '      <div class="ve-grid-2">',
-      '        <button type="button" class="ve-btn" id="ve-btn-duplicate" title="在同级后方复制一份当前组件 (⌘/Ctrl+D)">📋 复制组件</button>',
-      '        <button type="button" class="ve-btn ve-btn-danger" id="ve-btn-hide-toggle">🙈 隐藏该元素</button>',
+      '      <div class="ve-grid-3">',
+      '        <button type="button" class="ve-btn ve-btn-sm" id="ve-btn-duplicate" title="在同级后方复制一份当前组件 (⌘/Ctrl+D)">📋 复制</button>',
+      '        <button type="button" class="ve-btn ve-btn-sm ve-btn-danger" id="ve-btn-hide-toggle">🙈 隐藏</button>',
+      '        <button type="button" class="ve-btn ve-btn-sm ve-btn-danger" id="ve-btn-delete" title="直接删除选中组件或图标 (Delete / Backspace)">🗑 删除</button>',
       "      </div>",
       "    </div>",
       '    <div class="ve-section" id="ve-section-geometry">',
@@ -2790,6 +4325,7 @@
       }
       syncModeAttrsToAllDocs();
       if (!state.active) {
+        setTextToolActive(false);
         if (state.hoverEl) state.hoverEl.removeAttribute("data-ve-hover");
         selectElement(null);
       }
@@ -2813,6 +4349,47 @@
       if (btn) btn.click();
     };
 
+    var restoreDraftBtn = document.getElementById("ve-btn-restore-draft");
+    if (restoreDraftBtn) {
+      restoreDraftBtn.addEventListener("click", function () {
+        try {
+          var rawDraft = localStorage.getItem(STORAGE_KEY);
+          if (!rawDraft) { clearLocalDraftBanner(); return; }
+          var draft = JSON.parse(rawDraft);
+          if (draft && typeof draft.html === "string" && draft.html.trim()) {
+            state.history.push({
+              topHtml: draft.html,
+              visualEdits: JSON.stringify(draft.edits || { version: "1.0", scopes: {} }),
+            });
+            applyHistorySnapshot(state.history.length - 1, "redo");
+            showToast("已恢复上次未落盘草稿（请确认保存）");
+          }
+        } catch (e) {
+          showToast("恢复草稿失败", "error");
+        }
+        var wrap = document.getElementById("ve-draft-restore-wrap");
+        if (wrap) wrap.classList.add("ve-hidden");
+      });
+    }
+    var discardDraftBtn = document.getElementById("ve-btn-discard-draft");
+    if (discardDraftBtn) {
+      discardDraftBtn.addEventListener("click", function () {
+        clearLocalDraftBanner();
+        showToast("已忽略旧草稿");
+      });
+    }
+
+    var addTextBtn = document.getElementById("ve-btn-add-text");
+    if (addTextBtn) {
+      addTextBtn.addEventListener("click", function () {
+        if (state.textTool) {
+          setTextToolActive(false);
+          return;
+        }
+        addNewTextElement({ draft: true });
+      });
+    }
+
     document.getElementById("ve-toggle-drag").addEventListener("click", function () {
       state.dragMode = !state.dragMode;
       this.textContent = state.dragMode ? "✥ 鼠标拖拽挪位: 开" : "✥ 鼠标拖拽挪位: 关";
@@ -2834,32 +4411,63 @@
     });
 
     document.getElementById("ve-btn-select-parent").addEventListener("click", function () {
-      if (state.selectedEl && state.selectedEl.parentElement && state.selectedEl.parentElement !== state.selectedEl.ownerDocument.body) {
-        selectElement(state.selectedEl.parentElement);
+      if (!state.selectedEl) return;
+      var parent = state.selectedEl.parentElement;
+      var doc = state.selectedEl.ownerDocument;
+      if (!parent || parent === doc.body || isEditorOrAnnotationNode(parent) || (parent.matches && parent.matches(".workspace-shell, .canvas-main"))) {
+        showToast("已到达当前画板最外层容器");
+        return;
+      }
+      selectElement(parent);
+      var label = getElementLabel(parent);
+      if (parent.matches && parent.matches(ARTBOARD_SELECTOR)) {
+        showToast("已选中父容器：手机画板 (" + label + ")");
+      } else {
+        showToast("已选中父容器：" + label);
       }
     });
 
     document.getElementById("ve-btn-move-up").addEventListener("click", function () { moveSelectedSibling("up"); });
     document.getElementById("ve-btn-move-down").addEventListener("click", function () { moveSelectedSibling("down"); });
 
+    document.getElementById("ve-btn-bring-front").addEventListener("click", function () {
+      bringSelectedToPrototypeTop();
+    });
+
     document.getElementById("ve-btn-z-up").addEventListener("click", function () {
       if (!state.selectedEl) return;
       var win = state.selectedEl.ownerDocument.defaultView || window;
       var cs = win.getComputedStyle(state.selectedEl);
       if (cs.position === "static") state.selectedEl.style.position = "relative";
-      state.selectedEl.style.zIndex = String((parseInt(cs.zIndex, 10) || 0) + 1);
+      var curZ = parseInt(state.selectedEl.style.zIndex || cs.zIndex, 10) || 0;
+      var nextZ = curZ + 1;
+      state.selectedEl.style.zIndex = String(nextZ);
       state.dirtySelected = true;
-      performSaveNow("z-index");
+      populateInspectorUI(state.selectedEl);
+      updateResizeOverlay();
+      saveAndNotify("z-index", "层级已升至 z:" + nextZ + " ✓（跨盒遮挡请点「⬆ 最顶层」）");
     });
 
     document.getElementById("ve-btn-z-down").addEventListener("click", function () {
       if (!state.selectedEl) return;
-      var win = state.selectedEl.ownerDocument.defaultView || window;
+      var doc = state.selectedEl.ownerDocument;
+      var win = doc.defaultView || window;
       var cs = win.getComputedStyle(state.selectedEl);
       if (cs.position === "static") state.selectedEl.style.position = "relative";
-      state.selectedEl.style.zIndex = String((parseInt(cs.zIndex, 10) || 0) - 1);
+      var curZ = parseInt(state.selectedEl.style.zIndex || cs.zIndex, 10) || 0;
+      var nextZ = curZ - 1;
+      if (nextZ < 0) {
+        var root = findPrototypeRoot(state.selectedEl);
+        if (root && root !== doc.body && !root.style.isolation) {
+          root.style.isolation = "isolate";
+          syncElementChange(root);
+        }
+      }
+      state.selectedEl.style.zIndex = String(nextZ);
       state.dirtySelected = true;
-      performSaveNow("z-index");
+      populateInspectorUI(state.selectedEl);
+      updateResizeOverlay();
+      saveAndNotify("z-index", "层级已降至 z:" + nextZ + " ✓");
     });
 
     document.getElementById("ve-btn-reset-pos").addEventListener("click", function () {
@@ -2874,6 +4482,10 @@
 
     document.getElementById("ve-btn-duplicate").addEventListener("click", function () {
       duplicateSelectedElement();
+    });
+
+    document.getElementById("ve-btn-delete").addEventListener("click", function () {
+      deleteSelectedElement();
     });
 
     document.getElementById("ve-btn-hide-toggle").addEventListener("click", function () {
@@ -3135,10 +4747,10 @@
     });
 
     document.getElementById("ve-btn-undo").addEventListener("click", function () {
-      if (state.historyIndex > 0) applyHistorySnapshot(state.historyIndex - 1);
+      performUndo();
     });
     document.getElementById("ve-btn-redo").addEventListener("click", function () {
-      if (state.historyIndex < state.history.length - 1) applyHistorySnapshot(state.historyIndex + 1);
+      performRedo();
     });
     document.getElementById("ve-btn-save-now").addEventListener("click", function () { performSaveNow("manual-button"); });
     document.getElementById("ve-btn-deploy-now").addEventListener("click", function () { triggerManualDeployNow(); });
@@ -3150,6 +4762,7 @@
   // Shared drag state across top window & iframe windows
   var dragEl = null;
   var dragStartScreenX = 0, dragStartScreenY = 0, baseTx = 0, baseTy = 0, dragScale = 1;
+  var dragMoved = false;
 
   function handleDragMove(e) {
     if (resizeEl && state.isResizingElement) {
@@ -3212,8 +4825,12 @@
     }
 
     if (!dragEl || !state.isDraggingElement) return;
-    var nx = Math.round(baseTx + (e.screenX - dragStartScreenX) / dragScale);
-    var ny = Math.round(baseTy + (e.screenY - dragStartScreenY) / dragScale);
+    var dx = e.screenX - dragStartScreenX;
+    var dy = e.screenY - dragStartScreenY;
+    if (!dragMoved && Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
+    dragMoved = true;
+    var nx = Math.round(baseTx + dx / dragScale);
+    var ny = Math.round(baseTy + dy / dragScale);
     dragEl.setAttribute("data-ve-tx", String(nx));
     dragEl.setAttribute("data-ve-ty", String(ny));
     applyElementTransform(dragEl);
@@ -3234,9 +4851,29 @@
     }
     if (!dragEl || !state.isDraggingElement) return;
     state.isDraggingElement = false;
-    state.dirtySelected = true;
-    syncElementChange(dragEl);
+    var moved = dragMoved;
+    dragMoved = false;
+    if (!moved) {
+      dragEl = null;
+      return;
+    }
+    var finishedEl = dragEl;
     dragEl = null;
+    if (!isOuterLayoutWrapper(finishedEl)) {
+      var parentBoard = finishedEl.closest ? finishedEl.closest(ARTBOARD_SELECTOR) : null;
+      var elRect = finishedEl.getBoundingClientRect();
+      var hitBoard = findArtboardAtRect(finishedEl.ownerDocument, elRect);
+      if (
+        (parentBoard && finishedEl !== parentBoard && hitBoard !== parentBoard) ||
+        (!parentBoard && hitBoard)
+      ) {
+        state.selectedEl = finishedEl;
+        bringSelectedToPrototypeTop();
+        return;
+      }
+    }
+    state.dirtySelected = true;
+    syncElementChange(finishedEl);
     updateResizeOverlay();
     performSaveNow("drag-move");
   }
@@ -3247,24 +4884,146 @@
     var doc = e.target && e.target.ownerDocument ? e.target.ownerDocument : document;
     var activeEl = doc.activeElement;
     var activeTag = activeEl ? activeEl.tagName.toLowerCase() : "";
-    if (isMod && e.key.toLowerCase() === "s") {
+    if (isMod && !e.altKey && isShortcutKey(e, "s", "KeyS")) {
       e.preventDefault();
       performSaveNow("shortcut-save");
-    } else if (isMod && e.key.toLowerCase() === "d") {
-      if (activeTag === "input" || activeTag === "textarea") return;
+    } else if (isMod && !e.altKey && isShortcutKey(e, "d", "KeyD")) {
+      if (activeTag === "input" || activeTag === "textarea" || activeTag === "select") return;
       e.preventDefault();
       duplicateSelectedElement();
-    } else if (isMod && e.key.toLowerCase() === "z") {
-      if (activeTag === "input" || activeTag === "textarea") return;
-      if (activeEl && activeEl.hasAttribute("contenteditable")) return;
-      e.preventDefault();
-      if (e.shiftKey) {
-        if (state.historyIndex < state.history.length - 1) applyHistorySnapshot(state.historyIndex + 1);
-      } else {
-        if (state.historyIndex > 0) applyHistorySnapshot(state.historyIndex - 1);
+    } else if (isMod && !e.altKey && isShortcutKey(e, "z", "KeyZ")) {
+      if (activeTag === "input" || activeTag === "textarea" || activeTag === "select") return;
+      if (activeEl && (activeEl.isContentEditable || activeEl.hasAttribute("contenteditable"))) {
+        var initialEditableText = inlineEditStartText.get(activeEl);
+        var currentEditableText = getDirectText(activeEl);
+        if (initialEditableText === undefined || currentEditableText !== initialEditableText) {
+          return;
+        }
+        activeEl.removeAttribute("contenteditable");
+        try { activeEl.blur(); } catch (eBlur) {}
       }
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.shiftKey) {
+        performRedo();
+      } else {
+        performUndo();
+      }
+    } else if (isMod && !e.altKey && !e.shiftKey && isShortcutKey(e, "c", "KeyC")) {
+      if (activeTag === "input" || activeTag === "textarea" || activeTag === "select") return;
+      if (activeEl && activeEl.closest && activeEl.closest(".annotation-panel, .pa-root, .pa-panel, .sa-panel")) return;
+      var docWin = doc.defaultView || window;
+      var sel = docWin.getSelection ? docWin.getSelection() : null;
+      if (activeEl && activeEl.closest && activeEl.closest("#ve-editor-root") && sel && !sel.isCollapsed) return;
+      if (
+        sel &&
+        !sel.isCollapsed &&
+        activeEl &&
+        (activeEl.isContentEditable || activeEl.hasAttribute("contenteditable"))
+      ) {
+        return;
+      }
+      if (state.selectedEl) {
+        if (copySelectedElement(null)) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }
+    } else if (isMod && !e.altKey && !e.shiftKey && isShortcutKey(e, "v", "KeyV")) {
+      if (activeTag === "input" || activeTag === "textarea" || activeTag === "select") return;
+      if (activeEl && (activeEl.isContentEditable || activeEl.hasAttribute("contenteditable"))) return;
+      if (e.ctrlKey && !e.metaKey && IS_MAC_PLATFORM) {
+        e.preventDefault();
+        e.stopPropagation();
+        pasteEventSeq += 1;
+        var copiedItem = readCopiedPayload();
+        if (copiedItem) {
+          pasteCopiedElementPayload(copiedItem);
+        } else {
+          pasteIconFromNavigatorClipboard();
+        }
+      } else {
+        var seqBeforePaste = pasteEventSeq;
+        setTimeout(function () {
+          if (!state.active || pasteEventSeq !== seqBeforePaste) return;
+          var fallbackItem = readCopiedPayload();
+          if (fallbackItem) {
+            pasteEventSeq += 1;
+            pasteCopiedElementPayload(fallbackItem);
+          }
+        }, 60);
+      }
+    } else if (!isMod && !e.altKey && !e.shiftKey && isShortcutKey(e, "t", "KeyT")) {
+      if (state.isComposing) return;
+      if (activeTag === "input" || activeTag === "textarea" || activeTag === "select") return;
+      if (activeEl && (activeEl.isContentEditable || activeEl.hasAttribute("contenteditable"))) return;
+      if (activeEl && activeEl.closest && activeEl.closest(".annotation-panel, .pa-root, .pa-panel, .sa-panel")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setTextToolActive(!state.textTool);
+    } else if (isMod && !e.altKey && e.key === "Enter" && activeEl && (activeEl.isContentEditable || activeEl.hasAttribute("contenteditable"))) {
+      e.preventDefault();
+      e.stopPropagation();
+      try { activeEl.blur(); } catch (eBlurEnter) {}
     } else if (e.key === "Escape") {
+      if (state.textTool) {
+        setTextToolActive(false);
+        return;
+      }
+      var editingEl = (activeEl && (activeEl.isContentEditable || activeEl.hasAttribute("contenteditable")))
+        ? activeEl
+        : (state.selectedEl && state.selectedEl.hasAttribute("contenteditable") ? state.selectedEl : null);
+      if (editingEl && !isEditorOrAnnotationNode(editingEl)) {
+        if (state.isComposing) {
+          state.isComposing = false;
+          recordEditedText(editingEl, getDirectText(editingEl), null);
+          state.dirtySelected = true;
+        }
+        editingEl.removeAttribute("contenteditable");
+        try { editingEl.blur(); } catch (eBlurEsc) {}
+        if (editingEl.getAttribute("data-ve-draft") === "1") {
+          var escDraft = discardOrCommitDraftText(editingEl);
+          if (escDraft === "committed") {
+            state.dirtySelected = false;
+            performSaveNow("add-text");
+          }
+        } else if (state.saveTimer || state.dirtySelected) {
+          performSaveNow("inline-text-esc");
+        }
+        updateResizeOverlay();
+        return;
+      }
       selectElement(null);
+    } else if (!isMod && (e.key === "Delete" || e.key === "Backspace")) {
+      if (activeTag === "input" || activeTag === "textarea" || activeTag === "select") return;
+      if (activeEl && (activeEl.isContentEditable || activeEl.hasAttribute("contenteditable"))) return;
+      if (state.selectedEl) {
+        e.preventDefault();
+        e.stopPropagation();
+        deleteSelectedElement();
+      }
+    } else if (
+      !isMod &&
+      !e.altKey &&
+      (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "ArrowLeft" || e.key === "ArrowRight")
+    ) {
+      if (activeTag === "input" || activeTag === "textarea" || activeTag === "select") return;
+      if (activeEl && (activeEl.isContentEditable || activeEl.hasAttribute("contenteditable"))) return;
+      if (state.selectedEl && !isEditorOrAnnotationNode(state.selectedEl)) {
+        e.preventDefault();
+        e.stopPropagation();
+        var step = e.shiftKey ? 10 : 1;
+        var dx = e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0;
+        var dy = e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0;
+        var el = state.selectedEl;
+        var curTx = parseFloat(el.getAttribute("data-ve-tx") || "0") || 0;
+        var curTy = parseFloat(el.getAttribute("data-ve-ty") || "0") || 0;
+        el.setAttribute("data-ve-tx", String(Math.round(curTx + dx)));
+        el.setAttribute("data-ve-ty", String(Math.round(curTy + dy)));
+        applyElementTransform(el);
+        updateResizeOverlay();
+        scheduleAutoSave("keyboard-nudge");
+      }
     }
   }
 
@@ -3277,6 +5036,12 @@
       doc.documentElement.setAttribute("data-ve-mode", state.active ? "on" : "off");
       doc.documentElement.setAttribute("data-ve-drag", state.dragMode ? "on" : "off");
       doc.documentElement.setAttribute("data-ve-show-hidden", state.showHidden ? "on" : "off");
+    }
+    if (doc.body && (doc.body.hasAttribute("data-ve-scale") || doc.body.hasAttribute("data-ve-tx") || doc.body.hasAttribute("data-ve-ty"))) {
+      doc.body.removeAttribute("data-ve-scale");
+      doc.body.removeAttribute("data-ve-tx");
+      doc.body.removeAttribute("data-ve-ty");
+      doc.body.style.transform = "";
     }
 
     doc.addEventListener(
@@ -3310,6 +5075,12 @@
       "click",
       function (e) {
         if (!state.active) return;
+        if (Date.now() < suppressNextClickUntil) {
+          suppressNextClickUntil = 0;
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
         var target = normalizeSelectableTarget(e.target);
         if (isEditorOrAnnotationNode(target)) return;
 
@@ -3380,18 +5151,77 @@
     );
 
     doc.addEventListener(
+      "dblclick",
+      function (e) {
+        if (!state.active) return;
+        var rawTarget = normalizeSelectableTarget(e.target);
+        if (!rawTarget || rawTarget.nodeType !== 1) return;
+        if (
+          rawTarget.id === "ve-editor-root" ||
+          (rawTarget.closest && rawTarget.closest("#ve-editor-root, #ve-toast, #ve-resize-overlay, .annotation-panel, .pa-root, .pa-panel, .pa-popover, .sa-panel, [data-annotation-runtime]"))
+        ) {
+          return;
+        }
+        var target = rawTarget === doc.documentElement ? doc.body : rawTarget;
+        if (!isEditorOrAnnotationNode(target) && hasDirectTextEditability(target) && target.children.length === 0) {
+          e.preventDefault();
+          e.stopPropagation();
+          selectElement(target);
+          enterInlineTextEdit(target, false);
+          return;
+        }
+        var tTag = target.tagName ? target.tagName.toLowerCase() : "";
+        var isInteractiveControl = tTag === "button" || tTag === "a" || NON_TEXT_TAGS.has(tTag) || target.namespaceURI === "http://www.w3.org/2000/svg";
+        var isBlankContainer =
+          target === doc.body ||
+          (!isEditorOrAnnotationNode(target) && !isInteractiveControl && target.children.length > 0 && !hasDirectTextEditability(target));
+        if (isBlankContainer) {
+          e.preventDefault();
+          e.stopPropagation();
+          addNewTextElement({ doc: doc, clientX: e.clientX, clientY: e.clientY, hitTarget: target, draft: true });
+        }
+      },
+      true
+    );
+
+    doc.addEventListener(
       "focusout",
       function (e) {
         if (!state.active) return;
         var target = e.target;
         if (isEditorOrAnnotationNode(target)) return;
         if (target === state.selectedEl) {
-          state.isComposing = false;
+          if (state.isComposing) {
+            state.isComposing = false;
+            var committedVal = getDirectText(target);
+            recordEditedText(target, committedVal, null);
+            state.dirtySelected = true;
+            var taBlur = document.getElementById("ve-prop-text");
+            if (taBlur) taBlur.value = committedVal;
+          }
+          if (target.getAttribute("data-ve-draft") === "1") {
+            var resDraft = discardOrCommitDraftText(target);
+            if (resDraft === "discarded") {
+              if (state.saveTimer) {
+                clearTimeout(state.saveTimer);
+                state.saveTimer = null;
+              }
+              setSaveStatus(state.serverAvailable ? "saved" : "warn", state.serverAvailable ? "已取消空文本 · 就绪" : "⚠️ 离线模式（未连保存服务）");
+              return;
+            }
+            if (resDraft === "committed") {
+              state.dirtySelected = false;
+              performSaveNow("add-text");
+            }
+          }
           if (protectedTextMap.has(target) && e.relatedTarget !== target) {
             writeProtectedTextToLiveEl(target, protectedTextMap.get(target).value, true);
           }
-          if (state.saveTimer) {
+          if (state.saveTimer || state.dirtySelected) {
             performSaveNow("inline-text-blur");
+          }
+          if (state.dragMode && target.hasAttribute("contenteditable")) {
+            target.removeAttribute("contenteditable");
           }
         }
       },
@@ -3403,13 +5233,55 @@
       function (e) {
         if (!state.active || e.button !== 0) return;
         var target = normalizeSelectableTarget(e.target);
+        if (state.textTool && target && target.nodeType === 1) {
+          if (
+            target.id === "ve-editor-root" ||
+            (target.closest && target.closest("#ve-editor-root, #ve-toast, #ve-resize-overlay"))
+          ) {
+            return;
+          }
+          e.preventDefault();
+          e.stopPropagation();
+          suppressNextClickUntil = Date.now() + 300;
+          setTextToolActive(false);
+          addNewTextElement({
+            doc: doc,
+            clientX: e.clientX,
+            clientY: e.clientY,
+            hitTarget: target === doc.documentElement ? doc.body : target,
+            draft: true,
+          });
+          return;
+        }
+        suppressNextClickUntil = 0;
         if (isEditorOrAnnotationNode(target)) return;
         if (!state.dragMode && !e.altKey) return;
+        if (target === state.selectedEl && target.hasAttribute("contenteditable") && !e.altKey) return;
 
+        if (doc.activeElement && doc.activeElement !== target && typeof doc.activeElement.blur === "function") {
+          var prevActiveTag = doc.activeElement.tagName ? doc.activeElement.tagName.toLowerCase() : "";
+          if (
+            prevActiveTag === "input" ||
+            prevActiveTag === "textarea" ||
+            prevActiveTag === "select" ||
+            doc.activeElement.isContentEditable ||
+            doc.activeElement.hasAttribute("contenteditable")
+          ) {
+            try { doc.activeElement.blur(); } catch (errBlur) {}
+          }
+        }
+        if (document.activeElement && document.activeElement !== target && typeof document.activeElement.blur === "function") {
+          var topActiveTag = document.activeElement.tagName ? document.activeElement.tagName.toLowerCase() : "";
+          if (topActiveTag === "input" || topActiveTag === "textarea" || topActiveTag === "select") {
+            try { document.activeElement.blur(); } catch (errTopBlur) {}
+          }
+        }
+        try { (doc.defaultView || window).focus(); } catch (errFocus) {}
         selectElement(target);
         dragEl = target;
         dragScale = getDocScale(doc);
         state.isDraggingElement = true;
+        dragMoved = false;
         dragStartScreenX = e.screenX;
         dragStartScreenY = e.screenY;
         baseTx = parseFloat(dragEl.getAttribute("data-ve-tx") || "0") || 0;
@@ -3425,7 +5297,7 @@
     docWin.addEventListener("scroll", updateResizeOverlay, true);
     doc.addEventListener("scroll", updateResizeOverlay, true);
     docWin.addEventListener("resize", updateResizeOverlay, true);
-    doc.addEventListener("keydown", handleKeyDown);
+    doc.addEventListener("keydown", handleKeyDown, true);
 
     doc.addEventListener(
       "dragover",
@@ -3459,38 +5331,36 @@
     doc.addEventListener(
       "copy",
       function (e) {
+        if (isInternalExecCopy) return;
         if (!state.active || !state.selectedEl) return;
         if (state.selectedEl.ownerDocument !== doc && doc !== document) return;
         var activeEl = doc.activeElement;
         var activeTag = activeEl ? activeEl.tagName.toLowerCase() : "";
-        if (activeTag === "input" || activeTag === "textarea") return;
+        if (activeTag === "input" || activeTag === "textarea" || activeTag === "select") return;
         if (activeEl && activeEl.closest && activeEl.closest(".annotation-panel, .pa-root, .pa-panel, .sa-panel")) return;
         var sel = docWin.getSelection ? docWin.getSelection() : null;
-        if (sel && !sel.isCollapsed) return;
-
-        var iconTarget = state.selectedEl;
-        var tag = iconTarget.tagName.toLowerCase();
-        if (tag !== "svg" && tag !== "img") {
-          var single = getSingleVisibleIconChild(iconTarget);
-          if (single) {
-            iconTarget = single;
-            tag = single.tagName.toLowerCase();
-          }
+        if (activeEl && activeEl.closest && activeEl.closest("#ve-editor-root") && sel && !sel.isCollapsed) return;
+        if (
+          sel &&
+          !sel.isCollapsed &&
+          activeEl &&
+          (activeEl.isContentEditable || activeEl.hasAttribute("contenteditable"))
+        ) {
+          return;
         }
-        if (tag === "svg" && e.clipboardData) {
-          var svgStr = serializeCleanSvgForClipboard(iconTarget);
-          if (svgStr) {
-            e.clipboardData.setData("text/plain", svgStr);
-            e.clipboardData.setData("text/html", svgStr);
+        if (Date.now() - lastHandledCopyAt < 250 && state.copiedElement) {
+          if (e.clipboardData) {
+            e.clipboardData.setData("text/html", buildVeClipboardHtml(state.copiedElement));
+            e.clipboardData.setData("text/plain", state.copiedElement.plainText || state.copiedElement.html);
             e.preventDefault();
-            setSaveStatus("saved", "已复制 SVG 图标 ✓ (选中目标元素按 ⌘V 粘贴)");
+            e.stopPropagation();
           }
-        } else if (tag === "img" && iconTarget.getAttribute("src") && e.clipboardData) {
-          var imgHtml = '<img src="' + iconTarget.getAttribute("src") + '" alt="icon" />';
-          e.clipboardData.setData("text/html", imgHtml);
-          e.clipboardData.setData("text/plain", iconTarget.getAttribute("src"));
+          return;
+        }
+
+        if (copySelectedElement(e.clipboardData)) {
           e.preventDefault();
-          setSaveStatus("saved", "已复制图片图标 ✓ (选中目标元素按 ⌘V 粘贴)");
+          e.stopPropagation();
         }
       },
       true
@@ -3502,7 +5372,7 @@
         if (!state.active) return;
         var activeEl = doc.activeElement;
         var activeTag = activeEl ? activeEl.tagName.toLowerCase() : "";
-        if (activeTag === "input" || activeTag === "textarea") return;
+        if (activeTag === "input" || activeTag === "textarea" || activeTag === "select") return;
         if (
           e.target &&
           e.target.closest &&
@@ -3511,15 +5381,50 @@
           return;
         }
 
-        var payload = extractIconPayloadFromDataTransfer(e.clipboardData);
-        if (!payload) return;
+        var dt = e.clipboardData;
+        var rawHtml = "";
+        var plainStr = "";
+        try { rawHtml = (dt && dt.getData("text/html")) || ""; } catch (errH) {}
+        try { plainStr = (dt && dt.getData("text/plain")) || ""; } catch (errP) {}
 
         var isInlineTextActive = Boolean(activeEl && activeEl.hasAttribute("contenteditable"));
-        if (isInlineTextActive && payload.kind !== "svg" && payload.kind !== "file") return;
+        var vePayload = extractVeClipboardPayload(rawHtml, plainStr);
+        if (vePayload && !isInlineTextActive) {
+          e.preventDefault();
+          e.stopPropagation();
+          pasteEventSeq += 1;
+          pasteCopiedElementPayload(vePayload);
+          return;
+        }
 
-        e.preventDefault();
-        e.stopPropagation();
-        pasteIconPayloadToSelected(payload);
+        var payload = extractIconPayloadFromDataTransfer(dt);
+        if (payload) {
+          if (isInlineTextActive && payload.kind !== "svg" && payload.kind !== "file") return;
+          e.preventDefault();
+          e.stopPropagation();
+          pasteEventSeq += 1;
+          pasteIconPayloadToSelected(payload);
+          return;
+        }
+
+        if (!isInlineTextActive) {
+          var fallbackCopied = readCopiedPayload();
+          var recentUnsynced = Boolean(
+            fallbackCopied &&
+            fallbackCopied.syncedToSystemClipboard === false &&
+            fallbackCopied.copiedAt &&
+            Date.now() - fallbackCopied.copiedAt < 5 * 60 * 1000
+          );
+          if (
+            fallbackCopied &&
+            (!plainStr || plainStr.trim() === String(fallbackCopied.plainText || "").trim() || recentUnsynced)
+          ) {
+            e.preventDefault();
+            e.stopPropagation();
+            pasteEventSeq += 1;
+            pasteCopiedElementPayload(fallbackCopied);
+          }
+        }
       },
       true
     );
@@ -3550,8 +5455,8 @@
       }
       await initDocState(childDoc);
       attachDocumentListeners(childDoc);
-      if (childDoc.defaultView && typeof childDoc.defaultView.__VE_APPLY_DATA__ === "function" && state.visualEdits) {
-        childDoc.defaultView.__VE_APPLY_DATA__(state.visualEdits);
+      if (state.visualEdits) {
+        pushApplyDataToDoc(childDoc, state.visualEdits);
       }
       updateHiddenCountUI();
     }
@@ -3623,9 +5528,7 @@
           var editsJson = await editsRes.json();
           if (editsJson && typeof editsJson === "object" && editsJson.scopes) {
             state.visualEdits = editsJson;
-            if (typeof window.__VE_APPLY_DATA__ === "function") {
-              window.__VE_APPLY_DATA__(state.visualEdits);
-            }
+            pushApplyDataToDoc(document, state.visualEdits);
           }
         }
       } catch (e) {
@@ -3658,14 +5561,101 @@
 
     pushHistorySnapshot();
 
+    function flushPendingOnUnload() {
+      if (state.selectedEl && state.selectedEl.hasAttribute("contenteditable")) {
+        var curVal = getDirectText(state.selectedEl);
+        if (state.isComposing || (editedTextMap.has(state.selectedEl) && editedTextMap.get(state.selectedEl).value !== curVal)) {
+          recordEditedText(state.selectedEl, curVal, null);
+          state.dirtySelected = true;
+        }
+        if (state.selectedEl.getAttribute("data-ve-draft") === "1") {
+          commitDraftTextElement(state.selectedEl);
+        }
+      }
+      if (state.selectedEl && state.dirtySelected) {
+        syncElementChange(state.selectedEl);
+        state.dirtySelected = false;
+      }
+      var hasUnsaved = Boolean(state.saveTimer || state.saveInFlight || state.saveQueued || pendingStaticDocs.size > 0 || state.dirtyDynamic);
+      if (hasUnsaved) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            updatedAt: new Date().toISOString(),
+            pathname: window.location.pathname,
+            html: serializeCleanHTML(document),
+            edits: state.visualEdits,
+          }));
+        } catch (eUD) {}
+      }
+      if (hasUnsaved && state.serverAvailable && !window.__VE_EXTENSION_BRIDGE__) {
+        if (state.dirtyDynamic) {
+          var patchBody = JSON.stringify({
+            edits: state.visualEdits,
+            htmlPaths: Array.from(touchedDynamicPaths),
+            pagePath: currentPagePathParam(),
+            reason: "beforeunload",
+          });
+          try {
+            fetch(buildApiUrl(CONFIG.savePatchUrl), {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: patchBody,
+              keepalive: patchBody.length < 58000,
+            });
+          } catch (eU1) {}
+        }
+        pendingStaticDocs.forEach(function (targetDoc) {
+          var ds = docStates.get(targetDoc);
+          var docPath = ds ? ds.pathname : normalizePathname(window.location.pathname);
+          var saveBody = JSON.stringify({
+            path: docPath,
+            pagePath: currentPagePathParam(),
+            html: serializeCleanHTML(targetDoc),
+            reason: "beforeunload",
+          });
+          try {
+            fetch(buildApiUrl(CONFIG.saveUrl), {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: saveBody,
+              keepalive: saveBody.length < 58000,
+            });
+          } catch (eU2) {}
+        });
+      }
+      return hasUnsaved;
+    }
+
+    window.addEventListener("beforeunload", function (e) {
+      if (flushPendingOnUnload()) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+
     if (state.serverAvailable) {
       setSaveStatus("saved", "已连接本地自动保存服务 ✓");
       if (topDs && topDs.initialDeploy) applyDeployStateToUI(topDs.initialDeploy);
     } else {
-      setSaveStatus("saved", "本地离线模式 (点「绑定本地文件」可自动直写磁盘)");
+      setSaveStatus("warn", "⚠️ 离线模式（未连保存服务，点「绑定本地文件」或启动编辑服务）");
       var deployBar = document.getElementById("ve-deploy-bar");
       if (deployBar) deployBar.style.display = "none";
     }
+
+    try {
+      var savedDraftRaw = localStorage.getItem(STORAGE_KEY);
+      if (savedDraftRaw) {
+        var savedDraft = JSON.parse(savedDraftRaw);
+        if (savedDraft && typeof savedDraft.html === "string" && savedDraft.html.trim()) {
+          var draftWrap = document.getElementById("ve-draft-restore-wrap");
+          var draftText = document.getElementById("ve-draft-restore-text");
+          if (draftText && savedDraft.updatedAt) {
+            draftText.textContent = "检测到未落盘草稿 (" + formatTime(savedDraft.updatedAt) + ")";
+          }
+          if (draftWrap) draftWrap.classList.remove("ve-hidden");
+        }
+      }
+    } catch (eDraftRead) {}
   }
 
   if (document.readyState === "loading") {

@@ -14,7 +14,7 @@
     document.querySelector('script[src*="ve-apply.js"]');
   var scriptHref = scriptEl
     ? new URL(scriptEl.getAttribute("src"), window.location.href).href
-    : new URL("/.visual-editor/ve-apply.js", window.location.href).href;
+    : new URL("./.visual-editor/ve-apply.js", window.location.href).href;
   var scriptUrl = new URL(scriptHref);
 
   var isVirtualServerAsset = scriptUrl.pathname.indexOf("/__visual_editor/") !== -1;
@@ -22,18 +22,29 @@
     ? new URL("/", scriptHref)
     : new URL("../", scriptHref);
   var editsUrl = isVirtualServerAsset
-    ? "/__visual_editor/edits"
+    ? ("/__visual_editor/edits" + (window.location.pathname.indexOf("/__project/") === 0 ? "?pagePath=" + encodeURIComponent(window.location.pathname) : ""))
     : new URL("visual-edits.json", projectRootUrl.href).href;
 
   var editsData = null;
+  var scopePathHint = "";
   var isApplying = false;
   var observer = null;
   var applyScheduled = false;
+  var appliedRemoveByKey = new Map();
 
   function getScopePath() {
-    var rootPath = projectRootUrl.pathname;
-    if (!rootPath.endsWith("/")) rootPath += "/";
+    if (scopePathHint) {
+      return "/" + String(scopePathHint).replace(/^\/+/, "");
+    }
     var curPath = decodeURIComponent(window.location.pathname || "/");
+    if (curPath.indexOf("/__project/") === 0) {
+      var rest = curPath.slice("/__project/".length);
+      var slashIdx = rest.indexOf("/");
+      curPath = slashIdx === -1 ? "/index.html" : rest.slice(slashIdx);
+      return curPath === "/" ? "/index.html" : curPath;
+    }
+    var rootPath = decodeURIComponent(projectRootUrl.pathname || "/");
+    if (!rootPath.endsWith("/")) rootPath += "/";
     var rel = curPath.indexOf(rootPath) === 0
       ? curPath.slice(rootPath.length)
       : curPath.replace(/^\/+/, "");
@@ -83,6 +94,36 @@
         (document.documentElement && document.documentElement.getAttribute("data-ve-mode") === "on"))
     ) {
       return;
+    }
+
+    if (!el.__veBaseOrig) {
+      var baseTag = el.tagName ? el.tagName.toLowerCase() : "";
+      var directNodes = null;
+      if (el.children.length > 0) {
+        directNodes = [];
+        for (var bi = 0; bi < el.childNodes.length; bi++) {
+          if (el.childNodes[bi].nodeType === 3) directNodes.push(el.childNodes[bi].nodeValue);
+        }
+      }
+      el.__veBaseOrig = {
+        text: el.children.length === 0 ? el.textContent : null,
+        textNodes: directNodes,
+        styleAttr: el.getAttribute("style"),
+        hidden: el.getAttribute("data-ve-hidden") === "true",
+        tx: el.getAttribute("data-ve-tx"),
+        ty: el.getAttribute("data-ve-ty"),
+        scale: el.getAttribute("data-ve-scale"),
+        src: baseTag === "img" ? el.getAttribute("src") : null,
+        svgHtml: baseTag === "svg" ? el.innerHTML : null,
+        svgAttrs: baseTag === "svg" ? {
+          viewBox: el.getAttribute("viewBox"),
+          fill: el.getAttribute("fill"),
+          stroke: el.getAttribute("stroke"),
+          "stroke-width": el.getAttribute("stroke-width"),
+          "stroke-linecap": el.getAttribute("stroke-linecap"),
+          "stroke-linejoin": el.getAttribute("stroke-linejoin"),
+        } : null,
+      };
     }
 
     if (typeof patch.text === "string" && el.children.length === 0) {
@@ -181,7 +222,7 @@
     }
   }
 
-  function applyScopeData(scopeData) {
+  function applyScopeData(scopeData, scopeKey) {
     if (!scopeData) return;
 
     // 1. Apply chronological structural operations (duplicate / reorder)
@@ -190,6 +231,17 @@
         if (!op || !op.selector) return;
         var marker = "data-ve-op-" + idx;
         if (document.querySelector("[" + marker + '="1"]')) return;
+        var removeKey = (scopeKey || "") + "::" + idx + "::" + op.selector;
+        if (op.type === "remove" && appliedRemoveByKey.has(removeKey)) {
+          var rec = appliedRemoveByKey.get(removeKey);
+          var stillSameTree = rec && rec.parent && rec.parent.isConnected && (
+            rec.hadNoSiblings
+              ? rec.parent.children.length === 0
+              : rec.survivingSiblings.some(function (s) { return s && s.isConnected && s.parentElement === rec.parent; })
+          );
+          if (stillSameTree) return;
+          appliedRemoveByKey.delete(removeKey);
+        }
         var el = null;
         try { el = document.querySelector(op.selector); } catch (e) { el = null; }
         if (!el || !el.parentElement) return;
@@ -203,6 +255,7 @@
           assignUniqueCloneIds(clone, op.suffix || ("-copy-" + (idx + 1)));
           el.parentElement.insertBefore(clone, el.nextSibling);
           clone.setAttribute(marker, "1");
+          clone.setAttribute("data-ve-created-op", String(idx));
         } else if (op.type === "reorder") {
           if (op.direction === "up" && el.previousElementSibling) {
             el.parentElement.insertBefore(el, el.previousElementSibling);
@@ -211,25 +264,59 @@
             el.parentElement.insertBefore(el.nextElementSibling, el);
             el.setAttribute(marker, "1");
           }
-        } else if (op.type === "insertIcon" && typeof op.html === "string" && op.html) {
+        } else if ((op.type === "insertIcon" || op.type === "insertHtml") && typeof op.html === "string" && op.html) {
           var tpl = document.createElement("template");
           tpl.innerHTML = op.html.replace(/<script[\s\S]*?<\/script>/gi, "").trim();
           var iconNode = tpl.content ? tpl.content.firstElementChild : null;
           if (iconNode) {
             iconNode.setAttribute(marker, "1");
+            iconNode.setAttribute("data-ve-created-op", String(idx));
             if (op.position === "replace") {
               el.textContent = "";
+              el.appendChild(iconNode);
+            } else if (op.position === "append") {
               el.appendChild(iconNode);
             } else {
               el.insertBefore(iconNode, el.firstChild);
             }
           }
+        } else if (op.type === "promoteTop" && op.rootSelector) {
+          var rootTarget = null;
+          try { rootTarget = document.querySelector(op.rootSelector); } catch (e2) { rootTarget = null; }
+          if (rootTarget) {
+            if (window.getComputedStyle(rootTarget).position === "static") {
+              rootTarget.style.position = "relative";
+            }
+            el.style.position = "absolute";
+            if (op.left) el.style.left = op.left;
+            if (op.top) el.style.top = op.top;
+            el.style.right = "auto";
+            el.style.bottom = "auto";
+            el.style.margin = "0";
+            if (op.zIndex) el.style.zIndex = op.zIndex;
+            rootTarget.appendChild(el);
+            el.setAttribute(marker, "1");
+          }
+        } else if (op.type === "remove") {
+          var remParent = el.parentElement;
+          var siblings = remParent ? Array.from(remParent.children).filter(function (c) { return c !== el; }) : [];
+          el.remove();
+          if (remParent) {
+            appliedRemoveByKey.set(removeKey, {
+              parent: remParent,
+              hadNoSiblings: siblings.length === 0,
+              survivingSiblings: siblings,
+            });
+          }
         }
       });
     }
 
-    // Backward compatibility for legacy reorders array
-    if (Array.isArray(scopeData.reorders)) {
+    // Backward compatibility for legacy reorders array (skip if ops already holds reorder entries)
+    var hasOpsReorder = Array.isArray(scopeData.ops) && scopeData.ops.some(function (o) {
+      return o && o.type === "reorder";
+    });
+    if (!hasOpsReorder && Array.isArray(scopeData.reorders)) {
       scopeData.reorders.forEach(function (op, idx) {
         if (!op || !op.selector) return;
         var el = null;
@@ -270,7 +357,7 @@
 
     isApplying = true;
     try {
-      applyScopeData(scopeData);
+      applyScopeData(scopeData, scope);
     } finally {
       isApplying = false;
     }
@@ -293,7 +380,24 @@
     observer.observe(document.body, { childList: true, subtree: true });
   }
 
-  window.__VE_APPLY_DATA__ = function (newData) {
+  window.__VE_MARK_REMOVED__ = function (scopeKey, idx, selector, parent, survivingSiblings) {
+    if (!parent) return;
+    var removeKey = (scopeKey || "") + "::" + idx + "::" + selector;
+    var sibs = Array.isArray(survivingSiblings) ? survivingSiblings : [];
+    appliedRemoveByKey.set(removeKey, {
+      parent: parent,
+      hadNoSiblings: sibs.length === 0,
+      survivingSiblings: sibs,
+    });
+  };
+
+  window.__VE_APPLY_DATA__ = function (newData, scopeHint, options) {
+    if (typeof scopeHint === "string" && scopeHint) {
+      scopePathHint = scopeHint;
+    }
+    if (options && options.resetRemoved) {
+      appliedRemoveByKey.clear();
+    }
     if (newData && typeof newData === "object") {
       editsData = newData;
       applyCurrentScope();

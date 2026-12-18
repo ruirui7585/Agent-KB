@@ -144,9 +144,18 @@ function safeResolveInRoot(root, relPath) {
   return candidate;
 }
 
+function stripProjectPrefix(rawPath) {
+  const s = String(rawPath || "");
+  if (!s.startsWith("/__project/")) return s;
+  const rest = s.slice("/__project/".length);
+  const slashIdx = rest.indexOf("/");
+  return slashIdx === -1 ? "/index.html" : rest.slice(slashIdx);
+}
+
 function resolveTargetContext(parsedUrl, req, bodyObj, daemonPort) {
   const fileUrl = parsedUrl.searchParams.get("fileUrl") || (bodyObj && bodyObj.fileUrl);
   const pathParam = parsedUrl.searchParams.get("path") || (bodyObj && bodyObj.path) || "";
+  const pagePath = parsedUrl.searchParams.get("pagePath") || (bodyObj && bodyObj.pagePath) || "";
   const referer = String(req.headers.referer || "");
 
   if (pathParam.startsWith("/__project/")) {
@@ -155,6 +164,23 @@ function resolveTargetContext(parsedUrl, req, bodyObj, daemonPort) {
     const token = slashIdx === -1 ? rest : rest.slice(0, slashIdx);
     const rel = slashIdx === -1 ? "/index.html" : rest.slice(slashIdx);
     const root = decodeRootToken(token);
+    const htmlFile = safeResolveInRoot(root, rel);
+    const docRel = "/" + path.relative(root, htmlFile).split(path.sep).join("/");
+    return {
+      root,
+      htmlFile,
+      docRelativePath: docRel,
+      projectHttpUrl: `http://127.0.0.1:${daemonPort}/__project/${token}${docRel}`,
+    };
+  }
+
+  const projectCarrier = pagePath.startsWith("/__project/") ? pagePath : "";
+  if (projectCarrier) {
+    const rest = projectCarrier.slice("/__project/".length);
+    const slashIdx = rest.indexOf("/");
+    const token = slashIdx === -1 ? rest : rest.slice(0, slashIdx);
+    const root = decodeRootToken(token);
+    const rel = pathParam ? stripProjectPrefix(pathParam) : (slashIdx === -1 ? "/index.html" : rest.slice(slashIdx));
     const htmlFile = safeResolveInRoot(root, rel);
     const docRel = "/" + path.relative(root, htmlFile).split(path.sep).join("/");
     return {
@@ -224,8 +250,32 @@ function injectRuntimeTags(html) {
   return `${html}\n${snippet}\n`;
 }
 
+function atomicWriteFile(filePath, content) {
+  const tempFile = `${filePath}.ve-tmp-${process.pid}-${crypto.randomBytes(4).toString("hex")}`;
+  fs.writeFileSync(tempFile, content, "utf8");
+  fs.renameSync(tempFile, filePath);
+}
+
+function hasActiveVisualEdits(editsFile) {
+  if (!fs.existsSync(editsFile)) return false;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(editsFile, "utf8"));
+    if (!parsed || typeof parsed !== "object" || !parsed.scopes) return false;
+    return Object.values(parsed.scopes).some((s) => {
+      if (!s || typeof s !== "object") return false;
+      const hasPatches = s.patches && Object.keys(s.patches).length > 0;
+      const hasOps = Array.isArray(s.ops) && s.ops.length > 0;
+      const hasReorders = Array.isArray(s.reorders) && s.reorders.length > 0;
+      return hasPatches || hasOps || hasReorders;
+    });
+  } catch {
+    return false;
+  }
+}
+
 function stripInjectedRuntimeTags(html) {
   return String(html || "")
+    .replace(/<!-- html-visual-editor runtime -->[\s\S]*?<!-- \/html-visual-editor runtime -->\s*/gi, "")
     .replace(/<link[^>]*data-ve-injected=["']true["'][^>]*>\s*/gi, "")
     .replace(/<script[^>]*data-ve-injected=["']true["'][^>]*><\/script>\s*/gi, "")
     .replace(/<link[^>]*href=["']\/__visual_editor\/visual-editor\.css["'][^>]*>\s*/gi, "")
@@ -247,7 +297,7 @@ function ensureReadOnlyApplyScriptWired(root, htmlPaths) {
     for (const p of htmlPaths) {
       if (!p) continue;
       try {
-        const resolved = safeResolveInRoot(root, p);
+        const resolved = safeResolveInRoot(root, stripProjectPrefix(p));
         if (fs.existsSync(resolved) && fs.statSync(resolved).isFile()) {
           uniqueHtmlFiles.add(resolved);
         }
@@ -272,9 +322,7 @@ function ensureReadOnlyApplyScriptWired(root, htmlPaths) {
     } else {
       raw = `${raw}\n${snippet}\n`;
     }
-    const tmp = `${htmlFile}.ve-tmp`;
-    fs.writeFileSync(tmp, raw, "utf8");
-    fs.renameSync(tmp, htmlFile);
+    atomicWriteFile(htmlFile, raw);
   }
 }
 
@@ -555,9 +603,15 @@ function createDaemonServer(args) {
         if (!cleanHtml.trim() || !/<html/i.test(cleanHtml)) {
           return send(res, 400, JSON.stringify({ ok: false, error: "Refusing to save empty or invalid HTML document" }));
         }
-        const tmp = `${ctx.htmlFile}.ve-tmp`;
-        fs.writeFileSync(tmp, cleanHtml, "utf8");
-        fs.renameSync(tmp, ctx.htmlFile);
+        const editsPath = path.join(ctx.root, "visual-edits.json");
+        const prevHtml = fs.readFileSync(ctx.htmlFile, "utf8");
+        const hadApplyMarker = prevHtml.includes(APPLY_MARKER_START);
+        atomicWriteFile(ctx.htmlFile, cleanHtml);
+        let applyScriptWired = false;
+        if ((hadApplyMarker || hasActiveVisualEdits(editsPath)) && hasActiveVisualEdits(editsPath) && !cleanHtml.includes("ve-apply.js")) {
+          ensureReadOnlyApplyScriptWired(ctx.root, [ctx.docRelativePath]);
+          applyScriptWired = true;
+        }
         const dm = getDeployManager(ctx.root);
         if (dm.mgr.enabled) dm.schedule();
         return send(
@@ -568,6 +622,7 @@ function createDaemonServer(args) {
             filePath: ctx.htmlFile,
             bytes: Buffer.byteLength(cleanHtml, "utf8"),
             updatedAt: new Date().toISOString(),
+            applyScriptWired,
             deploy: dm.serialize(),
           })
         );
@@ -590,11 +645,12 @@ function createDaemonServer(args) {
         const edits = payload.edits && typeof payload.edits === "object" ? payload.edits : { version: "1.0", scopes: {} };
         edits.version = edits.version || "1.0";
         edits.updatedAt = new Date().toISOString();
-        const tmp = `${editsPath}.ve-tmp`;
-        fs.writeFileSync(tmp, JSON.stringify(edits, null, 2) + "\n", "utf8");
-        fs.renameSync(tmp, editsPath);
+        atomicWriteFile(editsPath, JSON.stringify(edits, null, 2) + "\n");
 
-        ensureReadOnlyApplyScriptWired(ctx.root, payload.htmlPaths || [ctx.docRelativePath]);
+        const activeEdits = hasActiveVisualEdits(editsPath);
+        if (activeEdits) {
+          ensureReadOnlyApplyScriptWired(ctx.root, payload.htmlPaths || [ctx.docRelativePath]);
+        }
         const dm = getDeployManager(ctx.root);
         if (dm.mgr.enabled) dm.schedule();
         return send(
@@ -604,6 +660,7 @@ function createDaemonServer(args) {
             ok: true,
             editsPath,
             updatedAt: edits.updatedAt,
+            applyScriptWired: activeEdits,
             deploy: dm.serialize(),
           })
         );
@@ -663,6 +720,9 @@ function createDaemonServer(args) {
         const token = slashIdx === -1 ? rest : rest.slice(0, slashIdx);
         const rel = slashIdx === -1 ? "/index.html" : rest.slice(slashIdx);
         const root = decodeRootToken(token);
+        if (rel === "/.visual-editor/ve-apply.js") {
+          return send(res, 200, fs.readFileSync(path.join(ASSET_DIR, "ve-apply.js"), "utf8"), MIME[".js"]);
+        }
         const filePath = safeResolveInRoot(root, rel);
         if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
           return send(res, 404, "Not found", "text/plain; charset=utf-8");

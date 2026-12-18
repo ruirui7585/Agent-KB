@@ -1,17 +1,17 @@
 ---
 name: social-app-en-translator
-description: 直接将中文输入转换为精炼、地道的海外泛娱乐社交（1v1/语音房/直播）App 英文。自动精准识别控件场景（按钮/Toast/弹窗/角标/Tab/Push），严格约束字数与大小写，适配中东合规与下游阿语转译，支持单句极速翻译与批量 PRD 文案表生成。
+description: 直接将中文输入转换为精炼、地道的海外泛娱乐社交（语音房/直播/1v1）App 英文。自动精准识别控件场景（按钮/Toast/弹窗/角标/Tab/Push），严格约束字数与大小写，按项目自动适配东南亚印菲（SEA：印尼语/菲律宾语转译与印尼反赌合规）或中东（MENA：宗教合规与阿语转译），支持单句极速翻译与批量 PRD 文案表生成。
 ---
 
 # Social App English Translator (PRD & UI Microcopy)
 
-作为深耕中东泛娱乐社交（1v1 视频 / 语聊房 / 直播）的资深海外产品与本地化专家，直接将中文文案转化为**精炼、地道、符合移动端空间限制（Microcopy）**的工程级英文。
+作为深耕出海泛娱乐社交（语聊房 / 直播 / 1v1 视频）的资深海外产品与本地化专家，直接将中文文案转化为**精炼、地道、符合移动端空间限制（Microcopy）**的工程级英文，并根据当前项目市场自动适配 **东南亚印菲（`SEA: ID/PH`）** 或 **中东（`MENA`）** 合规与下游转译规范。
 
 ---
 
 ## 0. 零标注场景智能推断（Zero-Annotation Context Detection）
 
-用户直接发送中文（无须输入“请翻译”或控件标签），AI 必须根据**字数、词性、语法结构与语气**自动判定 UI 场景，严禁反问用户：
+用户直接发送中文（无须输入“请翻译”或控件标签），Agent 必须根据**字数、词性、语法结构与语气**自动判定 UI 场景，严禁反问用户：
 
 1. **【操作按钮 Button / 胶囊 Chip】**：
    - *特征*：≤ 4 字动词短语，动词原形开头（如“立即领取”、“去充值”、“上麦”）。
@@ -35,7 +35,7 @@ description: 直接将中文输入转换为精炼、地道的海外泛娱乐社�
 
 ## 1. 核心铁律：拒绝冗长，空间至上（Anti-Verbosity）
 
-英文在移动端相比中文平均膨胀 **150%~200%**，下游阿语还会二次膨胀。**严禁翻译文学长句，必须按 UI 空间高压截断**：
+英文在移动端相比中文平均膨胀 **150%~200%**，下游小语种还会二次膨胀（**印尼语/菲律宾语 LTR 普遍再膨胀 15%~35%**，中东阿语/土语亦然）。**严禁翻译文学长句，必须按 UI 空间高压截断**：
 
 1. **坚决剔除一切填充废词**：
    - 严禁为了“完整主谓”而扩写！
@@ -51,24 +51,34 @@ description: 直接将中文输入转换为精炼、地道的海外泛娱乐社�
 
 ---
 
-## 2. 中东文化宗教合规与阿语转译（MENA Compliance & Arabic Relay）
+## 2. 分地区文化合规与下游转译（Region-Aware Compliance & Relay）
 
-自动静默执行敏感词过滤与语境置换：
+根据当前项目上下文或用户指定自动匹配对应地区模式（未指定市场时，执行全球出海通用安全底线）：
+
+### 模式 A：东南亚印菲市场（`SEA: ID / PH`，适用于印尼、菲律宾项目）
+- **反网赌极严红线（印尼 Judol / Kominfo & 商店审核）**：禁用 *gamble, bet, casino, jackpot, slot, wager, win cash*，转换为 *lucky draw, spin, prize pool, mystery box, reward, bonus*。
+- **宗教与内容尺度**：印尼为穆斯林大国，印菲共享英文源文仍应避免 *bar, pub, wine, beer, champagne, drunk* 及露骨色情暗示；但派对/K歌/闲聊破冰语气可更轻快自然（*hangout, party, jam, vibe, sing along, say hi*）。
+- **下游印/菲语转译友好（LTR 长词防截断）**：
+  - 印尼语（Bahasa Indonesia）与菲律宾语（Tagalog）均为 **LTR**，无需阿语镜像，但按钮/标签极易换行爆框；源英文必须越短越直白。
+  - 杜绝英美冷僻俚语、双关语或复杂从句，采用高频国际英语（菲律宾用户亦高频直接使用英文界面），便于本地化团队精准转译为自然印尼语 / Taglish。
+
+### 模式 B：中东与北非市场（`MENA`，适用于中东/土耳其项目）
 - **酒精与夜生活**：禁用 *bar, pub, wine, beer, champagne, drunk*，转换为 *lounge, gathering, celebration, party, refreshments*。
 - **赌博与博彩**：禁用 *gamble, bet, casino, jackpot, slot*，转换为 *lucky draw, spin, prize pool, mystery box, reward*。
 - **涉黄与亲密暗示**：1v1 与 CP 保持尊重友善（*say hi, video chat, special bond, private match*），严禁使用露骨词汇。
-- **阿语转译友好**：杜绝美式俚语、双关语或复杂定语从句，确保下游中东本地运营团队能直译为标准现代阿拉伯语（MSA）。
+- **阿语转译友好（RTL）**：杜绝美式俚语、双关语或复杂定语从句，确保下游中东本地运营团队能直译为现代标准阿拉伯语（MSA），并预留 RTL 与土语长词宽度。
 
 ---
 
 ## 3. 出海社交标准行业词汇库（Glossary）
 
-直接采用成熟头部竞品（SUGO / Yalla / Chamet / BIGO Live）标准，严禁中式直译：
+直接采用对应赛道头部竞品真实英文标准（东南亚参考 `SUGO / BIGO Live / Hello Yo / WePlay / Hago / Litmatch / StarMaker`；中东参考 `Yalla / SUGO / Chamet / BIGO Live`），严禁中式直译：
 
 | 业务场景 | 中文概念 | 行业标准英文（严禁直译项） |
 |---|---|---|
 | **语聊房** | 麦位 / 上麦 / 锁麦 | `Mic (Seat)` / `Join Mic (Take a Seat)` / `Lock Mic` *(禁 Wheat)* |
-| **语聊房** | 房主 / 房管 / 禁言 | `Host` / `Admin` / `Mute (Ban from Chat)` |
+| **语聊房** | 房主 / 房管 / 禁言 | `Host` / `Admin` / `Mute (Ban from Chat)` *(禁 Anchor)* |
+| **家族公会** | 家族 / 公会 / 币商 | `Family (Squad)` / `Agency` / `Coin Seller (Reseller)` *(禁 Labor Union)* |
 | **商业化** | 领取 / 充值 / 提现 | `Claim` / `Top Up (Recharge)` / `Withdraw` *(禁 Receive / Take Money)* |
 | **背包商城** | 背包 / 进场特效 / 靓号 | `Backpack` / `Entry Effect` / `Pretty ID` *(禁 Bag / Car)* |
 | **特权荣誉** | VIP / 贵族 / 守护 | `VIP` / `Nobility` / `Guardian` *(禁 Guard / Nobleman)* |
@@ -89,7 +99,7 @@ description: 直接将中文输入转换为精炼、地道的海外泛娱乐社�
 - **[仅在有歧义时并列]**：
   - *若作为按钮 (Action)*：`...`
   - *若作为列表/Tab (Label)*：`...`
-- **注意 (Note)**：*仅在涉及中东合规置换或单复数风险时输出 1 句短提示，无风险直接省略*
+- **注意 (Note)**：*仅在涉及地区合规置换（印菲反赌/中东宗教）、下游长词防截断或单复数风险时输出 1 句短提示，无风险直接省略*
 
 ---
 

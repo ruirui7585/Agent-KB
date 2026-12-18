@@ -55,8 +55,10 @@ function main() {
   fs.mkdirSync(runtimeDir, { recursive: true });
   const targetCss = path.join(runtimeDir, "visual-editor.css");
   const targetJs = path.join(runtimeDir, "visual-editor.js");
+  const targetApplyJs = path.join(runtimeDir, "ve-apply.js");
   fs.copyFileSync(path.join(ASSET_DIR, "visual-editor.css"), targetCss);
   fs.copyFileSync(path.join(ASSET_DIR, "visual-editor.js"), targetJs);
+  fs.copyFileSync(path.join(ASSET_DIR, "ve-apply.js"), targetApplyJs);
 
   const cssHref = relativeForHtml(htmlPath, targetCss);
   const jsSrc = relativeForHtml(htmlPath, targetJs);
@@ -78,7 +80,14 @@ function main() {
   }
 
   fs.writeFileSync(htmlPath, html, "utf8");
-  console.log(JSON.stringify({ ok: true, html: htmlPath, runtimeDir, cssHref, jsSrc }, null, 2));
+  console.log(JSON.stringify({
+    ok: true,
+    html: htmlPath,
+    runtimeDir,
+    cssHref,
+    jsSrc,
+    note: "Offline injection only: start visual-edit-server.mjs (or universal-edit-daemon.mjs + Chrome extension) for automatic disk auto-save, or use '绑定本地文件' in the panel.",
+  }, null, 2));
 }
 
 main();
