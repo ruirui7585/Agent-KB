@@ -419,6 +419,42 @@ body:has(#ve-editor-root) .gallery-shell {
   gap: 8px;
 }
 
+.filter-row-head .chip-scroll {
+  flex: 1;
+  min-width: 0;
+}
+
+.filter-toggle-btn {
+  margin-left: auto;
+  flex-shrink: 0;
+  height: 25px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.12s;
+}
+
+.filter-toggle-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.filter-toggle-btn.active {
+  background: var(--primary-soft);
+  border-color: #a5b4fc;
+  color: var(--primary);
+}
+
+.empty-reset-btn {
+  margin-top: 12px;
+}
+
 .filter-label {
   font-size: 11.5px;
   font-weight: 700;
@@ -693,6 +729,17 @@ body:has(#ve-editor-root) .gallery-shell {
 .tag-pill.type-pill {
   background: #f1f5f9;
   color: #334155;
+}
+
+.tag-pill.type-unset {
+  background: transparent;
+  color: #64748b;
+  border: 1px dashed #cbd5e1;
+}
+
+.tag-pill.type-unset:hover {
+  color: var(--primary);
+  border-color: var(--primary);
 }
 
 .tag-pill.color-indigo { background: #e0e7ff; color: #3730a3; }

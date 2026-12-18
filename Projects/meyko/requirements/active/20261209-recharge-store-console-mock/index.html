@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEYKO Recharge — Google Play Console &amp; App Store Connect (1:1 Test Mock)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231a73e8'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='700' fill='%23fff'%3EMK%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="annotation-mode">
+  <!-- Top Simulator Control Strip (Test Data Mock Switcher) -->
+  <header class="sim-bar" id="simBar">
+    <div class="sim-bar-left">
+      <span class="sim-badge" title="全部为本地虚拟测试数据，非真实开发者账号">
+        <span class="sim-badge-dot"></span>
+        TEST DATA MOCK · 仅测试数据
+      </span>
+      <nav class="sim-tabs" aria-label="Store Console Switcher">
+        <button type="button" class="sim-tab active" data-platform="gp" id="tabGp">
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M3.6 2.3c-.4.4-.6 1-.6 1.8v15.8c0 .8.2 1.4.6 1.8l.1.1 8.9-8.9v-.2L3.7 2.2l-.1.1z"/>
+            <path fill="#34A853" d="M15.6 15.7l-3-3v-.2l3-3 .1.1 3.5 2c1 .6 1 1.5 0 2.1l-3.5 2-.1 0z"/>
+            <path fill="#FBBC04" d="M15.7 15.6l-3.1-3.1-9 9c.3.4.9.4 1.6 0l10.5-5.9z"/>
+            <path fill="#EA4335" d="M15.7 8.4L5.2 2.5c-.7-.4-1.3-.3-1.6 0l9 9 3.1-3.1z"/>
+          </svg>
+          Google Play Console
+        </button>
+        <button type="button" class="sim-tab" data-platform="asc" id="tabAsc">
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" fill="#0071E3"/>
+            <path stroke="#fff" stroke-width="2" stroke-linecap="round" d="M12 6.5l-4.6 8.2M12 6.5l4.6 8.2M6.8 14.5h10.4"/>
+          </svg>
+          App Store Connect
+        </button>
+        <button type="button" class="sim-tab" data-platform="prd" id="tabPrd">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+            <rect x="9" y="3" width="6" height="4" rx="1"/>
+            <path d="M9 12h6M9 16h6"/>
+          </svg>
+          双端字段 &amp; PRD 对照表
+        </button>
+      </nav>
+    </div>
+    <div class="sim-bar-right">
+      <button type="button" class="sim-btn active" id="simModeQuickBtn" title="在「注释模式」与「交互操作模式」间快速切换；操作输入 SKU 或查订单号时请切到交互模式">
+        模式：注释（点此切为操作模式）
+      </button>
+      <button type="button" class="sim-btn" id="togglePmHintsBtn" title="在界面中显示/隐藏 PM 需求拆解要点">
+        PM 要点：关
+      </button>
+      <button type="button" class="sim-btn active" id="toggleAnnoPanelBtn" title="显示或收起右侧原型注释面板">
+        原型注释
+      </button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- ==================== PLATFORM 1: GOOGLE PLAY CONSOLE ==================== -->
+    <section class="platform-view active" id="view-gp" aria-label="Google Play Console Mock">
+      <div class="gp-shell">
+        <div class="gp-header">
+          <div class="gp-header-left">
+            <div class="gp-logo">
+              <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M3.6 2.3c-.4.4-.6 1-.6 1.8v15.8c0 .8.2 1.4.6 1.8l.1.1 8.9-8.9v-.2L3.7 2.2l-.1.1z"/>
+                <path fill="#34A853" d="M15.6 15.7l-3-3v-.2l3-3 .1.1 3.5 2c1 .6 1 1.5 0 2.1l-3.5 2-.1 0z"/>
+                <path fill="#FBBC04" d="M15.7 15.6l-3.1-3.1-9 9c.3.4.9.4 1.6 0l10.5-5.9z"/>
+                <path fill="#EA4335" d="M15.7 8.4L5.2 2.5c-.7-.4-1.3-.3-1.6 0l9 9 3.1-3.1z"/>
+              </svg>
+              Google Play <span>Console</span>
+            </div>
+            <div class="gp-app-switcher">
+              <span class="gp-app-icon">MK</span>
+              <div>
+                <div style="font-weight:600;line-height:1.15;">MEYKO</div>
+                <div class="mono" style="font-size:11px;color:#5f6368;">com.meyko.live</div>
+              </div>
+            </div>
+          </div>
+          <div class="gp-header-search">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
+            </svg>
+            <input type="text" id="gpGlobalSearch" placeholder="Search SKU (meyko_coins_1000) or Order ID (GPA.3381...) + Enter" />
+          </div>
+          <div class="gp-header-right">
+            <span class="gp-test-pill">TEST MOCK</span>
+            <span style="font-size:12px;color:#5f6368;">MEYKO LTD.</span>
+            <span class="gp-avatar" title="PM Test Account">PM</span>
+          </div>
+        </div>
+
+        <div class="gp-body">
+          <aside class="gp-sidebar" aria-label="Google Play Console Navigation">
+            <div class="gp-sidebar-app">
+              <span class="gp-app-icon" style="width:30px;height:30px;font-size:12px;">MK</span>
+              <div>
+                <div class="gp-sidebar-app-name">MEYKO - Voice Room</div>
+                <div class="gp-sidebar-app-pkg">com.meyko.live</div>
+              </div>
+            </div>
+
+            <div class="gp-nav-group">
+              <div class="gp-nav-group-label">Overview &amp; Orders</div>
+              <button type="button" class="gp-nav-item" data-gp-page="dashboard">
+                <span>Dashboard (接入清单)</span>
+              </button>
+              <button type="button" class="gp-nav-item" data-gp-page="orders">
+                <span>Order management (订单号)</span>
+                <span class="gp-nav-badge" id="gpOrderCountBadge">5</span>
+              </button>
+            </div>
+
+            <div class="gp-nav-group">
+              <div class="gp-nav-group-label">Test and release</div>
+              <button type="button" class="gp-nav-item" data-gp-page="internal-testing">
+                <span>Internal testing (.aab)</span>
+                <span class="gp-nav-badge">v1.0</span>
+              </button>
+            </div>
+
+            <div class="gp-nav-group">
+              <div class="gp-nav-group-label">Monetize with Play</div>
+              <button type="button" class="gp-nav-item active" data-gp-page="one-time-products">
+                <span>One-time products (SKU)</span>
+                <span class="gp-nav-badge" id="gpSkuCountBadge">8</span>
+              </button>
+              <button type="button" class="gp-nav-item gp-nav-sub" data-gp-page="subscriptions">
+                <span>Subscriptions</span>
+                <span class="gp-nav-badge">0</span>
+              </button>
+              <button type="button" class="gp-nav-item" data-gp-page="pricing-templates">
+                <span>Pricing templates</span>
+                <span class="gp-nav-badge">2</span>
+              </button>
+              <button type="button" class="gp-nav-item" data-gp-page="promo-codes">
+                <span>Promo codes (兑换码)</span>
+                <span class="gp-nav-badge" id="gpPromoCountBadge">1</span>
+              </button>
+              <button type="button" class="gp-nav-item" data-gp-page="monetization-setup">
+                <span>Monetization setup (RTDN)</span>
+              </button>
+            </div>
+
+            <div class="gp-nav-group">
+              <div class="gp-nav-group-label">Users &amp; Setup</div>
+              <button type="button" class="gp-nav-item" data-gp-page="license-testing">
+                <span>License testing &amp; API</span>
+              </button>
+            </div>
+          </aside>
+
+          <div class="gp-main" id="gpMainContent"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PLATFORM 2: APPLE APP STORE CONNECT ==================== -->
+    <section class="platform-view" id="view-asc" aria-label="Apple App Store Connect Mock">
+      <div class="asc-shell">
+        <div class="asc-topnav">
+          <div class="asc-topnav-left">
+            <div class="asc-brand">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="5" fill="#0071E3"/>
+                <path stroke="#fff" stroke-width="2" stroke-linecap="round" d="M12 6.5l-4.6 8.2M12 6.5l4.6 8.2M6.8 14.5h10.4"/>
+              </svg>
+              App Store Connect
+            </div>
+            <div class="asc-top-links">
+              <button type="button" class="asc-top-link active" data-asc-top="apps">Apps</button>
+              <button type="button" class="asc-top-link" data-asc-top="trends">Trends &amp; Reports</button>
+              <button type="button" class="asc-top-link" data-asc-top="business">Business</button>
+              <button type="button" class="asc-top-link" data-asc-top="users-access">Users and Access</button>
+            </div>
+          </div>
+          <div class="asc-team-badge">
+            <span class="gp-test-pill" style="background:#fff3cd;border-color:#f5d061;color:#8a6400;">TEST MOCK</span>
+            <span>MEYKO INC.</span>
+          </div>
+        </div>
+
+        <div class="asc-app-bar" id="ascAppBar">
+          <div class="asc-app-identity">
+            <span class="asc-app-icon">MK</span>
+            <div>
+              <div style="font-size:16px;font-weight:700;letter-spacing:-0.3px;">MEYKO</div>
+              <div style="font-size:12px;color:#6e6e73;">iOS App · Bundle ID: <span class="mono">com.meyko.live</span> · Apple ID: <span class="mono">6790001234</span></div>
+            </div>
+          </div>
+          <div id="ascPaidAgreementWarning"></div>
+        </div>
+
+        <div class="asc-body">
+          <aside class="asc-sidebar" id="ascSidebar" aria-label="App Store Connect Navigation"></aside>
+          <div class="asc-main" id="ascMainContent"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PLATFORM 3: PRD MAPPING WORKBENCH ==================== -->
+    <section class="platform-view" id="view-prd" aria-label="MEYKO Recharge PRD Mapping">
+      <div class="prd-shell" id="prdMainContent"></div>
+    </section>
+  </main>
+
+  <!-- Generic Modal Shell -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-box" id="modalBox">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modalTitle">Modal</h3>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toastEl" role="status" aria-live="polite"></div>
+
+  <!-- Prototype Annotation Editor (Movable, Resizable Right-Side Panel) -->
+  <aside class="annotation-panel" id="annotationPanel" aria-label="原型注释编辑器">
+    <div class="anno-header" id="annoDragHandle">
+      <div class="anno-header-title">
+        <span>原型注释</span>
+        <span style="font-size:11px;font-weight:400;opacity:0.75;">(可拖拽/缩放)</span>
+      </div>
+      <div class="anno-header-actions">
+        <button type="button" class="anno-icon-btn" id="annoCollapseBtn" title="折叠/展开面板">收起</button>
+      </div>
+    </div>
+    <div class="anno-body">
+      <div class="anno-mode-bar">
+        <div class="anno-mode-desc" id="annoModeDesc">
+          当前为<strong>注释模式</strong>（拦截原点击）。点右侧按钮切为<strong>操作模式</strong>即可输入 SKU、查订单号与体验全部表单。
+        </div>
+        <button type="button" class="anno-toggle-btn on" id="annoModeToggleBtn">注释模式：开</button>
+      </div>
+
+      <div>
+        <span class="anno-field-label">可注释模块清单（点击直达）</span>
+        <div class="anno-list" id="annoModuleList"></div>
+      </div>
+
+      <div class="anno-editor-box">
+        <span class="anno-key-pill" id="annoSelectedKey">未选中模块</span>
+        <div>
+          <label class="anno-field-label" for="annoTitleInput">模块标题 (data-spec-title)</label>
+          <input type="text" class="anno-input" id="annoTitleInput" placeholder="点击页面上的虚线模块..." />
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;">
+          <label class="anno-field-label" for="annoNoteInput">MEYKO 需求注释 (data-spec-note)</label>
+          <textarea class="anno-textarea" id="annoNoteInput" placeholder="记录基于该后台模块输出的 PRD 规则、字段约束或研发验收点..."></textarea>
+        </div>
+        <div class="anno-footer-actions">
+          <button type="button" class="anno-btn anno-btn-primary" id="annoSaveBtn">保存注释</button>
+          <button type="button" class="anno-btn" id="annoExportBtn">导出离线 HTML</button>
+        </div>
+        <div class="anno-status-line">
+          <span id="annoPersistStatus">就绪</span>
+          <span style="opacity:0.75;">持久化: annotations.json</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <script id="embedded-annotations" type="application/json">{}</script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/annotations.js"></script>
+</body>
+</html>

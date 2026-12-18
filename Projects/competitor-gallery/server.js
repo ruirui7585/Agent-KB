@@ -193,7 +193,7 @@ app.post('/api/pages/update', express.json({ limit: '2mb' }), (req, res) => {
     }
 
     if (target && typeof pageType === 'string') {
-      const pt = PAGE_TYPE_LIST.find((p) => p.id === pageType);
+      const pt = pageType ? PAGE_TYPE_LIST.find((p) => p.id === pageType) : null;
       if (pt) {
         target.pageType = pt.id;
         target.pageTypeLabel = pt.label;
@@ -201,8 +201,15 @@ app.post('/api/pages/update', express.json({ limit: '2mb' }), (req, res) => {
         if (typeof displayTitle !== 'string' && target.displayTitle?.includes(' · ')) {
           const rest = target.displayTitle.split(' · ').slice(1).join(' · ');
           target.displayTitle = `${pt.label} · ${rest}`;
-        } else if (typeof displayTitle !== 'string') {
-          target.displayTitle = pt.label;
+        } else if (typeof displayTitle !== 'string' && target.displayTitle) {
+          target.displayTitle = `${pt.label} · ${target.displayTitle}`;
+        }
+      } else if (pageType === '') {
+        target.pageType = '';
+        target.pageTypeLabel = '';
+        target.module = '';
+        if (typeof displayTitle !== 'string' && target.displayTitle?.includes(' · ')) {
+          target.displayTitle = target.displayTitle.split(' · ').slice(1).join(' · ').trim();
         }
       }
     }

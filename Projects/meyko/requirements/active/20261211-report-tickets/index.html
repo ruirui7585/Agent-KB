@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meyko 管理后台 — 举报工单</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23165DFF'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='white' font-family='sans-serif' font-size='18' font-weight='700'%3EM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="admin-shell">
+    <!-- Left Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand-bar">
+        <span class="brand-logo">M</span>
+        <span class="brand-title">Meyko Admin</span>
+        <span class="brand-env">MVP</span>
+      </div>
+
+      <nav class="nav-scroll" aria-label="后台主导航">
+        <button type="button" class="nav-item nav-placeholder" data-nav-hint="工作台">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span class="nav-item-text">工作台</span>
+        </button>
+
+        <button type="button" class="nav-item nav-placeholder" data-nav-hint="用户管理">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="nav-item-text">用户管理</span>
+          <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+
+        <button type="button" class="nav-item nav-placeholder" data-nav-hint="语聊房管理">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          <span class="nav-item-text">语聊房管理</span>
+          <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+
+        <!-- Expanded Group: 风控管理 -->
+        <div
+          class="nav-submenu open annotatable"
+          id="nav-group-risk"
+          data-spec-key="nav-risk-report"
+          data-spec-title="左侧菜单：风控管理 → 举报工单"
+          data-spec-note="展开态风控管理分组，当前高亮选中举报工单，同级包含设备风控管理与敏感词库。"
+        >
+          <button type="button" class="nav-item nav-parent active-parent" id="nav-toggle-risk" aria-expanded="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span class="nav-item-text">风控管理</span>
+            <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="nav-children">
+            <button type="button" class="nav-subitem nav-placeholder" data-nav-hint="设备风控管理">
+              <span class="nav-item-text">设备风控管理</span>
+            </button>
+            <button type="button" class="nav-subitem active" id="nav-report-tickets">
+              <span class="nav-item-text">举报工单</span>
+            </button>
+            <button type="button" class="nav-subitem nav-placeholder" data-nav-hint="敏感词库">
+              <span class="nav-item-text">敏感词库</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="nav-item nav-placeholder" data-nav-hint="系统设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="nav-item-text">系统设置</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="breadcrumb" aria-label="面包屑">
+          <span class="breadcrumb-parent">风控管理</span>
+          <span class="breadcrumb-sep">/</span>
+          <span class="breadcrumb-current">举报工单</span>
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" class="anno-mode-chip on" id="topbar-anno-toggle">
+            <span class="dot dot-blue" id="topbar-anno-dot"></span>
+            <span id="topbar-anno-label">注释模式：开（点此切交互）</span>
+          </button>
+
+          <div class="operator-chip">
+            <span class="operator-avatar">风</span>
+            <div class="operator-meta">
+              <span class="operator-name">风控运营</span>
+              <span class="operator-role-tag">Trust &amp; Safety</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <!-- Top Micro Risk Dashboard: 4 Equal-Width KPI Cards -->
+        <section
+          class="kpi-grid annotatable"
+          id="kpi-dashboard"
+          aria-label="风控指标概览"
+          data-spec-key="kpi-dashboard"
+          data-spec-title="顶部微型风控看板（4 张 KPI 指标卡）"
+          data-spec-note="直接点击卡片本身触发快捷筛选，处置或改判工单后实时刷新指标。"
+        >
+          <button type="button" class="kpi-card" id="kpi-card-pending" data-kpi-action="nearTimeout">
+            <div class="kpi-card-top">
+              <span class="kpi-label">待处理工单</span>
+            </div>
+            <div class="kpi-value-row">
+              <span class="kpi-value num" id="kpi-pending-count">5</span>
+              <span class="kpi-unit">单</span>
+            </div>
+            <div class="kpi-sub kpi-sub-danger" id="kpi-timeout-line">
+              <span class="kpi-sub-dot dot-red"></span>
+              <span>临近超时 (&gt;18h)：<strong class="num" id="kpi-timeout-count">1</strong> 单</span>
+            </div>
+          </button>
+
+          <button type="button" class="kpi-card" id="kpi-card-highrisk" data-kpi-action="highRisk">
+            <div class="kpi-card-top">
+              <span class="kpi-label">高危红线待审</span>
+            </div>
+            <div class="kpi-value-row">
+              <span class="kpi-value num is-danger" id="kpi-highrisk-count">2</span>
+              <span class="kpi-unit">单</span>
+            </div>
+            <div class="kpi-sub kpi-sub-spacer" aria-hidden="true">&nbsp;</div>
+          </button>
+
+          <button type="button" class="kpi-card" id="kpi-card-today" data-kpi-action="processed">
+            <div class="kpi-card-top">
+              <span class="kpi-label">今日已处理 / 24h 达标率</span>
+            </div>
+            <div class="kpi-value-row">
+              <span class="kpi-value num" id="kpi-today-processed">42</span>
+              <span class="kpi-unit">单</span>
+            </div>
+            <div class="kpi-sub kpi-sub-success">
+              <span class="kpi-sub-dot dot-green"></span>
+              <span>24h 达标率 <strong class="num" id="kpi-sla-rate">98.5%</strong></span>
+            </div>
+          </button>
+
+          <button type="button" class="kpi-card" id="kpi-card-punish" data-kpi-action="punished">
+            <div class="kpi-card-top">
+              <span class="kpi-label">今日成案处罚率</span>
+            </div>
+            <div class="kpi-value-row">
+              <span class="kpi-value num" id="kpi-punish-rate">64.3%</span>
+            </div>
+            <div class="kpi-sub num" id="kpi-punish-split">
+              <span>封号 12 ｜ 封设备 5 ｜ 禁言/禁麦 15</span>
+            </div>
+          </button>
+        </section>
+
+        <!-- Dual-Tab Switch Bar -->
+        <div
+          class="page-tabs-bar page-tabs-boxed annotatable"
+          id="dual-tabs-bar"
+          data-spec-key="dual-tabs"
+          data-spec-title="双 Tab 视图切换（待处理工单 / 已处理记录）"
+          data-spec-note="Tab 1 右侧红色角标实时同步待处理聚合工单数，结案后自动 -1 并实时移入 Tab 2。"
+        >
+          <div class="page-tabs-inner" role="tablist" aria-label="举报工单视图切换">
+            <button type="button" class="page-tab active" role="tab" aria-selected="true" id="tab-btn-pending" data-tab="pending">
+              <span>待处理工单</span>
+              <span class="tab-count-badge num" id="pending-tab-count">5</span>
+            </button>
+            <button type="button" class="page-tab" role="tab" aria-selected="false" id="tab-btn-processed" data-tab="processed">
+              <span>已处理记录</span>
+              <span class="tab-count-badge is-neutral num" id="processed-tab-count">3</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 1: 待处理工单 ==================== -->
+        <div class="tab-pane active" id="tab-pane-pending" role="tabpanel" aria-labelledby="tab-btn-pending">
+          <!-- Tab 1 Filter Card -->
+          <section
+            class="card filter-card annotatable"
+            data-spec-key="tab1-filter"
+            data-spec-title="Tab 1 待处理工单筛选区"
+            data-spec-note="支持对象类型、被举报 ID、11 项标准举报原因、优先级与首次举报时间范围组合筛选。"
+          >
+            <form id="t1-filter-form" class="filter-bar" novalidate>
+              <div class="filter-item">
+                <label for="t1-filter-type">对象类型</label>
+                <select id="t1-filter-type" class="control-select filter-select-type">
+                  <option value="">全部类型</option>
+                  <option value="user">用户</option>
+                  <option value="room">语音房</option>
+                  <option value="message">公屏与私信消息</option>
+                </select>
+              </div>
+
+              <div class="filter-item">
+                <label for="t1-filter-id">被举报 ID</label>
+                <input
+                  type="text"
+                  id="t1-filter-id"
+                  class="control-input filter-input-id"
+                  placeholder="请输入 UID 或房间号"
+                  autocomplete="off"
+                >
+              </div>
+
+              <div class="filter-item">
+                <label for="t1-filter-reason">举报原因</label>
+                <select id="t1-filter-reason" class="control-select filter-select-reason">
+                  <option value="">全部原因</option>
+                </select>
+              </div>
+
+              <div class="filter-item">
+                <label for="t1-filter-priority">优先级</label>
+                <select id="t1-filter-priority" class="control-select filter-select-sm">
+                  <option value="">全部</option>
+                  <option value="high">高危红线</option>
+                  <option value="normal">普通</option>
+                </select>
+              </div>
+
+              <div class="filter-item filter-item-range">
+                <label for="t1-filter-start">首次举报时间</label>
+                <div class="date-range-box" id="t1-date-range-box">
+                  <input type="datetime-local" id="t1-filter-start" class="range-dt-input range-dt-compact" aria-label="首次举报开始时间">
+                  <span class="range-sep">至</span>
+                  <input type="datetime-local" id="t1-filter-end" class="range-dt-input range-dt-compact" aria-label="首次举报结束时间">
+                </div>
+              </div>
+
+              <div class="filter-actions">
+                <button type="submit" id="btn-t1-search" class="btn btn-primary">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <span>查询</span>
+                </button>
+                <button type="button" id="btn-t1-reset" class="btn btn-secondary">重置</button>
+              </div>
+            </form>
+            <div class="filter-error-row" id="t1-filter-error" role="alert"></div>
+          </section>
+
+          <!-- Tab 1 Main 8-Column Table Card -->
+          <section
+            class="card table-card annotatable"
+            data-spec-key="tab1-table"
+            data-spec-title="Tab 1 待处理工单主表（8 列）"
+            data-spec-note="操作列提供审核处置、快速驳回、查关联号三项运营操作；默认按高危红线 > 临近超时 > 有效设备数倒序 > 首次举报时间升序展示。"
+          >
+            <div class="card-header table-card-head">
+              <div class="card-title-group">
+                <h1 class="card-title">待处理工单</h1>
+                <span class="card-sub num" id="t1-summary-text">共 5 条</span>
+              </div>
+              <div class="card-actions" id="t1-quick-filter-wrap"></div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table pending-table" id="pending-tickets-table">
+                <thead>
+                  <tr>
+                    <th class="pcol-id">工单号</th>
+                    <th class="pcol-sla">优先级 / SLA</th>
+                    <th class="pcol-target">被举报对象</th>
+                    <th class="pcol-reason">举报原因</th>
+                    <th class="pcol-freq">举报频次</th>
+                    <th class="pcol-history">历史前科</th>
+                    <th class="pcol-time">首次 / 最新时间</th>
+                    <th class="pcol-action">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="pending-table-body"></tbody>
+              </table>
+            </div>
+
+            <div class="table-footer" id="t1-table-pagination">
+              <div class="pagination-info" id="t1-pagination-info">共 0 条工单</div>
+              <div class="pagination-controls">
+                <select id="t1-page-size" class="control-select page-size-select" aria-label="每页显示条数">
+                  <option value="20" selected>20 条/页</option>
+                  <option value="50">50 条/页</option>
+                </select>
+                <div class="pagination-pages" id="t1-pagination-pages"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ==================== TAB 2: 已处理记录 ==================== -->
+        <div class="tab-pane" id="tab-pane-processed" role="tabpanel" aria-labelledby="tab-btn-processed">
+          <!-- Tab 2 Filter Card -->
+          <section
+            class="card filter-card annotatable"
+            data-spec-key="tab2-filter"
+            data-spec-title="Tab 2 已处理记录筛选区"
+            data-spec-note="支持按被举报 ID、举报人 UID、处理结论（已处罚/未违规驳回）、处理人及处理时间范围组合筛选。"
+          >
+            <form id="t2-filter-form" class="filter-bar" novalidate>
+              <div class="filter-item">
+                <label for="t2-filter-target-id">被举报 ID</label>
+                <input
+                  type="text"
+                  id="t2-filter-target-id"
+                  class="control-input filter-input-id"
+                  placeholder="请输入 UID 或房间号"
+                  autocomplete="off"
+                >
+              </div>
+
+              <div class="filter-item">
+                <label for="t2-filter-reporter-uid">举报人 UID</label>
+                <input
+                  type="text"
+                  id="t2-filter-reporter-uid"
+                  class="control-input filter-input-uid"
+                  placeholder="请输入举报人 UID"
+                  autocomplete="off"
+                >
+              </div>
+
+              <div class="filter-item">
+                <label for="t2-filter-result">处理结论</label>
+                <select id="t2-filter-result" class="control-select filter-select-md">
+                  <option value="">全部结论</option>
+                  <option value="punished">已处罚</option>
+                  <option value="dismissed">未违规驳回</option>
+                </select>
+              </div>
+
+              <div class="filter-item">
+                <label for="t2-filter-operator">处理人</label>
+                <input
+                  type="text"
+                  id="t2-filter-operator"
+                  class="control-input filter-input-op"
+                  placeholder="请输入处理人"
+                  autocomplete="off"
+                >
+              </div>
+
+              <div class="filter-item filter-item-range">
+                <label for="t2-filter-start">处理时间</label>
+                <div class="date-range-box" id="t2-date-range-box">
+                  <input type="datetime-local" id="t2-filter-start" class="range-dt-input range-dt-compact" aria-label="处理开始时间">
+                  <span class="range-sep">至</span>
+                  <input type="datetime-local" id="t2-filter-end" class="range-dt-input range-dt-compact" aria-label="处理结束时间">
+                </div>
+              </div>
+
+              <div class="filter-actions">
+                <button type="submit" id="btn-t2-search" class="btn btn-primary">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <span>查询</span>
+                </button>
+                <button type="button" id="btn-t2-reset" class="btn btn-secondary">重置</button>
+              </div>
+            </form>
+            <div class="filter-error-row" id="t2-filter-error" role="alert"></div>
+          </section>
+
+          <!-- Tab 2 Processed Table Card -->
+          <section
+            class="card table-card annotatable"
+            data-spec-key="tab2-table"
+            data-spec-title="Tab 2 已处理记录列表"
+            data-spec-note="操作列提供查看详情、复核改判（撤回/解封或重新处罚）与查关联号。"
+          >
+            <div class="card-header table-card-head">
+              <div class="card-title-group">
+                <h2 class="card-title">已处理记录</h2>
+                <span class="card-sub num" id="t2-summary-text">共 3 条</span>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table processed-table" id="processed-tickets-table">
+                <thead>
+                  <tr>
+                    <th class="rcol-id">工单号</th>
+                    <th class="rcol-target">被举报对象</th>
+                    <th class="rcol-reason">举报原因</th>
+                    <th class="rcol-dev">有效举报设备数</th>
+                    <th class="rcol-verdict">处理结论与处罚明细</th>
+                    <th class="rcol-note">内部备注</th>
+                    <th class="rcol-op">处理人与处理时间</th>
+                    <th class="rcol-action">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="processed-table-body"></tbody>
+              </table>
+            </div>
+
+            <div class="table-footer" id="t2-table-pagination">
+              <div class="pagination-info" id="t2-pagination-info">共 0 条记录</div>
+              <div class="pagination-controls">
+                <div class="pagination-pages" id="t2-pagination-pages"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- 780px Right Drawer: 审核与处置 / 工单详情 / 复核改判 -->
+  <div class="overlay-backdrop" id="drawer-backdrop" aria-hidden="true">
+    <div class="drawer-panel drawer-780" id="review-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="drawer-header">
+        <div class="drawer-title-wrap">
+          <h2 class="drawer-title" id="drawer-title">审核与处置</h2>
+          <div class="drawer-header-badges" id="drawer-header-badges"></div>
+        </div>
+        <button type="button" class="close-x" id="drawer-close" aria-label="关闭抽屉">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+      <div class="drawer-footer" id="drawer-footer"></div>
+    </div>
+  </div>
+
+  <!-- Quick Dismiss Confirm Modal (Tab 1 快速驳回) -->
+  <div class="modal-backdrop" id="quick-dismiss-backdrop" aria-hidden="true">
+    <div class="modal-dialog modal-compact" id="quick-dismiss-dialog" role="dialog" aria-modal="true" aria-labelledby="quick-dismiss-title">
+      <div class="modal-header">
+        <h3 class="modal-title" id="quick-dismiss-title">快速驳回</h3>
+        <button type="button" class="close-x" id="quick-dismiss-close" aria-label="关闭弹窗">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="quick-dismiss-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="quick-dismiss-cancel">取消</button>
+        <button type="button" class="btn btn-primary" id="quick-dismiss-confirm">确认驳回</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Secondary Modal: 查关联号（跨模块设备风控联动） -->
+  <div class="modal-backdrop" id="related-modal-backdrop" aria-hidden="true">
+    <div class="modal-dialog modal-wide" id="related-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="related-modal-title">
+      <div class="modal-header">
+        <h3 class="modal-title" id="related-modal-title">查关联号</h3>
+        <button type="button" class="close-x" id="related-modal-close" aria-label="关闭弹窗">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="related-modal-body"></div>
+      <div class="modal-footer" id="related-modal-footer">
+        <button type="button" class="btn btn-secondary" id="related-modal-ok">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prototype Annotation Editor (Movable, Resizable, Default ON, Durable annotations.json) -->
+  <aside class="annotation-panel" id="annotation-panel" aria-label="原型注释编辑器">
+    <div class="anno-resize-handle" id="anno-resize-handle" title="拖拽调整宽度"></div>
+    <div class="anno-header" id="anno-drag-handle" title="按住拖拽移动面板">
+      <div class="anno-header-left">
+        <span class="anno-title">原型注释</span>
+        <span class="anno-badge">可拖拽/缩放</span>
+      </div>
+      <div class="anno-header-actions">
+        <button type="button" class="anno-icon-btn" id="anno-minimize-btn">收起</button>
+      </div>
+    </div>
+
+    <div class="anno-body" id="anno-body">
+      <div class="anno-mode-row">
+        <label class="anno-switch-label">
+          <input type="checkbox" id="anno-mode-checkbox" checked>
+          <span>注释模式（开启时拦截原交互）</span>
+        </label>
+      </div>
+
+      <div class="anno-subbar">
+        <span id="anno-count-label">当前可见可注释模块：0</span>
+      </div>
+
+      <div class="anno-list" id="anno-list"></div>
+
+      <div class="anno-footer">
+        <span class="anno-status" id="anno-save-status">正在加载 annotations.json...</span>
+        <button type="button" class="btn btn-outline btn-sm" id="anno-export-btn">导出离线 HTML</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Global Fixed Tooltip -->
+  <div class="floating-tooltip" id="global-tooltip" role="tooltip" aria-hidden="true"></div>
+
+  <!-- Toast Stack -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/annotations.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

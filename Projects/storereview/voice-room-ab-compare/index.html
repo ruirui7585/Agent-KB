@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meyko 1.0 语音房差异化方案对比原型（方案 A vs 方案 B）</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Collapsible Left TOC Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="原型目录">
+      <div class="sidebar-header">
+        <div class="brand-meta">
+          <span class="brand-kicker">MEYKO · 1.0 REVIEW</span>
+          <span class="brand-title">方案 A vs 方案 B 对比</span>
+        </div>
+        <button id="sidebar-collapse-btn" class="sidebar-toggle-btn" type="button" title="收起目录" aria-label="收起目录">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+      </div>
+      <nav id="toc-nav" class="toc-nav"></nav>
+      <div class="sidebar-footer">
+        移动端锁定画布：393 × 852px<br>
+        面向市场：东南亚 &amp; 拉美（1.0 纯英文）<br>
+        已剔除 Lucky / Recharge / 锁图标与中东元素
+      </div>
+    </aside>
+
+    <button id="sidebar-reopen-btn" class="sidebar-reopen-btn" type="button">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      <span>目录</span>
+    </button>
+
+    <!-- Main Presentation Canvas -->
+    <main class="main-content">
+      <!-- Cover & PM Decision Table -->
+      <section id="overview" class="cover-card" data-toc-id="overview" data-toc-group="总览" data-toc-badge="对比" data-toc-title="核心决策对比表">
+        <div class="cover-top">
+          <div>
+            <div class="cover-pill-row">
+              <span class="meta-pill">Meyko 1.0 过审对比原型</span>
+              <span class="meta-pill plan-a">方案 A：VS Arena 双边站队台（4 vs 4）</span>
+              <span class="meta-pill plan-b">方案 B：Party Stage 主舞台 + 互动卡（1 + 3 + 4）</span>
+            </div>
+            <h1 class="cover-title">东南亚 / 拉美语音房麦位与互动方案对比（反 Apple 4.1(a) / 4.3(b)）</h1>
+            <p class="cover-subtitle">
+              两套方案均彻底去除了中东暗紫土豪风与 YOOY/Salfa 公版麦位模板，全部采用 Flutter 响应式布局（兼容 iPhone 与 iPad 4:3 模式），并在 1.0 内物理剥离内购充值与 Lucky 抽奖模块。
+            </p>
+          </div>
+        </div>
+
+        <div class="compare-table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>评估维度</th>
+                <th>方案 A · 双边站队台（VS Arena · 4 vs 4）</th>
+                <th>方案 B · 主舞台 + 互动卡 + 错落席位（Party Stage · 1+3+4）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>反 Apple 4.3(b) 辨识度</td>
+                <td><span class="tag-strong coral">极强</span>一眼识别为“观点辩论/阵营语音房”，从截图到交互彻底摆脱秀场语聊模版</td>
+                <td><span class="tag-strong violet">强</span>主舞台横卡 + 中央投票/破冰卡槽打破公版 5 列圆圈，偏向社区音乐/话题派对</td>
+              </tr>
+              <tr>
+                <td>东南亚 / 拉美场景匹配</td>
+                <td>极契合拉美足球/音乐流派/热点二选一辩论，以及东南亚八卦站队</td>
+                <td>泛用性更广，同时承接弹唱、脱口秀、晚间闲聊、游戏开黑与语言交换</td>
+              </tr>
+              <tr>
+                <td>Flutter &amp; iPad 适配</td>
+                <td><span class="tag-strong green">最稳</span>纯 <code>Row + Expanded</code> 双列横向卡片，西/葡长昵称绝不重叠</td>
+                <td><span class="tag-strong green">稳</span>1 宽卡 + <code>3+4</code> 网格卡片，无绝对坐标点阵，iPad 兼容模式无溢出</td>
+              </tr>
+              <tr>
+                <td>相对现有蓝湖开发增量</td>
+                <td>约 3~5 人日（复用声网 8 麦与腾讯云 IM，新增“议题 + 阵营计数”短接口）</td>
+                <td>约 4~6 人日（新增“实时投票 / 破冰题库”轻量接口 + 本地无版权短音效）</td>
+              </tr>
+              <tr>
+                <td>1.0 推荐选择建议</td>
+                <td>若首要目标为<strong>拉满首审差异化、冲最快过 Apple 4.3</strong>，优先选 A</td>
+                <td>若运营需要<strong>兼顾常规唱歌/陪聊房、未来平滑承接大 R 礼物生态</strong>，优先选 B</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Group 1: Side-by-Side Core Room Comparison -->
+      <section id="group-main" class="section-block" data-toc-id="group-main" data-toc-group="第一组 · 主屏并排对比" data-toc-badge="主屏" data-toc-title="A01 vs B01 主房对比">
+        <div class="section-header">
+          <h2 class="section-title">第一组：语音房主屏并排对比（A01 vs B01）</h2>
+          <p class="section-desc">并排直观对比两套方案在视觉第一眼、麦位形态、拉美/东南亚长昵称容错度以及核心互动入口上的差异（均锁定 393 × 852px）。</p>
+        </div>
+
+        <div class="boards-row">
+          <!-- ===== BOARD A01 ===== -->
+          <article id="a01" class="board-column" data-toc-id="a01" data-toc-group="第一组 · 主屏并排对比" data-toc-badge="A01" data-toc-title="方案 A：双边站队台主屏">
+            <div class="board-meta-card">
+              <div class="board-meta-top">
+                <span class="board-id-badge a">A01 · 方案 A 主屏</span>
+                <span class="board-state-tag">VS Arena · 4 vs 4 对坐麦位</span>
+              </div>
+              <div class="board-name">双边话题辩论台（顶部实时投票进度条 + 左右阵营卡）</div>
+              <div class="board-note">参考竞品通用词（Host / Vote / Say something）；左 4 麦 A 方、右 4 麦 B 方横向卡片，彻底替代 5 列圆圈；观众底部可直接免费站队投票。</div>
+            </div>
+
+            <div class="phone-bezel">
+              <div class="phone-screen theme-plan-a notranslate" lang="en" translate="no" data-canvas="mobile">
+                <!-- Status Bar -->
+                <div class="ios-status-bar">
+                  <span class="ios-time">9:41</span>
+                  <div class="ios-status-icons">
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8M22 20V4"/></svg>
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+                    <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2"/><rect x="4.5" y="9.5" width="11" height="5" rx="1" fill="currentColor" stroke="none"/></svg>
+                  </div>
+                </div>
+
+                <!-- Room Top Bar -->
+                <header class="room-header">
+                  <div class="room-host-pill">
+                    <img class="room-thumb" src="assets/avatar-mateo.jpg" alt="Room host">
+                    <div class="room-title-stack">
+                      <div class="room-title-text">Rio Football Night</div>
+                      <div class="room-sub-meta">
+                        <span>ID 884210</span>
+                        <span class="live-count-chip"><span class="live-dot"></span>48</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="room-header-actions">
+                    <div class="icon-circle-btn" aria-label="Report or room options">
+                      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                    </div>
+                    <div class="icon-circle-btn" aria-label="Leave room">
+                      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    </div>
+                  </div>
+                </header>
+
+                <!-- Debate Topic & Live Split Bar -->
+                <section class="debate-banner">
+                  <div class="debate-banner-top">
+                    <span class="debate-live-tag">
+                      <svg class="ico ico-xs" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                      Debate Live
+                    </span>
+                    <span class="debate-timer">
+                      <svg class="ico ico-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                      14:20 · 1,240 votes
+                    </span>
+                  </div>
+                  <div class="debate-question">Best Football Era?</div>
+                  <div class="split-bar-labels">
+                    <span class="split-label-a">Messi · 58%</span>
+                    <span class="split-label-b">42% · Neymar</span>
+                  </div>
+                  <div class="split-bar-track">
+                    <div class="split-bar-fill-a"></div>
+                    <div class="split-bar-fill-b"></div>
+                  </div>
+                </section>
+
+                <!-- 4 vs 4 Asymmetric Two-Column Mic Arena -->
+                <section class="vs-arena-grid">
+                  <!-- Left Column: Side A -->
+                  <div class="vs-column">
+                    <div class="vs-col-header side-a">
+                      <span>Side A · Messi</span>
+                      <span>3/4</span>
+                    </div>
+                    <div class="vs-seat-card side-a speaking-a">
+                      <div class="seat-avatar-wrap">
+                        <img class="seat-avatar" src="assets/avatar-mateo.jpg" alt="Mateo Silva">
+                        <span class="seat-mic-badge live-a">
+                          <svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                        </span>
+                      </div>
+                      <div class="seat-info">
+                        <div class="seat-name-row">
+                          <span class="seat-name">Mateo Silva</span>
+                        </div>
+                        <div class="seat-sub-row">
+                          <span class="host-mini-tag">HOST</span>
+                          <span class="region-code">BR</span>
+                          <span class="heart-stat">
+                            <svg class="ico ico-xs" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                            320
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="vs-seat-card side-a">
+                      <div class="seat-avatar-wrap">
+                        <img class="seat-avatar" src="assets/avatar-camila.jpg" alt="Camila Rojas">
+                        <span class="seat-mic-badge muted">
+                          <svg class="ico ico-xs" viewBox="0 0 24 24"><line x1="2" y1="2" x2="22" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/></svg>
+                        </span>
+                      </div>
+                      <div class="seat-info">
+                        <div class="seat-name-row">
+                          <span class="seat-name">Camila Rojas</span>
+                        </div>
+                        <div class="seat-sub-row">
+                          <span class="region-code">CO</span>
+                          <span class="heart-stat">
+                            <svg class="ico ico-xs" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                            85
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="vs-seat-card side-a">
+                      <div class="seat-avatar-wrap">
+                        <img class="seat-avatar" src="assets/avatar-arjun.jpg" alt="Khai Nguyen">
+                        <span class="seat-mic-badge">
+                          <svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/></svg>
+                        </span>
+                      </div>
+                      <div class="seat-info">
+                        <div class="seat-name-row">
+                          <span class="seat-name">Khai Nguyen</span>
+                        </div>
+                        <div class="seat-sub-row">
+                          <span class="region-code">VN</span>
+                          <span class="heart-stat">
+                            <svg class="ico ico-xs" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                            40
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="vs-seat-card empty-a">
+                      <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                      <span>Join Side A</span>
+                    </div>
+                  </div>
+
+                  <!-- Center VS Divider -->
+                  <div class="vs-center-rail">
+                    <div class="vs-center-line"></div>
+                    <div class="vs-emblem">VS</div>
+                  </div>
+
+                  <!-- Right Column: Side B -->
+                  <div class="vs-column">
+                    <div class="vs-col-header side-b">
+                      <span>3/4</span>
+                      <span>Side B · Neymar</span>
+                    </div>
+                    <div class="vs-seat-card side-b speaking-b">
+                      <div class="seat-avatar-wrap">
+                        <img class="seat-avatar" src="assets/avatar-thiago.jpg" alt="Thiago Costa">
+                        <span class="seat-mic-badge live-b">
+                          <svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                        </span>
+                      </div>
+                      <div class="seat-info">
+                        <div class="seat-name-row">
+                          <span class="seat-name">Thiago Costa</span>
+                        </div>
+                        <div class="seat-sub-row">
+                          <span class="region-code">MX</span>
+                          <span class="heart-stat">
+                            <svg class="ico ico-xs" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                            290
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="vs-seat-card side-b">
+                      <div class="seat-avatar-wrap">
+                        <img class="seat-avatar" src="assets/avatar-nadia.jpg" alt="Nadia Putri">
+                        <span class="seat-mic-badge">
+                          <svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/></svg>
+                        </span>
+                      </div>
+                      <div class="seat-info">
+                        <div class="seat-name-row">
+                          <span class="seat-name">Nadia Putri</span>
+                        </div>
+                        <div class="seat-sub-row">
+                          <span class="region-code">ID</span>
+                          <span class="heart-stat">
+                            <svg class="ico ico-xs" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                            112
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="vs-seat-card side-b">
+                      <div class="seat-avatar-wrap">
+                        <img class="seat-avatar" src="assets/avatar-lina.jpg" alt="Bea Santos">
+                        <span class="seat-mic-badge muted">
+                          <svg class="ico ico-xs" viewBox="0 0 24 24"><line x1="2" y1="2" x2="22" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/></svg>
+                        </span>
+                      </div>
+                      <div class="seat-info">
+                        <div class="seat-name-row">
+                          <span class="seat-name">Bea Santos</span>
+                        </div>
+                        <div class="seat-sub-row">
+                          <span class="region-code">PH</span>
+                          <span class="heart-stat">
+                            <svg class="ico ico-xs" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                            18
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="vs-seat-card empty-b">
+                      <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                      <span>Join Side B</span>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- Audience Free Instant Vote Bar -->
+                <div class="vote-action-strip">
+                  <div class="vote-pill-btn voted-a">
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Voted · Messi</span>
+                  </div>
+                  <div class="vote-pill-btn idle-b">
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+                    <span>Vote Neymar</span>
+                  </div>
+                </div>
+
+                <!-- Public Chat Stream -->
+                <section class="chat-stream">
+                  <div class="chat-notice-pill">
+                    Welcome to Rio Football Night. Keep discussions respectful.
+                  </div>
+                  <div class="chat-bubble">
+                    <span class="chat-user coral">Mateo Silva</span>World Cup 2022 ended this debate forever.
+                  </div>
+                  <div class="chat-bubble">
+                    <span class="chat-user cyan">Ana_SP</span>2015 Neymar flair was unmatched though!
+                  </div>
+                  <div class="chat-gift-bubble">
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+                    <span><strong>Khai Nguyen</strong> sent <strong>Rose ×1</strong> to Mateo</span>
+                  </div>
+                </section>
+
+                <!-- Bottom Action Bar -->
+                <footer class="room-bottom-bar">
+                  <div class="chat-input-pill">Say something...</div>
+                  <div class="bottom-action-btn" aria-label="Microphone">
+                    <svg class="ico" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                  </div>
+                  <div class="bottom-action-btn" aria-label="Switch topic">
+                    <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                  </div>
+                  <div class="bottom-action-btn gift-primary" aria-label="Gift">
+                    <svg class="ico" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+                  </div>
+                  <div class="bottom-action-btn" aria-label="More">
+                    <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                  </div>
+                </footer>
+                <div class="ios-home-indicator"><div class="ios-home-bar"></div></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- ===== BOARD B01 ===== -->
+          <article id="b01" class="board-column" data-toc-id="b01" data-toc-group="第一组 · 主屏并排对比" data-toc-badge="B01" data-toc-title="方案 B：主舞台 + 互动投票主屏">
+            <div class="board-meta-card">
+              <div class="board-meta-top">
+                <span class="board-id-badge b">B01 · 方案 B 主屏</span>
+                <span class="board-state-tag">Party Stage · 1 宽舞台 + 3 + 4 错落席</span>
+              </div>
+              <div class="board-name">主舞台横卡 + 中央实时投票槽 + 错落席位 + 音效反应条</div>
+              <div class="board-note">顶部房主独立舞台横卡带声浪；中部核心区嵌 Live Poll 实时投票卡；下方 3+4 圆角嘉宾卡与免版权音效反应条，兼顾派对/音乐/闲聊。</div>
+            </div>
+
+            <div class="phone-bezel">
+              <div class="phone-screen theme-plan-b notranslate" lang="en" translate="no" data-canvas="mobile">
+                <!-- Status Bar -->
+                <div class="ios-status-bar">
+                  <span class="ios-time">9:41</span>
+                  <div class="ios-status-icons">
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8M22 20V4"/></svg>
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+                    <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2"/><rect x="4.5" y="9.5" width="11" height="5" rx="1" fill="currentColor" stroke="none"/></svg>
+                  </div>
+                </div>
+
+                <!-- Room Top Bar -->
+                <header class="room-header">
+                  <div class="room-host-pill">
+                    <img class="room-thumb" src="assets/avatar-lina.jpg" alt="Room cover">
+                    <div class="room-title-stack">
+                      <div class="room-title-text">Manila &amp; São Paulo Jam</div>
+                      <div class="room-sub-meta">
+                        <span>ID 619042</span>
+                        <span class="live-count-chip"><span class="live-dot"></span>62</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="room-header-actions">
+                    <div class="icon-circle-btn" aria-label="Report or room options">
+                      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                    </div>
+                    <div class="icon-circle-btn" aria-label="Leave room">
+                      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    </div>
+                  </div>
+                </header>
+
+                <!-- Tier 1: Host Stage Horizontal Card -->
+                <section class="host-stage-card">
+                  <div class="stage-avatar-wrap">
+                    <img class="stage-avatar" src="assets/avatar-lina.jpg" alt="Lina Reyes">
+                    <span class="stage-host-pill">HOST</span>
+                  </div>
+                  <div class="stage-center">
+                    <div class="stage-name-line">
+                      <span class="stage-host-name">Lina Reyes</span>
+                      <span class="region-code">PH</span>
+                    </div>
+                    <div class="stage-topic-line">
+                      <span class="wave-bars" aria-hidden="true">
+                        <span class="wave-bar" style="height: 5px;"></span>
+                        <span class="wave-bar" style="height: 11px;"></span>
+                        <span class="wave-bar" style="height: 7px;"></span>
+                        <span class="wave-bar" style="height: 12px;"></span>
+                        <span class="wave-bar" style="height: 6px;"></span>
+                      </span>
+                      <span>Acoustic &amp; Chill Lounge</span>
+                    </div>
+                  </div>
+                  <div class="stage-right">
+                    <span class="heart-stat">
+                      <svg class="ico ico-xs" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                      410
+                    </span>
+                    <span class="stage-follow-btn">+ Follow</span>
+                  </div>
+                </section>
+
+                <!-- Tier 2: Center Live Poll Interactive Card -->
+                <section class="interactive-slot-card">
+                  <div class="slot-header">
+                    <span class="slot-badge">
+                      <svg class="ico ico-xs" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                      Live Poll
+                    </span>
+                    <span class="slot-meta-text">01:42 left · 328 votes</span>
+                  </div>
+                  <div class="slot-question">Next acoustic song vibe?</div>
+                  <div class="poll-options">
+                    <div class="poll-option-row selected">
+                      <div class="poll-fill" style="width: 54%;"></div>
+                      <span class="poll-opt-label">
+                        <svg class="ico ico-xs" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                        Latin Pop
+                      </span>
+                      <span class="poll-opt-pct">54%</span>
+                    </div>
+                    <div class="poll-option-row">
+                      <div class="poll-fill" style="width: 31%;"></div>
+                      <span class="poll-opt-label">OPM Acoustic</span>
+                      <span class="poll-opt-pct">31%</span>
+                    </div>
+                    <div class="poll-option-row">
+                      <div class="poll-fill" style="width: 15%;"></div>
+                      <span class="poll-opt-label">Lo-Fi Chill</span>
+                      <span class="poll-opt-pct">15%</span>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- Tier 3: Staggered Guest Deck (3 + 4 = 7 seats) -->
+                <section class="staggered-deck">
+                  <div class="deck-row-3">
+                    <div class="guest-card speaking">
+                      <img class="guest-avatar-sm" src="assets/avatar-mateo.jpg" alt="Mateo_BR">
+                      <span class="guest-card-name">Mateo_BR</span>
+                      <span class="guest-card-meta">
+                        <svg class="ico ico-xs" viewBox="0 0 24 24" fill="#ff758f" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                        145
+                      </span>
+                    </div>
+                    <div class="guest-card">
+                      <img class="guest-avatar-sm" src="assets/avatar-nadia.jpg" alt="Nadia_ID">
+                      <span class="guest-card-name">Nadia_ID</span>
+                      <span class="guest-card-meta">
+                        <svg class="ico ico-xs" viewBox="0 0 24 24" fill="#ff758f" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                        92
+                      </span>
+                    </div>
+                    <div class="guest-card">
+                      <img class="guest-avatar-sm" src="assets/avatar-arjun.jpg" alt="Arjun_TH">
+                      <span class="guest-card-name">Arjun_TH</span>
+                      <span class="guest-card-meta">
+                        <svg class="ico ico-xs" viewBox="0 0 24 24"><line x1="2" y1="2" x2="22" y2="22"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/></svg>
+                        64
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="deck-row-4">
+                    <div class="guest-card">
+                      <img class="guest-avatar-sm" src="assets/avatar-camila.jpg" alt="Camila">
+                      <span class="guest-card-name">Camila</span>
+                      <span class="guest-card-meta">
+                        <svg class="ico ico-xs" viewBox="0 0 24 24" fill="#ff758f" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                        38
+                      </span>
+                    </div>
+                    <div class="guest-card">
+                      <img class="guest-avatar-sm" src="assets/avatar-thiago.jpg" alt="Thiago">
+                      <span class="guest-card-name">Thiago</span>
+                      <span class="guest-card-meta">
+                        <svg class="ico ico-xs" viewBox="0 0 24 24" fill="#ff758f" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                        21
+                      </span>
+                    </div>
+                    <div class="guest-card empty">
+                      <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                      <span>Take a Seat</span>
+                    </div>
+                    <div class="guest-card empty">
+                      <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                      <span>Take a Seat</span>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- Soundboard Reactions Strip (Zero Emoji, Crisp SVGs) -->
+                <div class="soundboard-strip">
+                  <div class="sound-chip active">
+                    <svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                    <span>Applause</span>
+                  </div>
+                  <div class="sound-chip">
+                    <svg class="ico ico-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                    <span>Laugh</span>
+                  </div>
+                  <div class="sound-chip">
+                    <svg class="ico ico-xs" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <span>Cheer</span>
+                  </div>
+                  <div class="sound-chip">
+                    <svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                    <span>Drumroll</span>
+                  </div>
+                </div>
+
+                <!-- Public Chat Stream -->
+                <section class="chat-stream">
+                  <div class="chat-notice-pill">
+                    Welcome to Manila &amp; São Paulo Jam. Enjoy live music together.
+                  </div>
+                  <div class="chat-bubble">
+                    <span class="chat-user amber">Rafael_MX</span>Voted Latin Pop! Play a guitar cover next.
+                  </div>
+                  <div class="chat-bubble">
+                    <span class="chat-user violet">Nadia_ID</span>Sound quality is super clear tonight.
+                  </div>
+                </section>
+
+                <!-- Bottom Action Bar -->
+                <footer class="room-bottom-bar">
+                  <div class="chat-input-pill">Say something...</div>
+                  <div class="bottom-action-btn" aria-label="Microphone">
+                    <svg class="ico" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                  </div>
+                  <div class="bottom-action-btn" aria-label="Live poll or icebreaker">
+                    <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12h8M8 8h5M8 16h6"/></svg>
+                  </div>
+                  <div class="bottom-action-btn gift-stage" aria-label="Gift">
+                    <svg class="ico" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+                  </div>
+                  <div class="bottom-action-btn" aria-label="More">
+                    <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                  </div>
+                </footer>
+                <div class="ios-home-indicator"><div class="ios-home-bar"></div></div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Group 2: Static Expanded Interaction & 1.0 Compliance Comparison -->
+      <section id="group-states" class="section-block" data-toc-id="group-states" data-toc-group="第二组 · 互动弹层与 1.0 合规态" data-toc-badge="弹层" data-toc-title="A02 vs B02 互动与无内购态">
+        <div class="section-header">
+          <h2 class="section-title">第二组：核心互动弹层与 1.0 过审合规态对照（A02 vs B02）</h2>
+          <p class="section-desc">静态展开方案 A 的「房主发起辩论议题」半屏面板，以及方案 B 切换为「破冰话题卡」后叠展「1.0 无内购纯净礼物面板」的完整形态。</p>
+        </div>
+
+        <div class="boards-row">
+          <!-- ===== BOARD A02 ===== -->
+          <article id="a02" class="board-column" data-toc-id="a02" data-toc-group="第二组 · 互动弹层与 1.0 合规态" data-toc-badge="A02" data-toc-title="方案 A：发起辩论话题 Sheet">
+            <div class="board-meta-card">
+              <div class="board-meta-top">
+                <span class="board-id-badge a">A02 · 方案 A 互动弹层</span>
+                <span class="board-state-tag">房主发起 / 切换辩论议题</span>
+              </div>
+              <div class="board-name">Start Debate Topic 半屏面板（预设拉美/东南亚高频议题）</div>
+              <div class="board-note">审核员实测 30 秒即可一键换题开辩，支持自定义 A/B 阵营名、预设快捷议题与限时倒计时；所有文本提交均过前置敏感词校验（Apple 1.2）。</div>
+            </div>
+
+            <div class="phone-bezel">
+              <div class="phone-screen theme-plan-a notranslate" lang="en" translate="no" data-canvas="mobile">
+                <!-- Background Context (Top Room Header + Debate Banner) -->
+                <div class="ios-status-bar">
+                  <span class="ios-time">9:41</span>
+                  <div class="ios-status-icons">
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8M22 20V4"/></svg>
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+                    <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2"/><rect x="4.5" y="9.5" width="11" height="5" rx="1" fill="currentColor" stroke="none"/></svg>
+                  </div>
+                </div>
+
+                <header class="room-header">
+                  <div class="room-host-pill">
+                    <img class="room-thumb" src="assets/avatar-mateo.jpg" alt="Room host">
+                    <div class="room-title-stack">
+                      <div class="room-title-text">Rio Football Night</div>
+                      <div class="room-sub-meta">
+                        <span>ID 884210</span>
+                        <span class="live-count-chip"><span class="live-dot"></span>48</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="room-header-actions">
+                    <div class="icon-circle-btn">
+                      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                    </div>
+                    <div class="icon-circle-btn">
+                      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    </div>
+                  </div>
+                </header>
+
+                <section class="debate-banner">
+                  <div class="debate-banner-top">
+                    <span class="debate-live-tag">Debate Live</span>
+                    <span class="debate-timer">14:20 · 1,240 votes</span>
+                  </div>
+                  <div class="debate-question">Best Football Era?</div>
+                  <div class="split-bar-labels">
+                    <span class="split-label-a">Messi · 58%</span>
+                    <span class="split-label-b">42% · Neymar</span>
+                  </div>
+                  <div class="split-bar-track">
+                    <div class="split-bar-fill-a"></div>
+                    <div class="split-bar-fill-b"></div>
+                  </div>
+                </section>
+
+                <!-- Dimmed Backdrop + Expanded Sheet -->
+                <div class="sheet-backdrop">
+                  <div class="bottom-sheet">
+                    <div class="sheet-handle"></div>
+                    <div class="sheet-title-row">
+                      <span class="sheet-title">Start Debate Topic</span>
+                      <span class="sheet-close-btn">
+                        <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                      </span>
+                    </div>
+
+                    <div class="form-group">
+                      <div class="form-label">
+                        <span>Topic</span>
+                        <span>18/40</span>
+                      </div>
+                      <div class="form-input-box">Best Football Era?</div>
+                    </div>
+
+                    <div class="form-group">
+                      <div class="form-two-col">
+                        <div>
+                          <div class="form-label"><span>Side A</span></div>
+                          <div class="form-input-box">
+                            <span class="team-dot coral"></span>
+                            <span>Messi</span>
+                          </div>
+                        </div>
+                        <div>
+                          <div class="form-label"><span>Side B</span></div>
+                          <div class="form-input-box">
+                            <span class="team-dot cyan"></span>
+                            <span>Neymar</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="form-group">
+                      <div class="form-label"><span>Quick Presets</span></div>
+                      <div class="preset-chips">
+                        <span class="preset-chip selected">Messi vs Neymar</span>
+                        <span class="preset-chip">Pop vs Reggaeton</span>
+                        <span class="preset-chip">Coffee vs Matcha</span>
+                        <span class="preset-chip">Early Bird vs Night Owl</span>
+                        <span class="preset-chip">Beach vs City</span>
+                      </div>
+                    </div>
+
+                    <div class="form-group">
+                      <div class="form-label"><span>Duration</span></div>
+                      <div class="duration-segment">
+                        <div class="duration-pill">15 min</div>
+                        <div class="duration-pill active">30 min</div>
+                        <div class="duration-pill">Open</div>
+                      </div>
+                    </div>
+
+                    <div class="sheet-primary-cta">Launch Debate</div>
+                    <div class="sheet-secondary-link">Reset Current Votes</div>
+                    <div class="ios-home-indicator"><div class="ios-home-bar"></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- ===== BOARD B02 ===== -->
+          <article id="b02" class="board-column" data-toc-id="b02" data-toc-group="第二组 · 互动弹层与 1.0 合规态" data-toc-badge="B02" data-toc-title="方案 B：破冰卡 + 1.0 纯净礼物面板">
+            <div class="board-meta-card">
+              <div class="board-meta-top">
+                <span class="board-id-badge b">B02 · 方案 B 合规态</span>
+                <span class="board-state-tag">Icebreaker 破冰卡 + 无内购礼物面板</span>
+              </div>
+              <div class="board-name">破冰题卡模式 + 1.0 无内购纯净礼物面板（双方案共用）</div>
+              <div class="board-note">上方展示中央卡槽切为 Icebreaker 破冰模式；下方为物理剔除 Lucky/Event/Backpack 与 Recharge 后的 1.0 纯净礼物面板，余额不足明确提示次日刷新（规避 2.1(a) / 2.5.19）。</div>
+            </div>
+
+            <div class="phone-bezel">
+              <div class="phone-screen theme-plan-b notranslate" lang="en" translate="no" data-canvas="mobile">
+                <!-- Top Background: Host Stage + Icebreaker Mode -->
+                <div class="ios-status-bar">
+                  <span class="ios-time">9:41</span>
+                  <div class="ios-status-icons">
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8M22 20V4"/></svg>
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+                    <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2"/><rect x="4.5" y="9.5" width="11" height="5" rx="1" fill="currentColor" stroke="none"/></svg>
+                  </div>
+                </div>
+
+                <header class="room-header">
+                  <div class="room-host-pill">
+                    <img class="room-thumb" src="assets/avatar-lina.jpg" alt="Room cover">
+                    <div class="room-title-stack">
+                      <div class="room-title-text">Manila &amp; São Paulo Jam</div>
+                      <div class="room-sub-meta">
+                        <span>ID 619042</span>
+                        <span class="live-count-chip"><span class="live-dot"></span>62</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="room-header-actions">
+                    <div class="icon-circle-btn">
+                      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                    </div>
+                    <div class="icon-circle-btn">
+                      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    </div>
+                  </div>
+                </header>
+
+                <section class="host-stage-card">
+                  <div class="stage-avatar-wrap">
+                    <img class="stage-avatar" src="assets/avatar-lina.jpg" alt="Lina Reyes">
+                    <span class="stage-host-pill">HOST</span>
+                  </div>
+                  <div class="stage-center">
+                    <div class="stage-name-line">
+                      <span class="stage-host-name">Lina Reyes</span>
+                      <span class="region-code">PH</span>
+                    </div>
+                    <div class="stage-topic-line">
+                      <span>Acoustic &amp; Chill Lounge</span>
+                    </div>
+                  </div>
+                  <div class="stage-right">
+                    <span class="heart-stat">410</span>
+                    <span class="stage-follow-btn">+ Follow</span>
+                  </div>
+                </section>
+
+                <!-- Center Slot Switched to Icebreaker Mode -->
+                <section class="interactive-slot-card">
+                  <div class="slot-header">
+                    <span class="slot-badge icebreaker">
+                      <svg class="ico ico-xs" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                      Icebreaker
+                    </span>
+                    <span class="slot-meta-text">Card 04 / 20</span>
+                  </div>
+                  <div class="icebreaker-prompt-box">
+                    <div class="icebreaker-text">What is one song everyone in your country knows by heart?</div>
+                    <div class="next-prompt-pill">
+                      <svg class="ico ico-xs" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                      Next Prompt
+                    </div>
+                  </div>
+                </section>
+
+                <!-- Dimmed Backdrop + Clean 1.0 No-IAP Gift Sheet -->
+                <div class="sheet-backdrop">
+                  <div class="clean-toast">
+                    Not enough coins. Daily complimentary coins refresh at 00:00 UTC.
+                  </div>
+                  <div class="bottom-sheet">
+                    <div class="sheet-handle"></div>
+
+                    <div class="gift-recipient-bar">
+                      <span class="recip-label">To</span>
+                      <div class="recip-avatars">
+                        <div class="recip-avatar-item selected">
+                          <img src="assets/avatar-lina.jpg" alt="Host">
+                          <span class="recip-tag">HOST</span>
+                        </div>
+                        <div class="recip-avatar-item">
+                          <img src="assets/avatar-mateo.jpg" alt="Seat 1">
+                        </div>
+                        <div class="recip-avatar-item">
+                          <img src="assets/avatar-nadia.jpg" alt="Seat 2">
+                        </div>
+                        <div class="recip-avatar-item">
+                          <img src="assets/avatar-arjun.jpg" alt="Seat 3">
+                        </div>
+                        <div class="recip-avatar-item">
+                          <img src="assets/avatar-camila.jpg" alt="Seat 4">
+                        </div>
+                      </div>
+                      <span class="recip-all-btn">All</span>
+                    </div>
+
+                    <div class="gift-tab-single">
+                      <span class="gift-tab-active">Gift</span>
+                    </div>
+
+                    <div class="gift-grid">
+                      <div class="gift-item">
+                        <div class="gift-icon-box" style="color:#fb7185;">
+                          <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M12 22v-9"/><path d="M12 13c3.5 0 6-2.5 6-6 0-2-1.5-4-6-5-4.5 1-6 3-6 5 0 3.5 2.5 6 6 6z"/></svg>
+                        </div>
+                        <span class="gift-name">Rose</span>
+                        <span class="gift-price">10</span>
+                      </div>
+                      <div class="gift-item">
+                        <div class="gift-icon-box" style="color:#fdba74;">
+                          <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/></svg>
+                        </div>
+                        <span class="gift-name">Coffee</span>
+                        <span class="gift-price">20</span>
+                      </div>
+                      <div class="gift-item">
+                        <div class="gift-icon-box" style="color:#38bdf8;">
+                          <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                        </div>
+                        <span class="gift-name">Mic</span>
+                        <span class="gift-price">50</span>
+                      </div>
+                      <div class="gift-item">
+                        <div class="gift-icon-box" style="color:#c4b5fd;">
+                          <svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+                        </div>
+                        <span class="gift-name">Vinyl</span>
+                        <span class="gift-price">80</span>
+                      </div>
+                      <div class="gift-item">
+                        <div class="gift-icon-box" style="color:#f472b6;">
+                          <svg class="ico ico-lg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        </div>
+                        <span class="gift-name">Spark</span>
+                        <span class="gift-price">120</span>
+                      </div>
+                      <div class="gift-item">
+                        <div class="gift-icon-box" style="color:#34d399;">
+                          <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                        </div>
+                        <span class="gift-name">Guitar</span>
+                        <span class="gift-price">200</span>
+                      </div>
+                      <div class="gift-item selected">
+                        <div class="gift-icon-box" style="color:#fbbf24;">
+                          <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M2 18h20L20 7l-5 5-3-7-3 7-5-5-2 11z"/></svg>
+                        </div>
+                        <span class="gift-name">Crown</span>
+                        <span class="gift-price">350</span>
+                      </div>
+                      <div class="gift-item">
+                        <div class="gift-icon-box" style="color:#a78bfa;">
+                          <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M12 3l2.6 5.3L20 9.1l-4 3.9.9 5.5L12 15.9 7.1 18.5 8 13 4 9.1l5.4-.8L12 3z"/></svg>
+                        </div>
+                        <span class="gift-name">Starlight</span>
+                        <span class="gift-price">500</span>
+                      </div>
+                    </div>
+
+                    <div class="gift-footer">
+                      <div class="static-balance-text" aria-label="Complimentary Coins balance">
+                        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/></svg>
+                        <span>30</span>
+                      </div>
+                      <div class="gift-send-group">
+                        <span class="combo-select">
+                          <span>×1</span>
+                          <svg class="ico ico-xs" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                        </span>
+                        <span class="send-cta-pill">Send</span>
+                      </div>
+                    </div>
+
+                    <div class="ios-home-indicator"><div class="ios-home-bar"></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

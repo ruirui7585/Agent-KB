@@ -50,7 +50,7 @@
             type="search"
             id="searchInput"
             name="q"
-            placeholder="搜页面词 / 按钮 / 阿语（如 For You、PK、VIP、Hi）..."
+            placeholder="搜标题 / 标签 / 文案（支持空格多词）"
           />
         </div>
       </div>
@@ -109,18 +109,21 @@
     <!-- 悬浮进度/状态轻提示 -->
     <div class="status-strip hidden" id="statusBanner"></div>
 
-    <!-- 双行直观筛选胶囊栏 -->
+    <!-- 紧凑筛选栏（默认仅保留竞品行，页面/子标默认收起节省空间） -->
     <section
       class="filter-bar annotatable"
       data-spec-key="filter-chips-bar"
       data-spec-title="竞品与页面类型一键筛选栏"
-      data-spec-note="自动统计各竞品与页面类型的截图数量，点击胶囊即可组合筛选。"
+      data-spec-note="自动统计各竞品与页面类型的截图数量，页面与子标默认收起，点击右侧按钮可展开组合筛选。"
     >
-      <div class="filter-row">
+      <div class="filter-row filter-row-head">
         <span class="filter-label">竞品</span>
         <div class="chip-scroll" id="competitorFilterRow"></div>
+        <button type="button" class="filter-toggle-btn" id="btnTogglePageTags" aria-expanded="false">
+          展开页面标签 ▾
+        </button>
       </div>
-      <div class="filter-row">
+      <div class="filter-row hidden" id="pageTypeFilterRowWrap">
         <span class="filter-label">页面</span>
         <div class="chip-scroll" id="pageTypeFilterRow"></div>
       </div>

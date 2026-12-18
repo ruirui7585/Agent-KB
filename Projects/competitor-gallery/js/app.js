@@ -30,6 +30,7 @@
     filterComp: 'all',
     filterType: 'all',
     filterSubTag: 'all',
+    pageTagsExpanded: false,
     searchQuery: '',
     cols: 6,
     showMergedFrames: false,
@@ -55,9 +56,11 @@
     btnStopAppendMode: document.getElementById('btnStopAppendMode'),
     statusBanner: document.getElementById('statusBanner'),
     competitorFilterRow: document.getElementById('competitorFilterRow'),
+    pageTypeFilterRowWrap: document.getElementById('pageTypeFilterRowWrap'),
     pageTypeFilterRow: document.getElementById('pageTypeFilterRow'),
     subTagFilterRowWrap: document.getElementById('subTagFilterRowWrap'),
     subTagFilterRow: document.getElementById('subTagFilterRow'),
+    btnTogglePageTags: document.getElementById('btnTogglePageTags'),
     screenWall: document.getElementById('screenWall'),
     tagPopover: document.getElementById('tagPopover'),
     tagPopoverTitle: document.getElementById('tagPopoverTitle'),
@@ -258,13 +261,21 @@
 
   function getFilteredPages() {
     const q = state.searchQuery.trim().toLowerCase();
+    const terms = q ? q.split(/\s+/).filter(Boolean) : [];
+    const compMap = getCompMap();
     return getBasePages().filter((p) => {
       if (state.filterComp !== 'all' && p.competitor !== state.filterComp) return false;
-      if (state.filterType !== 'all' && p.pageType !== state.filterType) return false;
+      if (state.filterType === 'unassigned') {
+        if (p.pageType) return false;
+      } else if (state.filterType !== 'all' && p.pageType !== state.filterType) {
+        return false;
+      }
       if (state.filterSubTag !== 'all' && (p.subTag || '') !== state.filterSubTag) return false;
-      if (q) {
-        const hay = `${p.displayTitle} ${p.pageTypeLabel} ${p.subTag || ''} ${p.competitor} ${p.note} ${p.ocrText}`.toLowerCase();
-        if (!hay.includes(q)) return false;
+      if (terms.length > 0) {
+        const compLabel = compMap[p.competitor] || '';
+        const typeLabel = p.pageTypeLabel || '未分类';
+        const hay = `${p.displayTitle} ${typeLabel} ${p.subTag || ''} ${compLabel} ${p.competitor} ${(p.highlights || []).join(' ')} ${p.note || ''} ${p.ocrText || ''}`.toLowerCase();
+        if (!terms.every((t) => hay.includes(t))) return false;
       }
       return true;
     });
@@ -296,7 +307,8 @@
     const typeCounts = {};
     base.forEach((p) => {
       compCounts[p.competitor] = (compCounts[p.competitor] || 0) + 1;
-      typeCounts[p.pageType] = (typeCounts[p.pageType] || 0) + 1;
+      const tKey = p.pageType || 'unassigned';
+      typeCounts[tKey] = (typeCounts[tKey] || 0) + 1;
     });
 
     const comps = state.bundle.competitors || [];
@@ -313,6 +325,11 @@
     const ptypes = state.bundle.pageTypes || [];
     els.pageTypeFilterRow.innerHTML = [
       `<button type="button" class="filter-chip ${state.filterType === 'all' ? 'active' : ''}" data-ftype="all">全部页面</button>`,
+      ...(typeCounts.unassigned
+        ? [
+            `<button type="button" class="filter-chip ${state.filterType === 'unassigned' ? 'active' : ''}" data-ftype="unassigned">未分类 <span class="chip-num">${typeCounts.unassigned}</span></button>`,
+          ]
+        : []),
       ...ptypes.map(
         (t) =>
           `<button type="button" class="filter-chip ${state.filterType === t.id ? 'active' : ''}" data-ftype="${esc(t.id)}">${esc(t.label)}${typeCounts[t.id] ? ` <span class="chip-num">${typeCounts[t.id]}</span>` : ''}</button>`
@@ -337,18 +354,43 @@
     // 第 3 行：子标签筛选（选中「后台看板」等有子标签的类型，或已有卡片打了子标签时展开）
     const subTagCounts = {};
     base
-      .filter((p) => state.filterType === 'all' || p.pageType === state.filterType)
+      .filter((p) => {
+        if (state.filterType === 'all') return true;
+        if (state.filterType === 'unassigned') return !p.pageType;
+        return p.pageType === state.filterType;
+      })
       .forEach((p) => {
         if (p.subTag) subTagCounts[p.subTag] = (subTagCounts[p.subTag] || 0) + 1;
       });
 
     const candidateSubTags =
-      state.filterType === 'all'
+      state.filterType === 'all' || state.filterType === 'unassigned'
         ? Array.from(new Set([...(state.bundle.subTagsByPageType?.['admin-dashboard'] || []), ...Object.keys(subTagCounts)]))
         : getSubTagsForType(state.filterType);
 
-    const showSubBar = state.filterType !== 'all' || Object.keys(subTagCounts).length > 0;
-    els.subTagFilterRowWrap.classList.toggle('hidden', !showSubBar);
+    const showSubBar =
+      (state.filterType !== 'all' && state.filterType !== 'unassigned') ||
+      Object.keys(subTagCounts).length > 0;
+    els.pageTypeFilterRowWrap?.classList.toggle('hidden', !state.pageTagsExpanded);
+    els.subTagFilterRowWrap.classList.toggle('hidden', !state.pageTagsExpanded || !showSubBar);
+
+    if (els.btnTogglePageTags) {
+      const hasSubFilter = state.filterType !== 'all' || state.filterSubTag !== 'all';
+      els.btnTogglePageTags.setAttribute('aria-expanded', state.pageTagsExpanded ? 'true' : 'false');
+      els.btnTogglePageTags.classList.toggle('active', state.pageTagsExpanded || hasSubFilter);
+      if (state.pageTagsExpanded) {
+        els.btnTogglePageTags.textContent = '收起页面标签 ▴';
+      } else if (hasSubFilter) {
+        const typeText =
+          state.filterType === 'unassigned'
+            ? '未分类'
+            : ptypes.find((t) => t.id === state.filterType)?.label || '';
+        const parts = [typeText, state.filterSubTag !== 'all' ? state.filterSubTag : ''].filter(Boolean);
+        els.btnTogglePageTags.textContent = `页面标签：${parts.join(' · ')} ▾`;
+      } else {
+        els.btnTogglePageTags.textContent = '展开页面标签 ▾';
+      }
+    }
 
     if (showSubBar) {
       els.subTagFilterRow.innerHTML = [
@@ -390,13 +432,25 @@
       const hasAny = (state.bundle.pages || []).length > 0;
       els.screenWall.innerHTML = `
         <div class="empty-wall-drop" id="emptyUploadHero">
-          <div class="empty-wall-title">${hasAny ? '当前筛选条件下没有匹配的页面' : '飞书/微信截图后直接按 ⌘V 粘贴，或把图片/录屏拖进来'}</div>
-          <div class="empty-wall-sub">${hasAny ? '点击上方「全部」重置筛选条件' : '人工只需复制粘贴或拖入 —— 自动切页面、拼长规则、打好中文分类与子标签'}</div>
+          <div class="empty-wall-title">${hasAny ? '当前筛选或搜索条件下没有匹配的页面' : '飞书/微信截图后直接按 ⌘V 粘贴，或把图片/录屏拖进来'}</div>
+          <div class="empty-wall-sub">${hasAny ? '可修改关键词，或点击下方按钮重置全部筛选' : '人工只需复制粘贴或拖入 —— 自动切页面、拼长规则、打好中文分类与子标签'}</div>
+          ${hasAny ? '<button type="button" class="btn btn-sm btn-ghost empty-reset-btn" id="btnResetFilters">清空搜索与筛选</button>' : ''}
         </div>
       `;
       const hero = document.getElementById('emptyUploadHero');
       if (hero && !hasAny) {
         hero.addEventListener('click', () => els.fileUploadInput.click());
+      }
+      const resetBtn = document.getElementById('btnResetFilters');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          state.filterComp = 'all';
+          state.filterType = 'all';
+          state.filterSubTag = 'all';
+          state.searchQuery = '';
+          els.searchInput.value = '';
+          renderGallery();
+        });
       }
       return;
     }
@@ -443,8 +497,8 @@
                 <button type="button" class="tag-pill ${compCls}" data-tag-pop="competitor" data-uid="${esc(p.uid)}" title="点击一键切换竞品">
                   <span>${esc(compLabel)}</span><span>▾</span>
                 </button>
-                <button type="button" class="tag-pill type-pill color-${esc(p.pageColor || 'slate')}" data-tag-pop="pageType" data-uid="${esc(p.uid)}" title="点击一键切换页面类型">
-                  <span>${esc(p.pageTypeLabel)}</span><span>▾</span>
+                <button type="button" class="tag-pill ${p.pageType ? `type-pill color-${esc(p.pageColor || 'slate')}` : 'type-unset'}" data-tag-pop="pageType" data-uid="${esc(p.uid)}" title="点击一键切换页面类型">
+                  <span>${esc(p.pageTypeLabel || '选页面')}</span><span>▾</span>
                 </button>
                 <button type="button" class="tag-pill ${subCls}" data-tag-pop="subTag" data-uid="${esc(p.uid)}" title="点击选择或新增子标签（如 VIP看板）">
                   <span>${subText}</span>${p.subTag ? '<span>▾</span>' : ''}
@@ -581,14 +635,19 @@
         .join('');
     } else if (kind === 'pageType') {
       els.tagPopoverTitle.textContent = '点选页面分类（点击即保存）';
-      els.tagPopoverOptions.innerHTML = (state.bundle.pageTypes || [])
-        .map(
+      els.tagPopoverOptions.innerHTML = [
+        ...(state.bundle.pageTypes || []).map(
           (t) =>
             `<button type="button" class="pop-opt-btn ${page.pageType === t.id ? 'active' : ''}" data-pick-val="${esc(t.id)}">${esc(t.label)}</button>`
-        )
-        .join('');
+        ),
+        page.pageType
+          ? `<button type="button" class="pop-opt-btn" data-pick-val="">清除页面分类</button>`
+          : '',
+      ].join('');
     } else {
-      els.tagPopoverTitle.textContent = `选择或新增「${page.pageTypeLabel}」子标签`;
+      els.tagPopoverTitle.textContent = page.pageTypeLabel
+        ? `选择或新增「${page.pageTypeLabel}」子标签`
+        : '选择或新增子标签';
       const subs = getSubTagsForType(page.pageType);
       els.tagPopoverOptions.innerHTML = [
         ...subs.map(
@@ -635,13 +694,20 @@
         if (p.sessionId === page.sessionId) p.competitor = patch.competitor;
       });
     }
-    if (patch.pageType) {
-      const pt = (state.bundle.pageTypes || []).find((x) => x.id === patch.pageType);
+    if (typeof patch.pageType === 'string') {
+      const pt = patch.pageType
+        ? (state.bundle.pageTypes || []).find((x) => x.id === patch.pageType)
+        : null;
       if (pt) {
         page.pageType = pt.id;
         page.pageTypeLabel = pt.label;
         page.pageColor = pt.color;
         page.module = pt.module;
+      } else if (patch.pageType === '') {
+        page.pageType = '';
+        page.pageTypeLabel = '';
+        page.pageColor = 'unset';
+        page.module = '';
       }
     }
     if (typeof patch.subTag === 'string') {
@@ -799,8 +865,8 @@
       <button type="button" class="tag-pill ${isUnset ? 'comp-unset' : 'comp-set'}" id="drawerCompPill">
         <span>${esc(compMap[page.competitor] || '选竞品')}</span><span>▾</span>
       </button>
-      <button type="button" class="tag-pill type-pill color-${esc(page.pageColor || 'slate')}" id="drawerTypePill">
-        <span>${esc(page.pageTypeLabel)}</span><span>▾</span>
+      <button type="button" class="tag-pill ${page.pageType ? `type-pill color-${esc(page.pageColor || 'slate')}` : 'type-unset'}" id="drawerTypePill">
+        <span>${esc(page.pageTypeLabel || '选页面')}</span><span>▾</span>
       </button>
       <button type="button" class="tag-pill ${page.subTag ? 'sub-set' : 'sub-unset'}" id="drawerSubPill">
         <span>${page.subTag ? esc(page.subTag) : '+ 子标签'}</span>${page.subTag ? '<span>▾</span>' : ''}
@@ -900,13 +966,16 @@
         const meta = await readFileAsImageMeta(f);
         const nowId = `local-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
         const isLand = meta.width > meta.height * 1.15;
-        const pageType = isLand ? 'admin-dashboard' : 'voice-room';
-        const ptObj = (state.bundle.pageTypes || []).find((t) => t.id === pageType) || {
-          id: pageType,
-          label: isLand ? '后台看板' : '语音房内',
-          color: isLand ? 'stone' : 'violet',
-          module: 'voice-room',
-        };
+        const pageType = isLand ? 'admin-dashboard' : '';
+        const ptObj = pageType
+          ? (state.bundle.pageTypes || []).find((t) => t.id === pageType) || {
+              id: 'admin-dashboard',
+              label: '后台看板',
+              color: 'stone',
+              module: 'host-agency-supply',
+            }
+          : { id: '', label: '', color: 'unset', module: '' };
+        const cleanFileTitle = f.name.replace(/\.[^.]+$/, '').slice(0, 20);
         const newCard = {
           uid: `${nowId}__frame-01`,
           sessionId: nowId,
@@ -926,7 +995,7 @@
           subTag: '',
           pageColor: ptObj.color,
           module: ptObj.module,
-          displayTitle: `${ptObj.label} · ${f.name.replace(/\.[^.]+$/, '').slice(0, 20)}`,
+          displayTitle: ptObj.label ? `${ptObj.label} · ${cleanFileTitle}` : cleanFileTitle,
           highlights: ['纯离线本地保存（浏览器 IndexedDB）'],
           ocrText: '',
           ocrLines: [],
@@ -1206,7 +1275,16 @@
       });
     });
 
+    els.btnTogglePageTags?.addEventListener('click', () => {
+      state.pageTagsExpanded = !state.pageTagsExpanded;
+      renderFilterChips();
+    });
+
     els.searchInput.addEventListener('input', () => {
+      state.searchQuery = els.searchInput.value;
+      renderScreenWall();
+    });
+    els.searchInput.addEventListener('search', () => {
       state.searchQuery = els.searchInput.value;
       renderScreenWall();
     });

@@ -2,7 +2,7 @@
 
 > Version: 2.1 (Slim & Deduplicated) | Updated: 2026-11-19 | Project: Laka
 
-本文件是 **Laka** 的专属执行协议，继承工作区 [AGENTS.md](../../AGENTS.md) 与 [COMMON_UI_RULES.md](../../COMMON_UI_RULES.md)，不复述通用条款。新需求默认继承 Laka 既有背景、决策、需求状态与真实 UI 基线。
+本文件是 **Laka** 的专属执行协议，继承工作区 [AGENTS.md](../../AGENTS.md)、[COMMON_UI_RULES.md](../../COMMON_UI_RULES.md) 与 [product-rules.md](../../product-rules.md)，不复述通用条款。新需求默认继承 Laka 既有背景、决策、需求状态与真实 UI 基线。
 
 ## 1. 语言、命名与环境路径
 
@@ -41,7 +41,7 @@ laka/
 
 - **建目录边界**：输出正式 PRD、静态评审原型、新增/调整业务规则或前后台逻辑时建 `requirements/active/YYYYMMDD-english-slug/`（含 `README.md`、`PRD.md`、唯一 `index.html` 及实际引用的 `css/style.css`、`js/app.js`、`assets/`）；单句文案/临时咨询/纯脑暴不建目录。
 - **`README.md` 必填**：需求名称、创建日期、版本、类型、关联模块与页面、UI 基线来源、当前有效 PRD/UI 交付物、文档状态（`Draft|In Progress|Ready for Delivery|Archived`）、产品状态（`Proposed|Approved|In Development|Released|Paused|Cancelled`）、待解决问题、最近更新时间。
-- **`PRD.md` 标准**：按 `~/.kb/templates/prd-template.md` 编写，须覆盖男女消费/供给侧差异、主客态交互、前后台字段表、版本兼容与区分已确认/待确认项。
+- **`PRD.md` 标准**：按 `~/.kb/skills/product-prd-writer/SKILL.md` 编写，须覆盖男女消费/供给侧差异、主客态交互、前后台字段表、版本兼容与区分已确认/待确认项。
 
 ## 5. UI 交付、竞品参考与前后台规范
 

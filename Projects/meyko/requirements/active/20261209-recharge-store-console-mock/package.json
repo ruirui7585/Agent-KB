@@ -1,0 +1,13 @@
+{
+  "name": "meyko-recharge-store-console-mock",
+  "version": "1.0.0",
+  "private": true,
+  "description": "1:1 interactive Google Play Console & Apple App Store Connect test mock for MEYKO Recharge PRD drafting",
+  "main": "server.js",
+  "scripts": {
+    "start": "/usr/local/bin/node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}

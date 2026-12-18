@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meyko 管理后台 — 敏感词库</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23165DFF'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='white' font-family='sans-serif' font-size='18' font-weight='700'%3EM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="admin-shell">
+    <!-- Left Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand-bar">
+        <span class="brand-logo">M</span>
+        <span class="brand-title">Meyko Admin</span>
+        <span class="brand-env">MVP</span>
+      </div>
+
+      <nav class="nav-scroll" aria-label="后台主导航">
+        <button type="button" class="nav-item nav-placeholder" data-nav-hint="工作台">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span class="nav-item-text">工作台</span>
+        </button>
+
+        <button type="button" class="nav-item nav-placeholder" data-nav-hint="用户管理">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="nav-item-text">用户管理</span>
+          <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+
+        <button type="button" class="nav-item nav-placeholder" data-nav-hint="语聊房管理">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          <span class="nav-item-text">语聊房管理</span>
+          <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+
+        <div class="nav-submenu open" id="nav-group-risk">
+          <button type="button" class="nav-item nav-parent active-parent" id="nav-toggle-risk" aria-expanded="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span class="nav-item-text">风控管理</span>
+            <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="nav-children">
+            <button type="button" class="nav-subitem nav-placeholder" data-nav-hint="设备风控管理">
+              <span class="nav-item-text">设备风控管理</span>
+            </button>
+            <button type="button" class="nav-subitem nav-placeholder" data-nav-hint="举报工单">
+              <span class="nav-item-text">举报工单</span>
+            </button>
+            <button type="button" class="nav-subitem active" id="nav-sensitive-words">
+              <span class="nav-item-text">敏感词库</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="nav-item nav-placeholder" data-nav-hint="系统设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="nav-item-text">系统设置</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="breadcrumb" aria-label="面包屑">
+          <span class="breadcrumb-parent">风控管理</span>
+          <span class="breadcrumb-sep">/</span>
+          <span class="breadcrumb-current">敏感词库</span>
+        </div>
+
+        <div class="topbar-right">
+          <div class="operator-chip">
+            <span class="operator-avatar">风</span>
+            <div class="operator-meta">
+              <span class="operator-name">林敏</span>
+              <span class="operator-role-tag">风控运营</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dual-Tab Navigation Bar -->
+      <div class="page-tabs-bar">
+        <div class="page-tabs-inner" role="tablist" aria-label="敏感词库视图切换">
+          <button type="button" class="page-tab active" role="tab" aria-selected="true" id="tab-btn-words" data-tab="words">
+            <span>敏感词库</span>
+            <span class="tab-count-badge num" id="words-enabled-badge">0</span>
+          </button>
+          <button type="button" class="page-tab" role="tab" aria-selected="false" id="tab-btn-logs" data-tab="logs">
+            <span>命中拦截日志</span>
+            <span class="tab-count-badge danger num" id="logs-today-badge">0</span>
+          </button>
+        </div>
+      </div>
+
+      <main class="content-wrap">
+        <!-- ==================== ADM01: TAB 1 敏感词库列表 ==================== -->
+        <section
+          class="tab-pane active"
+          id="tab-pane-words"
+          role="tabpanel"
+          aria-labelledby="tab-btn-words"
+          data-board-code="ADM01"
+          data-board-name="Tab 1：敏感词库列表"
+        >
+          <div class="card filter-card">
+            <form id="words-filter-form" class="filter-bar" novalidate>
+              <div class="filter-item">
+                <label for="wf-keyword">敏感词</label>
+                <input type="text" id="wf-keyword" class="control-input w-input-md" placeholder="敏感词 / ID" autocomplete="off">
+              </div>
+
+              <div class="filter-item">
+                <label for="wf-region">生效大区</label>
+                <select id="wf-region" class="control-select w-select-sm"></select>
+              </div>
+
+              <div class="filter-item">
+                <label for="wf-status">状态</label>
+                <select id="wf-status" class="control-select w-select-sm">
+                  <option value="">全部</option>
+                  <option value="enabled">启用</option>
+                  <option value="disabled">停用</option>
+                </select>
+              </div>
+
+              <div class="filter-actions">
+                <button type="submit" class="btn btn-primary" id="btn-words-search">查询</button>
+                <button type="button" class="btn btn-secondary" id="btn-words-reset">重置</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2 class="card-title">敏感词列表</h2>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn btn-outline" id="btn-open-import">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span>批量导入</span>
+                </button>
+                <button type="button" class="btn btn-outline" id="btn-export-words">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span>导出</span>
+                </button>
+                <button type="button" class="btn btn-primary" id="btn-open-add">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  <span>新增敏感词</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="batch-bar" id="words-batch-bar">
+              <div class="batch-bar-left">
+                <span>已选 <strong class="num" id="words-selected-count">0</strong> 项</span>
+                <button type="button" class="link-btn" id="btn-clear-selection">取消选择</button>
+              </div>
+              <div class="batch-bar-actions">
+                <button type="button" class="btn btn-outline btn-sm" id="btn-batch-enable">批量启用</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-batch-disable">批量停用</button>
+                <button type="button" class="btn btn-danger-outline btn-sm" id="btn-batch-delete">批量删除</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table words-table" aria-label="敏感词列表">
+                <thead>
+                  <tr>
+                    <th class="wcol-check"><input type="checkbox" id="words-check-all" aria-label="全选当前页"></th>
+                    <th class="wcol-id">词条 ID</th>
+                    <th class="wcol-word">敏感词</th>
+                    <th class="wcol-regions">生效大区</th>
+                    <th class="wcol-status">状态</th>
+                    <th class="wcol-updated">
+                      <button type="button" class="th-sort-btn" id="sort-updatedAt">
+                        <span>更新信息</span>
+                        <span class="sort-icons"><span class="up">▲</span><span class="down active">▼</span></span>
+                      </button>
+                    </th>
+                    <th class="wcol-action">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="words-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="table-footer">
+              <div id="words-page-info" class="num">共 0 条</div>
+              <div class="pagination-controls">
+                <select id="words-page-size" class="control-select page-size-select" aria-label="每页条数">
+                  <option value="10" selected>10 条/页</option>
+                  <option value="20">20 条/页</option>
+                  <option value="50">50 条/页</option>
+                </select>
+                <div class="pagination-pages" id="words-pagination"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== ADM02: TAB 2 命中拦截日志 ==================== -->
+        <section
+          class="tab-pane"
+          id="tab-pane-logs"
+          role="tabpanel"
+          aria-labelledby="tab-btn-logs"
+          data-board-code="ADM02"
+          data-board-name="Tab 2：命中拦截日志"
+        >
+          <div class="card filter-card">
+            <form id="logs-filter-form" class="filter-bar" novalidate>
+              <div class="filter-item">
+                <label for="lf-region">大区</label>
+                <select id="lf-region" class="control-select w-select-sm"></select>
+              </div>
+
+              <div class="filter-item">
+                <label for="lf-uid">UID</label>
+                <input type="text" id="lf-uid" class="control-input w-input-sm" placeholder="用户 UID" autocomplete="off">
+              </div>
+
+              <div class="filter-item">
+                <label for="lf-word">命中词</label>
+                <input type="text" id="lf-word" class="control-input w-input-sm" placeholder="关键词" autocomplete="off">
+              </div>
+
+              <div class="filter-item">
+                <label for="lf-start">时间</label>
+                <div class="date-range-box" id="lf-date-box">
+                  <input type="datetime-local" id="lf-start" class="range-dt-input" aria-label="开始时间">
+                  <span class="range-sep">至</span>
+                  <input type="datetime-local" id="lf-end" class="range-dt-input" aria-label="结束时间">
+                </div>
+              </div>
+
+              <div class="filter-actions">
+                <button type="submit" class="btn btn-primary" id="btn-logs-search">查询</button>
+                <button type="button" class="btn btn-secondary" id="btn-logs-reset">重置</button>
+              </div>
+            </form>
+            <div class="filter-error-row" id="logs-filter-error"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2 class="card-title">命中拦截明细</h2>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table logs-table" aria-label="命中拦截日志">
+                <thead>
+                  <tr>
+                    <th class="lcol-time">命中时间</th>
+                    <th class="lcol-user">触发用户</th>
+                    <th class="lcol-scene">触发场景</th>
+                    <th class="lcol-text">提交原文</th>
+                    <th class="lcol-matched">命中敏感词</th>
+                    <th class="lcol-ops">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="logs-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="table-footer">
+              <div id="logs-page-info" class="num">共 0 条</div>
+              <div class="pagination-controls">
+                <select id="logs-page-size" class="control-select page-size-select" aria-label="日志每页条数">
+                  <option value="10" selected>10 条/页</option>
+                  <option value="20">20 条/页</option>
+                  <option value="50">50 条/页</option>
+                </select>
+                <div class="pagination-pages" id="logs-pagination"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== ADM03: 新增 / 编辑敏感词弹窗 ==================== -->
+  <div
+    class="modal-backdrop"
+    id="modal-word"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-word-title"
+    data-board-code="ADM03"
+    data-board-name="新增 / 编辑敏感词弹窗"
+  >
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-word-title">新增敏感词</h3>
+        <button type="button" class="close-x" data-close-modal="modal-word" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="word-form" class="modal-body" novalidate>
+        <input type="hidden" id="fm-word-id">
+
+        <div class="form-field">
+          <div class="form-label-row">
+            <label for="fm-word" class="form-label is-required">敏感词</label>
+            <span class="field-counter" id="fm-word-counter">0 / 50</span>
+          </div>
+          <input type="text" id="fm-word" class="control-input" maxlength="50" placeholder="请输入敏感词">
+          <div class="field-error" id="err-fm-word"></div>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label is-required">生效大区</label>
+          <div class="region-scope-box">
+            <div class="radio-group">
+              <label class="radio-option"><input type="radio" name="fm-region-mode" value="GLOBAL" checked> 全站通用</label>
+              <label class="radio-option"><input type="radio" name="fm-region-mode" value="SPECIFIC"> 指定大区</label>
+            </div>
+            <div class="region-check-row is-global-locked" id="fm-regions-grid"></div>
+          </div>
+          <div class="field-error" id="err-fm-regions"></div>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label">状态</label>
+          <label class="switch-wrap">
+            <input type="checkbox" class="switch-input" id="fm-status" checked>
+            <span class="switch-track"></span>
+            <span class="switch-label" id="fm-status-label">启用</span>
+          </label>
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-word">取消</button>
+        <button type="button" class="btn btn-primary" id="btn-save-word">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADM04: 批量导入敏感词弹窗 ==================== -->
+  <div
+    class="modal-backdrop"
+    id="modal-import"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-import-title"
+    data-board-code="ADM04"
+    data-board-name="批量导入敏感词弹窗"
+  >
+    <div class="modal-dialog wide">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-import-title">批量导入敏感词</h3>
+        <button type="button" class="close-x" data-close-modal="modal-import" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="upload-actions-inline">
+          <span class="field-hint">重复词自动跳过</span>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-download-template">下载模板</button>
+        </div>
+
+        <label class="upload-zone" id="import-dropzone" for="import-file-input">
+          <input type="file" id="import-file-input" accept=".csv,text/csv" hidden>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#165DFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <div class="upload-zone-title" id="import-file-name">点击或拖拽 CSV 文件上传</div>
+          <div class="upload-zone-sub">UTF-8 CSV，单次最多 2,000 条</div>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-load-sample-import">加载示例文件</button>
+        </label>
+
+        <div id="import-preview-section" style="display:none; flex-direction:column; gap:10px;">
+          <div class="import-summary-grid">
+            <div class="import-stat">
+              <div class="import-stat-label">待新增</div>
+              <div class="import-stat-val green num" id="imp-stat-valid">0</div>
+            </div>
+            <div class="import-stat">
+              <div class="import-stat-label">重复跳过</div>
+              <div class="import-stat-val orange num" id="imp-stat-dup">0</div>
+            </div>
+            <div class="import-stat">
+              <div class="import-stat-label">错误</div>
+              <div class="import-stat-val red num" id="imp-stat-err">0</div>
+            </div>
+          </div>
+
+          <div class="import-preview-table">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:10%;">行号</th>
+                  <th style="width:28%;">敏感词</th>
+                  <th style="width:22%;">生效大区</th>
+                  <th style="width:40%;">校验结果</th>
+                </tr>
+              </thead>
+              <tbody id="import-preview-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-import">取消</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-import" disabled>确认导入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADM05: 命中详情抽屉 ==================== -->
+  <div
+    class="overlay-backdrop"
+    id="drawer-log-detail"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawer-log-title"
+    data-board-code="ADM05"
+    data-board-name="命中详情抽屉"
+  >
+    <div class="drawer-panel wide">
+      <div class="drawer-header">
+        <h3 class="drawer-title" id="drawer-log-title">命中详情</h3>
+        <button type="button" class="close-x" data-close-drawer="drawer-log-detail" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="log-detail-body"></div>
+      <div class="drawer-footer space-between" id="log-detail-footer"></div>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div class="modal-backdrop" id="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-dialog compact">
+      <div class="modal-header">
+        <h3 class="modal-title" id="confirm-title">确认删除</h3>
+        <button type="button" class="close-x" data-close-modal="modal-confirm" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="confirm-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-confirm">取消</button>
+        <button type="button" class="btn btn-danger" id="btn-confirm-ok">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Related Device Accounts Modal -->
+  <div class="modal-backdrop" id="modal-related" role="dialog" aria-modal="true" aria-labelledby="related-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="related-title">查关联号</h3>
+        <button type="button" class="close-x" data-close-modal="modal-related" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="related-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-related">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

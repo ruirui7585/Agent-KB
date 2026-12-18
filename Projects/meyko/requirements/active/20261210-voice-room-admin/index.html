@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MEYKO 语音房运营管理后台 — PC 原型</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23165DFF'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='white' font-family='sans-serif' font-size='18' font-weight='700'%3EM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="annotation-mode">
+  <div class="admin-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar annotatable" data-spec-key="sidebar-nav" data-spec-title="左侧 8 大看板主导航" data-spec-note="分组：房间运营监控(B01-B02)、房内互动资产(B03-B04)、交易与榜单(B05-B06)、内容安全风控(B07)、数据监控(B08)。">
+      <div class="brand-bar">
+        <span class="brand-logo">M</span>
+        <span class="brand-title">MEYKO Admin</span>
+        <span class="brand-env">MVP</span>
+      </div>
+      <nav class="nav-scroll" id="sidebar-nav-list" aria-label="后台导航"></nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-title">已联动既有后台（不重复建设）</div>
+        <div class="sidebar-link-item"><span>充值中心 SKU / 总流水</span><span>已关联</span></div>
+        <div class="sidebar-link-item"><span>IM 系统通知任务下发</span><span>已关联</span></div>
+        <div class="sidebar-link-item"><span>用户系统 封号 / 注销</span><span>已关联</span></div>
+      </div>
+    </aside>
+
+    <!-- Right Workspace -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="breadcrumb" id="topbar-breadcrumb">
+          <span class="breadcrumb-current">语音房实时列表</span>
+        </div>
+
+        <div class="topbar-right">
+          <span class="tz-chip" title="榜单与麦位计数器统一清零时区">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            基准时区：<strong id="topbar-tz">UTC+3</strong>
+          </span>
+
+          <div class="role-switcher annotatable" data-spec-key="topbar-rbac" data-spec-title="顶部角色视角与权限切换" data-spec-note="切换超级管理员/运营专员/风控审核专员/数据分析师，实时验证各角色可见看板与按钮权限约束。">
+            <label for="role-select">角色视角</label>
+            <select id="role-select" class="control-select" style="width: 138px;">
+              <option value="super_admin">超级管理员</option>
+              <option value="ops">运营专员</option>
+              <option value="trust_safety">风控审核专员</option>
+              <option value="analyst">数据分析师</option>
+            </select>
+          </div>
+
+          <button type="button" id="topbar-anno-toggle" class="anno-mode-pill on" title="切换原型注释模式：开启时点模块编注释不触碰业务；关闭时正常体验全部后台交互">
+            <span class="dot dot-blue" id="topbar-anno-dot"></span>
+            <span id="topbar-anno-label">注释模式：开</span>
+          </button>
+
+          <div class="operator-chip">
+            <span class="operator-avatar">冲</span>
+            <div class="operator-meta">
+              <span class="operator-name">冲鸭</span>
+              <span class="operator-role-tag" id="operator-role-label">超级管理员</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-wrap" id="app-main"></main>
+    </div>
+  </div>
+
+  <!-- Slide-over Detail Drawer -->
+  <div class="overlay-backdrop" id="drawer-backdrop" aria-hidden="true">
+    <div class="drawer-panel" role="dialog" aria-modal="true">
+      <div class="drawer-header">
+        <h3 class="drawer-title" id="drawer-title">详情</h3>
+        <button type="button" class="close-x" id="drawer-close" aria-label="关闭抽屉">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+      <div class="drawer-footer" id="drawer-footer"></div>
+    </div>
+  </div>
+
+  <!-- Centered Action / Form Modal -->
+  <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true">
+    <div class="modal-dialog" id="modal-dialog" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-title">操作</h3>
+        <button type="button" class="close-x" id="modal-close" aria-label="关闭弹窗">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Prototype Annotation Editor (Movable, Resizable, Default ON, Durable annotations.json) -->
+  <aside class="annotation-panel" id="annotation-panel" aria-label="原型注释编辑器">
+    <div class="anno-resize-handle" id="anno-resize-handle" title="拖拽左边缘调整面板宽度"></div>
+    <div class="anno-header" id="anno-drag-handle">
+      <div class="anno-header-left">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#165DFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span>原型注释</span>
+      </div>
+      <div class="anno-header-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="anno-minimize-btn">收起</button>
+      </div>
+    </div>
+    <div class="anno-body">
+      <div class="anno-toolbar">
+        <span id="anno-count-label">当前页可注释模块：0</span>
+        <label class="checkbox-label" style="font-size:12px;">
+          <input type="checkbox" id="anno-mode-checkbox" checked>
+          <span>注释模式</span>
+        </label>
+      </div>
+      <div class="anno-list" id="anno-list"></div>
+      <div class="anno-footer">
+        <span class="anno-status" id="anno-save-status">已同步 annotations.json</span>
+        <button type="button" class="btn btn-primary btn-sm" id="anno-export-btn">导出离线 HTML</button>
+      </div>
+    </div>
+  </aside>
+
+  <script src="assets/echarts.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/annotations.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

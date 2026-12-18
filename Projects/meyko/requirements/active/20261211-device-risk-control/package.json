@@ -1,0 +1,13 @@
+{
+  "name": "meyko-device-risk-control-prototype",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MEYKO MVP PC Admin Prototype — Device Login Details & Device Risk Control with durable Prototype Annotation Editor",
+  "main": "server.js",
+  "scripts": {
+    "start": "/usr/local/bin/node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

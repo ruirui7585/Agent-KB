@@ -1,7 +1,13 @@
 {
   "version": 1,
-  "updatedAt": "2026-08-14T11:49:49.847Z",
+  "updatedAt": "2026-12-01T09:08:07.344Z",
   "prototypes": [
+    {
+      "id": "folder-1796116087344-mdw44v",
+      "kind": "folder",
+      "title": "新建文件夹",
+      "children": []
+    },
     {
       "id": "item-prototypes-express-delivery-home",
       "kind": "item",

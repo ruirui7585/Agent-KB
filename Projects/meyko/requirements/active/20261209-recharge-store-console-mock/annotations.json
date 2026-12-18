@@ -1,0 +1,62 @@
+{
+  "gp-dashboard-flow": {
+    "title": "Google Play · 充值接入全链路清单",
+    "note": "【MEYKO PRD 要点】\n1. Google Play 充值上线必须按顺序完成：上传含 BILLING 权限 .aab 到 Internal testing → 创建并激活 SKU → 配置 Cloud Pub/Sub RTDN → 配置 License Testers 与 Service Account → 验单 Consume 与退款撤权；\n2. Google Play 财务结算约为次月 15 日（T+15），年收入 100 万美元内申请后抽成 15%，超出 30%。"
+  },
+  "gp-one-time-list": {
+    "title": "Google Play · One-time products（一次性商品 SKU 列表）",
+    "note": "【MEYKO PRD 要点】\n1. 双端 SKU 建议严格统一命名（如 meyko_coins_100 ~ meyko_coins_50000），便于服务端只维护一套商品配置表；\n2. 建品前须先上传含 BILLING 权限的 .aab 至 Internal testing；\n3. 消耗型金币包必须在支付后 3 天内调用 consume，超时 Google 自动全额退款（资损红线）。"
+  },
+  "gp-product-editor": {
+    "title": "Google Play · 商品创建/输入 SKU 与区域含税定价",
+    "note": "【MEYKO PRD 要点】\n1. Product ID 上限 40 字符，仅允许小写字母、数字、下划线和点，且创建后永久锁定，删除也无法复用；\n2. Name ≤55 字符（建议 ≤25 防截断），Description ≤200 字符；三语（EN/TR/AR）需与 Apple 取最短交集（≤30 / ≤45）；\n3. Multi-quantity 建议关闭，便于首充与风控核算；\n4. 中东（SA 15% VAT / AE 5% VAT）与土耳其（TR 20% KDV）展示价含税，服务端按档位发固定金币。"
+  },
+  "gp-order-management": {
+    "title": "Google Play · Order management（GPA 订单号查询、Consume 与退款撤权）",
+    "note": "【MEYKO PRD 要点】\n1. 支持直接输入 GPA.xxxx 订单号、内部单号、MEYKO UID 或 SKU 查单；\n2. Pending 延迟支付（中东/土耳其运营商代扣或慢卡）严禁提前发币；\n3. Charged 且 consumptionState=0 的订单必须在 3 天内执行 Consume 消耗；\n4. 退款勾选 Remove entitlement 或 Chargeback 会进入 Voided Purchases API，后台须自动扣币并处理负余额风控。"
+  },
+  "gp-rtdn-setup": {
+    "title": "Google Play · Monetization setup（RTDN 与验单消耗）",
+    "note": "【MEYKO PRD 要点】\n1. 配置 Google Cloud Pub/Sub Topic 接收购买/取消/退款推送；\n2. 下单必传 obfuscatedAccountId（userId 哈希）与 obfuscatedProfileId（内部订单号）防串单（KB-018）；\n3. 服务端收到通知或客户端上报 purchaseToken 后，按 orderId 做幂等锁（KB-003）→ 验单发币 → 调用 consume。"
+  },
+  "gp-promo-codes": {
+    "title": "Google Play · Promo codes（兑换码）",
+    "note": "【MEYKO PRD 要点】\n1. 每季度所有一次性商品合计上限 500 个兑换码；\n2. 用户兑换后依然走 Google Play Billing 回调，PRD 须明确兑换码所得金币不计入首充/累充活动金额与渠道财务收入。"
+  },
+  "gp-license-testing": {
+    "title": "Google Play · License testing & Service Account",
+    "note": "【MEYKO PRD 要点】\n1. QA 必测三类测试卡：Always approves、Always declines、Slow test card（验证 Pending 补单）；\n2. 后端通过 Service Account JSON 密钥调用 purchases.products.get / consume / voidedpurchases.list。"
+  },
+  "asc-iap-list": {
+    "title": "App Store Connect · In-App Purchases（消耗型 SKU 列表）",
+    "note": "【MEYKO PRD 要点】\n1. 金币档位必选 Consumable（误选 Non-Consumable 无法修改）；\n2. Product ID 永久占用不可复用；\n3. 状态流转：Missing Metadata → Ready to Submit → Waiting for Review → Approved。"
+  },
+  "asc-iap-detail": {
+    "title": "App Store Connect · IAP 详情、900 档定价与多语审图",
+    "note": "【MEYKO PRD 要点】\n1. Consumable 不支持 Family Sharing；\n2. 900 个固定价格点，以 US USD 为基准 Equalize Prices，可按 30% / 15% 小微计划测算净收益；\n3. Display Name ≤30、Description ≤45（EN/TR/AR 必配，阿语数字豁免翻转 KB-005）；\n4. 须上传 ≥640×920 审图与测试号说明才能提交审核。"
+  },
+  "asc-order-lookup": {
+    "title": "App Store Connect · Apple 订单号查询与 12h 退款抗辩",
+    "note": "【MEYKO PRD 要点】\n1. 苹果网页后台因隐私限制不展示单笔用户订单！MEYKO 内部后台必须接入 Look Up Order ID API（输入用户苹果邮件收据上的 10 位 Order ID 如 MH7K9Q2P1X）查出 transactionId 与 appAccountToken；\n2. 苹果 API 返回金额为千分位整数（milliunits，如 399990 = 399.99）；\n3. 收到 CONSUMPTION_REQUEST 后 12 小时内务必调用 Send Consumption Information API 上报金币已 100% 消耗及 DECLINE 建议，大幅降低黑产白嫖退款率！"
+  },
+  "asc-server-notifications": {
+    "title": "App Store Connect · App Store Server Notifications V2",
+    "note": "【MEYKO PRD 要点】\n1. 启用 Version 2 Notifications（JWS 签名），分设 Production 与 Sandbox URL；\n2. StoreKit 2 下单必传 appAccountToken UUID 防掉单与串号（KB-018）；\n3. 监听 CONSUMPTION_REQUEST、REFUND、REFUND_REVERSED、ONE_TIME_CHARGE。"
+  },
+  "asc-version-attach": {
+    "title": "App Store Connect · 首包版本绑定内购提审",
+    "note": "【MEYKO PRD 要点】\n新 App 首批 In-App Purchases 不能独立提审，必须在「1.0 Prepare for Submission」的 In-App Purchases and Subscriptions 区块手动勾选，随 App 1.0 二进制包一并提审。"
+  },
+  "asc-integrations-sandbox": {
+    "title": "App Store Connect · API 密钥（.p8）与沙盒测试账号",
+    "note": "【MEYKO PRD 要点】\n1. In-App Purchase .p8 私钥生成后仅允许下载 1 次，须加密归档；\n2. QA 须建 US / SA / TR 多国沙盒账号，并打开 Interrupt Purchases 测试中断支付自动补单与幂等防重（KB-003）。"
+  },
+  "asc-business-agreements": {
+    "title": "App Store Connect · Paid Apps Agreement（付费协议前置依赖）",
+    "note": "【MEYKO PRD 要点】\n若 Paid Apps 协议未 Active（缺银行卡或 W-8BEN-E 税务表），iOS StoreKit 拉取商品将返回空数组 []，立项排期必须提前 2 周启动审批。"
+  },
+  "prd-mapping-matrix": {
+    "title": "双端字段与 MEYKO 充值 PRD 对照总表",
+    "note": "一键复制或下载 Markdown 表格，直接写入 MEYKO 充值 PRD（涵盖 SKU 表、GPA/Apple 订单号映射、3 天 consume 红线、12 小时退款抗辩与 KB-003/005/009/018 风控规则）。"
+  }
+}

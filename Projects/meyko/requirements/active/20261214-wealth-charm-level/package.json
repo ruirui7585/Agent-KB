@@ -1,0 +1,8 @@
+{
+  "name": "meyko-wealth-charm-level-tapd-prd",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  }
+}

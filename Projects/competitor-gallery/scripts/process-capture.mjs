@@ -39,7 +39,7 @@ export const COMPETITOR_LIST = [
   { id: 'starchat', label: 'StarChat', re: /star\s*chat/i },
   { id: 'mico', label: 'MICO', re: /\bmico\b/i },
   { id: 'bigo', label: 'BIGO', re: /\bbigo\b/i },
-  { id: 'laka', label: 'Laka对照', re: /\b(laka|salfa)\b/i },
+  { id: 'laka', label: 'Laka对照', re: /(laka|lakalaka|lakabms|salfa|艾远)/i },
   { id: 'other', label: '其他App' },
 ];
 
@@ -182,8 +182,15 @@ function classifyScreenPage(ocr, kind = 'frame', dims = { width: 0, height: 0 })
 
   const hiCount = (body.match(/\bHi\b/g) || []).length;
   const isLandscape = dims.width > 0 && dims.height > 0 && dims.width > dims.height * 1.1;
+  const topBlock = [...(ocr.headerLines || []), ...(ocr.bodyLines || []).slice(0, 12)].join('\n');
   const isFeishuOrDoc =
-    /(飞书云文档|最近修改|流程图|活动页面组成|奖励领取|初始化状态|交互说明|统计周期|统一计算单位)/i.test(all);
+    /(飞书云文档|最近修改|流程图|活动页面组成|奖励领取|初始化状态|交互说明|统计周期|统一计算单位|需求背景|需求明细|板块\s+原型图|示意图\s+描述)/i.test(
+      all
+    );
+  const isDedicatedAdminBms =
+    /(salfa后台管理系统|lakalaka\s*管理系统|后台管理系统|后台礼物面板管理|后台封禁操作|后台看板详情)/i.test(
+      topBlock
+    );
   const adminMatches =
     all.match(
       /(后台管理系统|运营后台|管理后台|数据看板|查询|重置|导出|操作人|操作日志|创建时间|共\s*\d+\s*条|dashboard|lakabms|admin\.salfa|salfa\s*admin|user\/list|flow\/recharge)/gi
@@ -193,146 +200,170 @@ function classifyScreenPage(ocr, kind = 'frame', dims = { width: 0, height: 0 })
     {
       pageType: 'admin-dashboard',
       score:
+        (isDedicatedAdminBms ? 18 : 0) +
         (!isFeishuOrDoc && isLandscape && adminMatches.length >= 1 ? 12 : 0) +
-        (adminMatches.length >= 2 ? 15 : adminMatches.length === 1 ? 6 : 0) +
+        (!isFeishuOrDoc && adminMatches.length >= 2 ? 14 : 0) +
         (/(后台管理系统|运营后台|管理后台|数据看板|bms|admin)/i.test(header) ? 10 : 0),
     },
     {
       pageType: 'pk-battle',
       score:
-        (/\b(pk|battle|mvp|punish|ranking|leaderboard)\b/i.test(header) ? 14 : 0) +
-        (/\b(room\s*pk|pk\s*mode|pk\s*settings|start\s*pk|1v1\s+2v2|4v4|8v8)\b/i.test(body) ? 12 : 0),
+        (/(room\s*pk|房间\s*pk|pk\s*mode|pk\s*settings|pk玩法|weekly\s*star|glory\s*weekly|周星.*榜|gift\s*ranking|supporter\s*ranking)/i.test(
+          topBlock
+        )
+          ? 16
+          : 0) +
+        (/\b(pk|battle|mvp|punish|ranking|leaderboard)\b/i.test(header) ? 12 : 0) +
+        (/\b(room\s*pk|pk\s*mode|pk\s*settings|start\s*pk|1v1\s+2v2|4v4|8v8)\b/i.test(body) ? 10 : 0),
     },
     {
       pageType: 'home-recommend',
       score:
-        (/\b(for\s*you|nearby|popular|discover)\b/i.test(header) ? 15 : 0) +
+        (/(for\s*you|nearby|popular|discover|文聊首页|首页列表|lbs.*私密照)/i.test(topBlock) ? 16 : 0) +
         (hiCount >= 2 ? 10 : 0) +
         (/\bhome\b.*\bmoment\b.*\bparty\b/i.test(footer) && /\bfor\s*you\b/i.test(all) ? 8 : 0),
     },
     {
       pageType: 'vip-nobility',
       score:
-        (/\b(vip|svip|nobility|noble|privilege|贵族|特权)\b/i.test(header) ? 16 : 0) +
-        (/\b(mystery\s*person|kick\s*protection|block\s*follow|hide\s*online|open\s*vip|vip\s*[1-9])\b/i.test(body)
+        (!isDedicatedAdminBms && /\b(vip|svip|nobility|noble|privilege|贵族|特权)\b/i.test(header) ? 16 : 0) +
+        (!isDedicatedAdminBms && /\b(mystery\s*person|kick\s*protection|block\s*follow|hide\s*online|open\s*vip|vip\s*[1-9])\b/i.test(body)
           ? 12
-          : 0) +
-        (kind === 'stitched' && /\bvip\b/i.test(all) ? 8 : 0),
+          : 0),
     },
     {
       pageType: 'recharge-promo',
       score:
-        (/\b(recharge|top[\s-]*up|wallet|diamonds|check[\s-]*in|daily\s*task|tasks|充值|累充)\b/i.test(header)
-          ? 15
-          : 0) +
-        (/(月度充值|累计充值|累充|rechar[cg]e\s*re[wv]ards|first\s*recharge|monthly\s*recharge|daily\s*\/\s*weekly\s*\/\s*monthly|\$\s*\d[\d,]*|coins\s*\/\s*|claim\b|recharge\s*now)/i.test(
-          `${header}\n${body}`
+        (/(月度?充值|累计充值|累充|第三方充值|代理充值|代充|币商列表|市商列表|首充礼包|7日签到|七日签到|每日签到|daily\s*check-?in|钻石激励任务|激励弹窗|recharge|top[\s-]*up|first\s*recharge|monthly\s*recharge)/i.test(
+          topBlock
         )
           ? 16
+          : 0) +
+        (/(月度充值|累计充值|rechar[cg]e\s*re[wv]ards|monthly\s*recharge|daily\s*\/\s*weekly\s*\/\s*monthly)/i.test(
+          all
+        )
+          ? 10
           : 0),
     },
     {
       pageType: 'gift-shop',
       score:
-        (/\b(shop|mall|store|backpack|avatar\s*frame|mount|entrance|商城|背包)\b/i.test(header) ? 15 : 0) +
-        (/\b(lucky\s*gift|gift\s*wall|send\s*gift|背包|礼物)\b/i.test(body) ? 11 : 0),
+        (/(shop|mall|store|backpack|物品商城|幸运礼物|礼物连击|combo\s*session|jackpot.*礼物|礼物玩法)/i.test(
+          topBlock
+        )
+          ? 16
+          : 0) +
+        (/\b(lucky\s*gift|gift\s*wall|send\s*gift)\b/i.test(header) ? 12 : 0),
     },
     {
       pageType: 'pretty-level',
       score:
-        (/\b(pretty\s*id|unique\s*id|special\s*id|honorship|medal|title\s*center|wealth\s*level|charm\s*level|靓号|勋章)\b/i.test(
-          `${header}\n${body}`
+        (!isDedicatedAdminBms &&
+        /(pretty\s*id|unique\s*id|special\s*id|honorship|medals?|title\s*center|wealth\s*level|charm\s*level|靓号|勋章|称号|财富等级|魅力等级|二、等级)/i.test(
+          topBlock
         )
-          ? 15
+          ? 16
           : 0),
     },
     {
       pageType: 'voice-room',
       score:
-        (/\b(voice\s*room|room\s*id|online\s*users)\b/i.test(header) ? 13 : 0) +
-        (/\b(seat\s*[1-9]|say\s*hi|mic\b|joined\s*the\s*room)\b/i.test(body) ? 12 : 0),
+        (!isDedicatedAdminBms &&
+        /(voice\s*room|room\s*id|online\s*users|语音房小游戏|麦位皮肤|房间背景|麦位计数器|房间卡片)/i.test(
+          topBlock
+        )
+          ? 15
+          : 0) +
+        (/\b(seat\s*[1-9]|say\s*hi|joined\s*the\s*room)\b/i.test(body) ? 12 : 0),
     },
     {
       pageType: 'room-modal',
       score:
-        (/\b(room\s*settings|lock\s*room|unlock\s*room|room\s*tools|admin|mute|kick)\b/i.test(
-          `${header}\n${body}`
-        )
-          ? 14
-          : 0),
+        (/\b(room\s*settings|lock\s*room|unlock\s*room)\b|锁房密码|房间设置弹窗/i.test(topBlock) ? 15 : 0),
     },
     {
       pageType: 'party-list',
-      score:
-        (/\b(party|voice\s*chat|chat\s*rooms|explore\s*rooms)\b/i.test(header) ? 14 : 0),
+      score: /\b(party|voice\s*chat|chat\s*rooms|explore\s*rooms)\b|房间列表/i.test(header) ? 14 : 0,
     },
     {
       pageType: 'im-chat',
       score:
-        (/\b(messages?|chat|intimacy|inbox|customer\s*service)\b/i.test(header) ? 14 : 0) +
+        (/(messages?|chat|intimacy|inbox|私聊|私信|心愿礼物|聊天卡|通话卡|牵线|聊天框|一、通话|视频通话|音视频通话)/i.test(
+          topBlock
+        )
+          ? 15
+          : 0) +
         (/\b(intimacy\s*level|type\s*a\s*message|quick\s*reply)\b/i.test(body) ? 10 : 0),
     },
     {
       pageType: 'moment-feed',
-      score: (/\b(moments?|square|following\s*feed|动态)\b/i.test(header) ? 14 : 0),
+      score: /(moments?|square|following\s*feed|动态模块|动态广场|动态列表)/i.test(topBlock) ? 15 : 0,
     },
     {
       pageType: 'profile-relation',
       score:
-        (/\b(relationship|\bcp\b|guardian|family|my\s*profile|edit\s*profile|visitors)\b/i.test(
-          `${header}\n${body}`
+        (/(relationship|亲密关系|社交关系链|\bcp\b|guardian|个人主页|个人资料|my\s*profile|edit\s*profile)/i.test(
+          topBlock
         )
-          ? 13
+          ? 15
           : 0) +
-        (/\b(mine|me)\b/i.test(header) ? 11 : 0),
+        (/\b(mine|me)\b/i.test(header) ? 10 : 0),
     },
     {
       pageType: 'agency-host',
       score:
-        (/\b(agency|bd\s*center|host\s*center|guild|commission|withdraw|salary)\b/i.test(
-          `${header}\n${body}`
+        (/(agency|bd\s*center|host\s*center|guild|公会系统|公会长|收益中心|提现可见范围|withdraw)/i.test(
+          topBlock
         )
-          ? 14
+          ? 15
           : 0),
     },
   ];
 
   rules.sort((a, b) => b.score - a.score);
-  const best = rules[0] && rules[0].score >= 8 ? rules[0].pageType : (kind === 'stitched' ? 'recharge-promo' : 'voice-room');
-  const typeMeta = PAGE_TYPE_LIST.find((p) => p.id === best) || PAGE_TYPE_LIST[0];
+  const best = rules[0] && rules[0].score >= 10 ? rules[0].pageType : '';
+  const typeMeta = best ? PAGE_TYPE_LIST.find((p) => p.id === best) || null : null;
 
-  // 提取干净可读的页面副标题（过滤浏览器控制横幅，支持提取飞书文档面包屑最后一级标题）
+  // 提取干净可读的页面副标题（过滤浏览器控制横幅、问问豆包、表格表头及公司路径前缀）
   let subTitle = '';
-  const candidateLines = [...(ocr.headerLines || []), ...(ocr.bodyLines || []).slice(0, 6)];
+  const candidateLines = [...(ocr.headerLines || []), ...(ocr.bodyLines || []).slice(0, 8)];
   for (const line of candidateLines) {
-    if (/(自动测试软件正在控制|在“设置”中关闭|在"设置"中关闭)/i.test(line)) continue;
-    // 若为飞书文档路径如 "公司 > 姓名 > 月度充值奖励"，提取最后一级文档名
-    if (line.includes('>')) {
+    if (/(自动测试软件正在控制|在“设置”中关闭|在"设置"中关闭|问问豆包|^板块\s+原型图|^模块\s+原型图|^示意图\s+描述$|^最近修改[:：])/i.test(line)) {
+      continue;
+    }
+    if (line.includes('>') || line.includes('〉')) {
       const parts = line
-        .split('>')
+        .split(/[>〉]/)
         .map((s) => s.replace(/\b(分享|编辑)\b.*$/g, '').trim())
-        .filter((s) => s.length >= 2);
-      if (parts.length >= 2) {
+        .filter((s) => s.length >= 2 && !/^广州艾远/.test(s));
+      if (parts.length >= 2 && !/产品需求文档PRD/i.test(parts[parts.length - 1])) {
         subTitle = parts[parts.length - 1];
         break;
       }
+      continue;
     }
     const clean = line
       .replace(/^[<>«»←×•·|\s]+/, '')
       .replace(/\|\s*最近修改.*$/g, '')
       .replace(/最近修改[:：].*$/g, '')
       .trim();
-    if (clean.length >= 2 && clean.length <= 34 && /[A-Za-z\u4e00-\u9fa5\u0600-\u06FF]{2,}/.test(clean)) {
+    if (clean.length >= 2 && clean.length <= 36 && /[A-Za-z\u4e00-\u9fa5\u0600-\u06FF]{2,}/.test(clean)) {
       subTitle = clean;
       break;
     }
   }
 
-  const displayTitle = subTitle
-    ? `${typeMeta.label} · ${subTitle.slice(0, 20)}`
-    : kind === 'stitched'
-      ? `${typeMeta.label} · 完整长规则`
-      : typeMeta.label;
+  const displayTitle = typeMeta
+    ? subTitle
+      ? `${typeMeta.label} · ${subTitle.slice(0, 20)}`
+      : kind === 'stitched'
+        ? `${typeMeta.label} · 完整长规则`
+        : typeMeta.label
+    : subTitle
+      ? subTitle.slice(0, 24)
+      : kind === 'stitched'
+        ? '完整长规则'
+        : '未分类页面';
 
   // 提取 3~5 个关键 UI 标签亮点，方便在详情抽屉一眼扫完页面构成
   const highlights = [];
@@ -353,8 +384,7 @@ function classifyScreenPage(ocr, kind = 'frame', dims = { width: 0, height: 0 })
     highlights.push(`底导/底栏：${ocr.footerLines.join(' / ').slice(0, 48)}`);
   }
 
-  // 生成用于文件归档的干净英文 slug（完全对用户隐藏，后台自动使用）
-  const enWords = `${typeMeta.id} ${subTitle}`
+  const enWords = `${typeMeta ? typeMeta.id : 'unclassified'} ${subTitle}`
     .replace(/[^A-Za-z0-9\s-]/g, ' ')
     .trim()
     .split(/\s+/)
@@ -363,33 +393,40 @@ function classifyScreenPage(ocr, kind = 'frame', dims = { width: 0, height: 0 })
     .join('-')
     .toLowerCase();
 
-  // 自动匹配常用子标签（尤其是后台看板下的 VIP看板 / 充值看板 / 房间看板 等）
+  // 仅在有明确核心字段匹配时赋予受支持子标签，避免后台侧边栏菜单导致误打标；无支持时默认留空
   let subTag = '';
-  if (typeMeta.id === 'admin-dashboard') {
-    if (/\bvip\b|svip|贵族/i.test(all)) subTag = 'VIP看板';
-    else if (/recharge|top[\s-]*up|充值|订单|流水|diamonds/i.test(all)) subTag = '充值看板';
-    else if (/voice\s*room|房间|麦位/i.test(all)) subTag = '房间看板';
-    else if (/\bpk\b|对战/i.test(all)) subTag = 'PK看板';
-    else if (/gift|礼物|盲盒/i.test(all)) subTag = '礼物看板';
-    else if (/agency|guild|host|\bbd\b|公会|主播/i.test(all)) subTag = '主播/公会';
-    else if (/risk|audit|ban|风控|审核|封禁/i.test(all)) subTag = '风控/审核';
-  } else if (typeMeta.id === 'vip-nobility') {
-    if (/rule|privilege|权益|说明/i.test(all)) subTag = '权益规则';
-    else if (/renew|upgrade|续费|升级/i.test(all)) subTag = '等级升级';
-  } else if (typeMeta.id === 'recharge-promo') {
-    if (/月度充值|monthly|月累充|累充/i.test(all)) subTag = '月累充';
-    else if (/first\s*recharge|首充/i.test(all)) subTag = '首充礼包';
-    else if (isFeishuOrDoc || /规则|说明/i.test(all)) subTag = '活动规则';
+  if (typeMeta?.id === 'admin-dashboard') {
+    if (/vip权益管理|vip\s*等级与套餐|vip\.privilege/i.test(topBlock)) subTag = 'VIP看板';
+    else if (/流水记录|流水管理|交易事件|充值记录|充值统计/i.test(topBlock)) subTag = '充值看板';
+    else if (/礼物资源配置|礼物\s*tab\s*配置|礼物面板配置|礼物玩法配置|礼物系统优化/i.test(topBlock)) subTag = '礼物看板';
+    else if (/公会列表|公会管理.*公会长|公会工资/i.test(topBlock)) subTag = '主播/公会';
+    else if (/账号与设备封禁|后台封禁操作|封禁原因|举报管理/i.test(topBlock)) subTag = '风控/审核';
+    else if (/周星礼物活动周期|周星活动周期/i.test(topBlock)) subTag = '活动配置';
+  } else if (typeMeta?.id === 'vip-nobility') {
+    if (/rule|privilege|权益|说明/i.test(topBlock)) subTag = '权益规则';
+    else if (/renew|upgrade|续费|升级/i.test(topBlock)) subTag = '等级升级';
+  } else if (typeMeta?.id === 'pk-battle') {
+    if (/房间pk|room\s*pk|1v1|2v2|4v4|8v8/i.test(topBlock)) subTag = '1v1/团战';
+    else if (/weekly\s*star|周星|榜单/i.test(topBlock)) subTag = '榜单冲刺';
+  } else if (typeMeta?.id === 'recharge-promo') {
+    if (/月度?充值|monthly|月累充|累计充值/i.test(topBlock)) subTag = '月累充';
+    else if (/first\s*recharge|首充礼包/i.test(topBlock)) subTag = '首充礼包';
+    else if (/7日签到|七日签到|活动规则|daily\s*check-?in/i.test(topBlock)) subTag = '活动规则';
+  } else if (typeMeta?.id === 'voice-room') {
+    if (/麦位皮肤|房间背景|房间设置/i.test(topBlock)) subTag = '房间设置';
+    else if (/锁房密码|lock\s*room/i.test(topBlock)) subTag = '锁房密码';
+  } else if (typeMeta?.id === 'pretty-level') {
+    if (/medals?|勋章/i.test(topBlock)) subTag = '勋章';
   }
 
   return {
-    pageType: typeMeta.id,
-    pageTypeLabel: typeMeta.label,
+    pageType: typeMeta ? typeMeta.id : '',
+    pageTypeLabel: typeMeta ? typeMeta.label : '',
     subTag,
-    module: typeMeta.module,
+    module: typeMeta ? typeMeta.module : '',
     displayTitle,
     highlights,
-    slug: enWords || typeMeta.id,
+    slug: enWords || (typeMeta ? typeMeta.id : 'page'),
   };
 }
 
@@ -423,7 +460,7 @@ function buildRulesDraftMarkdown(session) {
   ];
 
   for (const it of allItems) {
-    lines.push(`## [${it.pageTypeLabel}] ${it.displayTitle} (${it.id})`);
+    lines.push(`## [${it.pageTypeLabel || '未分类'}] ${it.displayTitle} (${it.id})`);
     lines.push(`- 路径：\`${it.imagePath}\``);
     if (it.highlights?.length) {
       lines.push(`- 结构摘要：${it.highlights.join(' ｜ ')}`);
@@ -730,6 +767,14 @@ export function appendSliceToPage({ sessionId, itemId, imageBuffer, ext = '.png'
   target.ocrLines = mergedLines;
   target.ocrText = mergedLines.join('\n');
 
+  if (!target.competitor || target.competitor === 'unassigned') {
+    const detectedComp = guessCompetitor(session.sourceFile || '', target.ocrText);
+    if (detectedComp !== 'unassigned') {
+      session.competitor = detectedComp;
+      target.competitor = detectedComp;
+    }
+  }
+
   session.manualStitched = true;
   session.processedAt = new Date().toISOString();
 
@@ -860,9 +905,9 @@ export function syncSessionsBundle() {
   for (const s of sessions) {
     const items = [...(s.stitched || []), ...(s.frames || [])];
     for (const it of items) {
-      const pageTypeObj = PAGE_TYPE_LIST.find((p) => p.id === it.pageType) || PAGE_TYPE_LIST[0];
+      const pageTypeObj = it.pageType ? PAGE_TYPE_LIST.find((p) => p.id === it.pageType) || null : null;
       const subTag = (it.subTag || '').trim();
-      if (subTag) {
+      if (subTag && pageTypeObj) {
         if (!subTagsByPageType[pageTypeObj.id]) subTagsByPageType[pageTypeObj.id] = [];
         if (!subTagsByPageType[pageTypeObj.id].includes(subTag)) {
           subTagsByPageType[pageTypeObj.id].push(subTag);
@@ -882,11 +927,11 @@ export function syncSessionsBundle() {
         height: it.height || 956,
         timestampLabel: it.timestampLabel,
         competitor: it.competitor || s.competitor || 'unassigned',
-        pageType: it.pageType || pageTypeObj.id,
-        pageTypeLabel: it.pageTypeLabel || pageTypeObj.label,
+        pageType: pageTypeObj ? pageTypeObj.id : '',
+        pageTypeLabel: pageTypeObj ? pageTypeObj.label : '',
         subTag,
-        pageColor: pageTypeObj.color,
-        module: it.module || pageTypeObj.module || s.module || 'voice-room',
+        pageColor: pageTypeObj ? pageTypeObj.color : 'unset',
+        module: it.module || pageTypeObj?.module || s.module || '',
         displayTitle: it.displayTitle || s.title,
         highlights: it.highlights || [],
         ocrText: it.ocrText || '',

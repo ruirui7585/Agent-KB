@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google" content="notranslate">
+  <title>MEYKO 1.0 · 纯文本动态（Moments）线框原型</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Pure SVG Wireframe Icon Sprite (Zero Emoji, Zero External Dependencies) -->
+  <svg style="display:none" aria-hidden="true">
+    <symbol id="ico-menu" viewBox="0 0 24 24">
+      <path d="M4 7h16M4 12h16M4 17h16"></path>
+    </symbol>
+    <symbol id="ico-back" viewBox="0 0 24 24">
+      <path d="M15 18l-6-6 6-6"></path>
+    </symbol>
+    <symbol id="ico-close" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6l-12 12"></path>
+    </symbol>
+    <symbol id="ico-signal" viewBox="0 0 24 24">
+      <path d="M3 18h2v-3H3v3zm5 0h2v-6H8v6zm5 0h2V9h-2v9zm5 0h2V5h-2v13z"></path>
+    </symbol>
+    <symbol id="ico-wifi" viewBox="0 0 24 24">
+      <path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"></path>
+    </symbol>
+    <symbol id="ico-battery" viewBox="0 0 24 24">
+      <rect x="2" y="7" width="17" height="10" rx="2"></rect>
+      <path d="M21 10v4"></path>
+    </symbol>
+    <symbol id="ico-home" viewBox="0 0 24 24">
+      <path d="M4 10.5L12 4l8 6.5V20H4v-9.5z"></path>
+    </symbol>
+    <symbol id="ico-moments" viewBox="0 0 24 24">
+      <rect x="4" y="4" width="16" height="16" rx="3.5"></rect>
+      <path d="M8 9h8M8 13h6M8 17h4"></path>
+    </symbol>
+    <symbol id="ico-chat" viewBox="0 0 24 24">
+      <path d="M20 12a7.5 7.5 0 0 1-7.5 7.5H7l-3.5 2.5v-5.2A7.5 7.5 0 1 1 20 12z"></path>
+    </symbol>
+    <symbol id="ico-user" viewBox="0 0 24 24">
+      <circle cx="12" cy="8" r="4"></circle>
+      <path d="M5 20a7 7 0 0 1 14 0"></path>
+    </symbol>
+    <symbol id="ico-bell" viewBox="0 0 24 24">
+      <path d="M18 15H6l1.4-2.2V10a4.6 4.6 0 1 1 9.2 0v2.8L18 15z"></path>
+      <path d="M10 18a2 2 0 0 0 4 0"></path>
+    </symbol>
+    <symbol id="ico-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14"></path>
+    </symbol>
+    <symbol id="ico-heart" viewBox="0 0 24 24">
+      <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path>
+    </symbol>
+    <symbol id="ico-comment" viewBox="0 0 24 24">
+      <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4 3v-3H6.5A2.5 2.5 0 0 1 4 14.5v-8z"></path>
+    </symbol>
+    <symbol id="ico-more" viewBox="0 0 24 24">
+      <circle cx="6" cy="12" r="1.4"></circle>
+      <circle cx="12" cy="12" r="1.4"></circle>
+      <circle cx="18" cy="12" r="1.4"></circle>
+    </symbol>
+    <symbol id="ico-wave" viewBox="0 0 24 24">
+      <path d="M5 10v4M9 7v10M13 5v14M17 8v8M21 11v2"></path>
+    </symbol>
+    <symbol id="ico-alert" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"></circle>
+      <path d="M12 8v4.8M12 16h.01"></path>
+    </symbol>
+    <symbol id="ico-trash" viewBox="0 0 24 24">
+      <path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9L17.5 7"></path>
+    </symbol>
+    <symbol id="ico-flag" viewBox="0 0 24 24">
+      <path d="M5 4v16M5 5h11l-1.8 4L16 13H5"></path>
+    </symbol>
+    <symbol id="ico-ban" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"></circle>
+      <path d="M6.2 6.2l11.6 11.6"></path>
+    </symbol>
+    <symbol id="ico-search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="6.5"></circle>
+      <path d="M16 16l4.5 4.5"></path>
+    </symbol>
+    <symbol id="ico-room-home" viewBox="0 0 24 24">
+      <path d="M4 10.5L12 4l8 6.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8.5z"></path>
+      <path d="M9.5 15a2.5 2.5 0 0 0 5 0v-2.5a2.5 2.5 0 0 0-5 0V15z"></path>
+    </symbol>
+    <symbol id="ico-gift" viewBox="0 0 24 24">
+      <rect x="3" y="8" width="18" height="4" rx="1"></rect>
+      <path d="M12 8v12M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"></path>
+      <path d="M7.5 8a2.2 2.2 0 1 1 0-4.4C10 3.6 12 8 12 8s2-4.4 4.5-4.4a2.2 2.2 0 1 1 0 4.4"></path>
+    </symbol>
+    <symbol id="ico-edit" viewBox="0 0 24 24">
+      <path d="M16 4l4 4L8 20H4v-4L16 4z"></path>
+    </symbol>
+    <symbol id="ico-copy" viewBox="0 0 24 24">
+      <rect x="9" y="9" width="10" height="10" rx="2"></rect>
+      <path d="M5 15V5a2 2 0 0 1 2-2h10"></path>
+    </symbol>
+  </svg>
+
+  <div class="workspace-shell">
+    <!-- Left Collapsible DOM-Driven Directory -->
+    <aside class="board-sidebar" id="board-sidebar">
+      <div class="sidebar-top">
+        <span class="sidebar-brand">MEYKO 1.0 · Moments 精简线框</span>
+        <button class="sidebar-toggle-btn" id="sidebar-toggle-btn" type="button" title="折叠或展开画板目录">
+          <svg class="ico"><use href="#ico-menu"></use></svg>
+        </button>
+      </div>
+      <div class="sidebar-hint">
+        共 8 组画板（16 屏，锁定 393×852px）。全流统一干净白卡 · 输入 # 带出 4 个固定话题 · 在房头像复用在房动效 · 仅在房可选且默认关闭的 Attach My Room 开关 · 1.0 纯英文零内购。
+      </div>
+      <ul class="nav-list" id="board-nav-list"></ul>
+    </aside>
+
+    <!-- Main Stream -->
+    <main class="canvas-main">
+      <!-- Cover Card -->
+      <section class="cover-card">
+        <div class="cover-top">
+          <div>
+            <h1 class="cover-title">MEYKO 1.0 过审版 · 纯文本动态（Moments）线框原型</h1>
+            <p class="cover-sub">底栏 Home 右侧新增第 4 Tab（Moments）· 全白卡单列按时间倒序 · 输入 # 带出 4 个固定话题 · 在房头像展示在房状态 + 在房可选（默认关闭）的 Attach My Room 房间名片</p>
+          </div>
+        </div>
+        <div class="cover-badges">
+          <span class="meta-pill is-dark">393 × 852px 严格锁定</span>
+          <span class="meta-pill">1.0 纯英文提审</span>
+          <span class="meta-pill">统一干净白卡</span>
+          <span class="meta-pill">在房可控 Attach My Room</span>
+          <span class="meta-pill">4 固定轻量话题（零后台页）</span>
+          <span class="meta-pill">10–300 字防泛滥</span>
+          <span class="meta-pill">Apple 1.2 UGC 四件套</span>
+        </div>
+        <div class="cover-grid">
+          <div class="cover-box">
+            <h3 class="cover-box-title">在房头像 + 可选房间名片</h3>
+            <p>用户若在房，头像统一复用全站在房状态（绿色外环 + 声波角标，点头像直达房间）；发帖页仅在房时展示默认关闭的 Attach My Room 开关，主动开启才附带房间大名片。</p>
+          </div>
+          <div class="cover-box">
+            <h3 class="cover-box-title"># 触发轻量化话题（零后台页）</h3>
+            <p>发帖输入 #（或点 # Topic）弹起 4 个固定预设话题（#Chat / #Music / #LateNight / #FindFriends），点选插入正文高亮；Moments 顶栏 1 行即可筛选，无自定义词审核负担。</p>
+          </div>
+          <div class="cover-box">
+            <h3 class="cover-box-title">防泛滥与 UGC 过审闭环</h3>
+            <p>正文收紧 10–300 字符防无意义水贴；公开点赞与扁平单层 @回复评论；复用敏感词强拦截、举报快照、拉黑即时隐藏与作者删评。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== F01 ==================== -->
+      <section class="board-section" id="board-f01" data-board-code="F01" data-board-name="Moments 单列时间流主屏">
+        <div class="board-header">
+          <div class="board-title-row">
+            <span class="board-code-tag">F01</span>
+            <h2 class="board-title">Moments 单列时间流主屏（全白卡标准流 vs 空态/弱网兜底）</h2>
+          </div>
+          <p class="board-desc">顶部 1 行 # 话题筛选条，下方按发布时间倒序展示统一白卡；未关注他人右上角 ... 旁显 + Follow（点击关注后隐藏）。Mika_MNL 示「已关注/在房未挂卡」、Raka_JKT 示「未关注/在房且挂名片」、Chloe_CEB 示「未关注/不在房」。</p>
+        </div>
+        <div class="frames-row">
+          <!-- F01-A -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">F01-A</span> Moments 单列时间流标准态</span>
+              <span class="frame-state-pill">All · Chronological</span>
+            </div>
+            <div class="phone-frame notranslate" translate="no">
+              <div class="status-bar">
+                <span class="tabular">9:41</span>
+                <span class="status-right">
+                  <svg class="ico ico-sm"><use href="#ico-signal"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-wifi"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-battery"></use></svg>
+                </span>
+              </div>
+              <div class="app-topbar">
+                <span class="topbar-title-lg">Moments</span>
+                <div class="topbar-actions">
+                  <span class="icon-hit-btn is-subtle">
+                    <svg class="ico"><use href="#ico-bell"></use></svg>
+                    <span class="notif-badge tabular">3</span>
+                  </span>
+                  <span class="pill-cta-dark">
+                    <svg class="ico ico-sm"><use href="#ico-plus"></use></svg>
+                    <span>Post</span>
+                  </span>
+                </div>
+              </div>
+              <div class="topic-filter-bar">
+                <span class="topic-filter-pill is-active">All</span>
+                <span class="topic-filter-pill">#Chat</span>
+                <span class="topic-filter-pill">#Music</span>
+                <span class="topic-filter-pill">#LateNight</span>
+                <span class="topic-filter-pill">#FindFriends</span>
+              </div>
+              <div class="screen-body">
+                <!-- Card 1: In room (avatar badge), Attach My Room OFF -->
+                <article class="moment-card">
+                  <div class="moment-head">
+                    <div class="moment-author">
+                      <div class="avatar-slot">
+                        <span class="wf-avatar is-in-room">MM</span>
+                        <span class="in-room-badge"><svg class="ico ico-xs"><use href="#ico-wave"></use></svg></span>
+                      </div>
+                      <div class="author-meta">
+                        <div class="author-name-line">
+                          <span class="author-name">Mika_MNL</span>
+                          <span class="lv-chip tabular">Lv.9</span>
+                        </div>
+                        <div class="author-sub-line">
+                          <span>Manila</span>
+                          <span>·</span>
+                          <span class="tabular">2m ago</span>
+                        </div>
+                      </div>
+                    </div>
+                    <span class="card-more-hit"><svg class="ico"><use href="#ico-more"></use></svg></span>
+                  </div>
+                  <p class="moment-text"><span class="inline-hashtag">#LateNight</span> Rainy night in Manila. Anyone awake for acoustic songs and late-night talks?</p>
+                  <div class="moment-actions">
+                    <div class="action-group-left">
+                      <span class="act-item is-liked tabular"><svg class="ico ico-sm ico-filled"><use href="#ico-heart"></use></svg>18</span>
+                      <span class="act-item tabular"><svg class="ico ico-sm"><use href="#ico-comment"></use></svg>5</span>
+                    </div>
+                    <span class="chat-pill-btn"><svg class="ico ico-xs"><use href="#ico-chat"></use></svg>Chat</span>
+                  </div>
+                </article>
+
+                <!-- Card 2: In room (avatar badge) + Opt-in Attach My Room ON -->
+                <article class="moment-card">
+                  <div class="moment-head">
+                    <div class="moment-author">
+                      <div class="avatar-slot">
+                        <span class="wf-avatar is-in-room">RJ</span>
+                        <span class="in-room-badge"><svg class="ico ico-xs"><use href="#ico-wave"></use></svg></span>
+                      </div>
+                      <div class="author-meta">
+                        <div class="author-name-line">
+                          <span class="author-name">Raka_JKT</span>
+                          <span class="lv-chip tabular">Lv.6</span>
+                        </div>
+                        <div class="author-sub-line">
+                          <span>Jakarta</span>
+                          <span>·</span>
+                          <span class="tabular">14m ago</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="moment-head-right">
+                      <span class="follow-chip-btn">+ Follow</span>
+                      <span class="card-more-hit"><svg class="ico"><use href="#ico-more"></use></svg></span>
+                    </div>
+                  </div>
+                  <p class="moment-text"><span class="inline-hashtag">#Music</span> Just brewed iced coffee and opened my room for indie pop requests. Drop by if you want to sing or listen.</p>
+                  <div class="attached-room-card">
+                    <div class="room-card-left">
+                      <span class="room-wave-box"><svg class="ico"><use href="#ico-wave"></use></svg></span>
+                      <div class="room-card-info">
+                        <span class="room-card-name">Jakarta Chill Lounge</span>
+                        <span class="room-card-sub"><span class="live-dot"></span><span class="tabular">14 online</span></span>
+                      </div>
+                    </div>
+                    <span class="room-join-btn">Join</span>
+                  </div>
+                  <div class="moment-actions">
+                    <div class="action-group-left">
+                      <span class="act-item is-liked tabular"><svg class="ico ico-sm ico-filled"><use href="#ico-heart"></use></svg>24</span>
+                      <span class="act-item tabular"><svg class="ico ico-sm"><use href="#ico-comment"></use></svg>5</span>
+                    </div>
+                    <span class="chat-pill-btn"><svg class="ico ico-xs"><use href="#ico-chat"></use></svg>Chat</span>
+                  </div>
+                </article>
+
+                <!-- Card 3: Not in room + Long text truncation -->
+                <article class="moment-card">
+                  <div class="moment-head">
+                    <div class="moment-author">
+                      <span class="wf-avatar">CC</span>
+                      <div class="author-meta">
+                        <div class="author-name-line">
+                          <span class="author-name">Chloe_CEB</span>
+                          <span class="lv-chip tabular">Lv.8</span>
+                        </div>
+                        <div class="author-sub-line">
+                          <span>Cebu</span>
+                          <span>·</span>
+                          <span class="tabular">1h ago</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="moment-head-right">
+                      <span class="follow-chip-btn">+ Follow</span>
+                      <span class="card-more-hit"><svg class="ico"><use href="#ico-more"></use></svg></span>
+                    </div>
+                  </div>
+                  <p class="moment-text"><span class="inline-hashtag">#FindFriends</span> Moved to a new apartment in Cebu this week! Still finding late-night food spots and chill voice-room friends...<span class="see-more-link">See more</span></p>
+                  <div class="moment-actions">
+                    <div class="action-group-left">
+                      <span class="act-item tabular"><svg class="ico ico-sm"><use href="#ico-heart"></use></svg>11</span>
+                      <span class="act-item tabular"><svg class="ico ico-sm"><use href="#ico-comment"></use></svg>3</span>
+                    </div>
+                    <span class="chat-pill-btn"><svg class="ico ico-xs"><use href="#ico-chat"></use></svg>Chat</span>
+                  </div>
+                </article>
+              </div>
+              <div class="wf-tabbar">
+                <div class="wf-tabbar-4">
+                  <div class="wf-tab-item">
+                    <svg class="ico ico-lg"><use href="#ico-home"></use></svg>
+                    <span>Home</span>
+                  </div>
+                  <div class="wf-tab-item is-active">
+                    <svg class="ico ico-lg"><use href="#ico-moments"></use></svg>
+                    <span>Moments</span>
+                  </div>
+                  <div class="wf-tab-item">
+                    <span class="tab-dot tabular">1</span>
+                    <svg class="ico ico-lg"><use href="#ico-chat"></use></svg>
+                    <span>Message</span>
+                  </div>
+                  <div class="wf-tab-item">
+                    <svg class="ico ico-lg"><use href="#ico-user"></use></svg>
+                    <span>Me</span>
+                  </div>
+                </div>
+                <div class="home-indicator"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- F01-B -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">F01-B</span> 列表空态 &amp; 弱网重拉态</span>
+              <span class="frame-state-pill">Empty / Retry</span>
+            </div>
+            <div class="phone-frame notranslate" translate="no">
+              <div class="status-bar">
+                <span class="tabular">9:41</span>
+                <span class="status-right">
+                  <svg class="ico ico-sm"><use href="#ico-signal"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-wifi"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-battery"></use></svg>
+                </span>
+              </div>
+              <div class="app-topbar">
+                <span class="topbar-title-lg">Moments</span>
+                <div class="topbar-actions">
+                  <span class="icon-hit-btn is-subtle">
+                    <svg class="ico"><use href="#ico-bell"></use></svg>
+                  </span>
+                  <span class="pill-cta-dark">
+                    <svg class="ico ico-sm"><use href="#ico-plus"></use></svg>
+                    <span>Post</span>
+                  </span>
+                </div>
+              </div>
+              <div class="topic-filter-bar">
+                <span class="topic-filter-pill is-active">All</span>
+                <span class="topic-filter-pill">#Chat</span>
+                <span class="topic-filter-pill">#Music</span>
+                <span class="topic-filter-pill">#LateNight</span>
+                <span class="topic-filter-pill">#FindFriends</span>
+              </div>
+              <div class="screen-body">
+                <div class="inline-retry-banner">
+                  <span>Could not refresh moments.</span>
+                  <span class="retry-link">Retry</span>
+                </div>
+                <div class="center-state-box">
+                  <span class="state-icon-ring">
+                    <svg class="ico ico-xl"><use href="#ico-moments"></use></svg>
+                  </span>
+                  <h3 class="state-title">No moments yet</h3>
+                  <p class="state-sub">Share a quick thought or find friends to chat with.</p>
+                  <span class="state-btn-primary">Post a Moment</span>
+                </div>
+              </div>
+              <div class="wf-tabbar">
+                <div class="wf-tabbar-4">
+                  <div class="wf-tab-item">
+                    <svg class="ico ico-lg"><use href="#ico-home"></use></svg>
+                    <span>Home</span>
+                  </div>
+                  <div class="wf-tab-item is-active">
+                    <svg class="ico ico-lg"><use href="#ico-moments"></use></svg>
+                    <span>Moments</span>
+                  </div>
+                  <div class="wf-tab-item">
+                    <svg class="ico ico-lg"><use href="#ico-chat"></use></svg>
+                    <span>Message</span>
+                  </div>
+                  <div class="wf-tab-item">
+                    <svg class="ico ico-lg"><use href="#ico-user"></use></svg>
+                    <span>Me</span>
+                  </div>
+                </div>
+                <div class="home-indicator"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== F02 ==================== -->
+      <section class="board-section" id="board-f02" data-board-code="F02" data-board-name="发布纯文本动态页">
+        <div class="board-header">
+          <div class="board-title-row">
+            <span class="board-code-tag">F02</span>
+            <h2 class="board-title">发布纯文本动态页（输入 # 带出话题 + 开启 Attach My Room vs 默认关闭/拦截）</h2>
+          </div>
+          <p class="board-desc">纯白输入区（10–300 字符）；输入 # 或点左下角 # Topic 按钮弹起 4 个固定预设话题（选 0–1 个插入正文）；仅用户当前在房时展示 Attach My Room 开关且默认关闭（不在房则隐藏）。</p>
+        </div>
+        <div class="frames-row">
+          <!-- F02-A -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">F02-A</span> 输入 # 带出话题（挂房开启）</span>
+              <span class="frame-state-pill"># Picker · Opt-in ON</span>
+            </div>
+            <div class="phone-frame notranslate" translate="no">
+              <div class="status-bar">
+                <span class="tabular">9:41</span>
+                <span class="status-right">
+                  <svg class="ico ico-sm"><use href="#ico-signal"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-wifi"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-battery"></use></svg>
+                </span>
+              </div>
+              <div class="app-topbar">
+                <span class="icon-hit-btn"><svg class="ico"><use href="#ico-back"></use></svg></span>
+                <span class="topbar-title-md">New Moment</span>
+                <span class="pill-cta-dark">Post</span>
+              </div>
+              <div class="screen-body">
+                <div class="composer-card bg-white" style="min-height:144px;">
+                  <div class="composer-input-text">Rainy night in Manila. Anyone awake for acoustic songs? <span class="inline-hashtag">#</span><span class="typing-caret"></span></div>
+                  <div class="composer-counter">
+                    <span class="hash-trigger-btn is-active"># Topic</span>
+                    <span class="tabular">57 / 300</span>
+                  </div>
+                </div>
+
+                <!-- Triggered inline # Topic Popover -->
+                <div class="hashtag-popover">
+                  <div class="hashtag-popover-item"><span>#Chat</span></div>
+                  <div class="hashtag-popover-item"><span>#Music</span></div>
+                  <div class="hashtag-popover-item is-selected"><span>#LateNight</span></div>
+                  <div class="hashtag-popover-item"><span>#FindFriends</span></div>
+                </div>
+
+                <div class="config-block">
+                  <div class="toggle-row">
+                    <div>
+                      <div class="config-label">Attach My Room</div>
+                      <div class="config-hint">Invite readers to your active room</div>
+                    </div>
+                    <span class="toggle-pill is-on"><span class="toggle-knob"></span></span>
+                  </div>
+                  <div class="attached-room-card">
+                    <div class="room-card-left">
+                      <span class="room-wave-box"><svg class="ico"><use href="#ico-wave"></use></svg></span>
+                      <div class="room-card-info">
+                        <span class="room-card-name">Mika's Acoustic Corner</span>
+                        <span class="room-card-sub"><span class="live-dot"></span><span class="tabular">8 online</span></span>
+                      </div>
+                    </div>
+                    <span class="room-join-btn is-preview">Preview</span>
+                  </div>
+                </div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+
+          <!-- F02-B -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">F02-B</span> 默认关闭 / 敏感词拦截 &amp; 草稿挽留</span>
+              <span class="frame-state-pill">Default OFF / Intercept</span>
+            </div>
+            <div class="phone-frame notranslate" translate="no">
+              <div class="status-bar">
+                <span class="tabular">9:41</span>
+                <span class="status-right">
+                  <svg class="ico ico-sm"><use href="#ico-signal"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-wifi"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-battery"></use></svg>
+                </span>
+              </div>
+              <div class="app-topbar">
+                <span class="icon-hit-btn"><svg class="ico"><use href="#ico-back"></use></svg></span>
+                <span class="topbar-title-md">New Moment</span>
+                <span class="pill-cta-dark">Post</span>
+              </div>
+              <div class="screen-body">
+                <div class="composer-card bg-white">
+                  <div class="composer-input-text">
+                    Looking for new friends tonight, check my external link...
+                  </div>
+                  <div class="composer-counter">
+                    <span class="hash-trigger-btn"># Topic</span>
+                    <span class="tabular">58 / 300</span>
+                  </div>
+                </div>
+                <div class="config-block">
+                  <div class="toggle-row">
+                    <div>
+                      <div class="config-label">Attach My Room</div>
+                      <div class="config-hint">Invite readers to your active room</div>
+                    </div>
+                    <span class="toggle-pill"><span class="toggle-knob"></span></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sensitive Word Intercept Toast -->
+              <div class="wf-toast is-danger is-composer">
+                <svg class="ico ico-sm"><use href="#ico-alert"></use></svg>
+                <span>Contains restricted words. Not posted.</span>
+              </div>
+
+              <!-- Draft Confirm Dialog Overlay (lowered so Attach My Room default-OFF stays visible) -->
+              <div class="scrim-layer" style="align-items:center;padding:0 24px 160px;">
+                <div class="wf-dialog">
+                  <h3 class="dialog-title">Save draft?</h3>
+                  <p class="dialog-desc">You can finish and post this moment later from your account.</p>
+                  <div class="dialog-btns">
+                    <span class="btn-secondary">Discard</span>
+                    <span class="btn-primary-dark">Save Draft</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== F03 ==================== -->
+      <section class="board-section" id="board-f03" data-board-code="F03" data-board-name="动态详情与公开评论页">
+        <div class="board-header">
+          <div class="board-title-row">
+            <span class="board-code-tag">F03</span>
+            <h2 class="board-title">动态详情与公开评论页（详情浏览态 vs @回复输入与敏感词拦截）</h2>
+          </div>
+          <p class="board-desc">纯白正文卡完整展开 + 主动挂载的房间名片；评论采用扁平单层列表并支持点某条评论发起 @回复（Replied to）。</p>
+        </div>
+        <div class="frames-row">
+          <!-- F03-A -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">F03-A</span> 详情全文 + 扁平单层评论列表</span>
+              <span class="frame-state-pill">Detail · Comments</span>
+            </div>
+            <div class="phone-frame bg-white notranslate" translate="no">
+              <div class="status-bar">
+                <span class="tabular">9:41</span>
+                <span class="status-right">
+                  <svg class="ico ico-sm"><use href="#ico-signal"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-wifi"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-battery"></use></svg>
+                </span>
+              </div>
+              <div class="app-topbar">
+                <span class="icon-hit-btn"><svg class="ico"><use href="#ico-back"></use></svg></span>
+                <span class="topbar-title-md">Moment</span>
+                <span class="icon-hit-btn"><svg class="ico"><use href="#ico-more"></use></svg></span>
+              </div>
+              <div class="screen-body no-pad bg-white">
+                <article class="moment-card is-detail">
+                  <div class="moment-head">
+                    <div class="moment-author">
+                      <div class="avatar-slot">
+                        <span class="wf-avatar is-in-room">RJ</span>
+                        <span class="in-room-badge"><svg class="ico ico-xs"><use href="#ico-wave"></use></svg></span>
+                      </div>
+                      <div class="author-meta">
+                        <div class="author-name-line">
+                          <span class="author-name">Raka_JKT</span>
+                          <span class="lv-chip tabular">Lv.6</span>
+                        </div>
+                        <div class="author-sub-line"><span>Jakarta</span><span>·</span><span class="tabular">14m ago</span></div>
+                      </div>
+                    </div>
+                    <span class="follow-chip-btn">+ Follow</span>
+                  </div>
+                  <p class="moment-text"><span class="inline-hashtag">#Music</span> Just brewed iced coffee and opened my room for indie pop requests. Drop by if you want to sing or listen.</p>
+                  <div class="attached-room-card">
+                    <div class="room-card-left">
+                      <span class="room-wave-box"><svg class="ico"><use href="#ico-wave"></use></svg></span>
+                      <div class="room-card-info">
+                        <span class="room-card-name">Jakarta Chill Lounge</span>
+                        <span class="room-card-sub"><span class="live-dot"></span><span class="tabular">14 online</span></span>
+                      </div>
+                    </div>
+                    <span class="room-join-btn">Join</span>
+                  </div>
+                  <div class="moment-actions">
+                    <div class="action-group-left">
+                      <span class="act-item is-liked tabular"><svg class="ico ico-sm ico-filled"><use href="#ico-heart"></use></svg>24</span>
+                      <span class="act-item tabular"><svg class="ico ico-sm"><use href="#ico-comment"></use></svg>5</span>
+                    </div>
+                    <span class="chat-pill-btn"><svg class="ico ico-xs"><use href="#ico-chat"></use></svg>Chat</span>
+                  </div>
+                </article>
+
+                <div class="comments-header tabular">Comments (5)</div>
+                <div class="comment-list">
+                  <div class="comment-item">
+                    <span class="wf-avatar sm">BI</span>
+                    <div class="comment-body">
+                      <div class="comment-top">
+                        <span class="comment-author">Budi_ID</span>
+                        <span class="comment-time tabular">10m ago</span>
+                      </div>
+                      <p class="comment-text">Save a mic for me! Joining right after dinner.</p>
+                      <div class="comment-foot">
+                        <span>Reply</span>
+                        <svg class="ico ico-xs"><use href="#ico-more"></use></svg>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="comment-item">
+                    <div class="avatar-slot sm">
+                      <span class="wf-avatar sm is-in-room">MM</span>
+                      <span class="in-room-badge sm"><svg class="ico ico-xs"><use href="#ico-wave"></use></svg></span>
+                    </div>
+                    <div class="comment-body">
+                      <div class="comment-top">
+                        <span class="comment-author">Mika_MNL</span>
+                        <span class="comment-time tabular">7m ago</span>
+                      </div>
+                      <div class="reply-tag">Replied to <strong>Budi_ID</strong></div>
+                      <p class="comment-text">Count me in too, bringing OPM acoustic songs!</p>
+                      <div class="comment-foot">
+                        <span>Reply</span>
+                        <svg class="ico ico-xs"><use href="#ico-more"></use></svg>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="comment-item">
+                    <span class="wf-avatar sm">DS</span>
+                    <div class="comment-body">
+                      <div class="comment-top">
+                        <span class="comment-author">Dina_SBY</span>
+                        <span class="comment-time tabular">3m ago</span>
+                      </div>
+                      <p class="comment-text">Awesome vibe tonight, love the playlist.</p>
+                      <div class="comment-foot">
+                        <span>Reply</span>
+                        <svg class="ico ico-xs"><use href="#ico-more"></use></svg>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="comment-input-dock">
+                <div class="input-row">
+                  <div class="fake-input-pill"><span>Write a comment...</span></div>
+                  <span class="send-btn">Send</span>
+                </div>
+                <div class="home-indicator"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- F03-B -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">F03-B</span> @回复输入态 &amp; 敏感词拦截</span>
+              <span class="frame-state-pill">Reply Active</span>
+            </div>
+            <div class="phone-frame bg-white notranslate" translate="no">
+              <div class="status-bar">
+                <span class="tabular">9:41</span>
+                <span class="status-right">
+                  <svg class="ico ico-sm"><use href="#ico-signal"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-wifi"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-battery"></use></svg>
+                </span>
+              </div>
+              <div class="app-topbar">
+                <span class="icon-hit-btn"><svg class="ico"><use href="#ico-back"></use></svg></span>
+                <span class="topbar-title-md">Moment</span>
+                <span class="icon-hit-btn"><svg class="ico"><use href="#ico-more"></use></svg></span>
+              </div>
+              <div class="screen-body no-pad bg-white">
+                <div class="mini-context-strip">
+                  <span>Raka_JKT · Just brewed iced coffee and opened...</span>
+                </div>
+                <div class="comments-header tabular">Comments (5)</div>
+                <div class="comment-list">
+                  <div class="comment-item">
+                    <span class="wf-avatar sm">BI</span>
+                    <div class="comment-body">
+                      <div class="comment-top">
+                        <span class="comment-author">Budi_ID</span>
+                        <span class="comment-time tabular">10m ago</span>
+                      </div>
+                      <p class="comment-text">Save a mic for me! Joining right after dinner.</p>
+                    </div>
+                  </div>
+                  <div class="comment-item">
+                    <div class="avatar-slot sm">
+                      <span class="wf-avatar sm is-in-room">MM</span>
+                      <span class="in-room-badge sm"><svg class="ico ico-xs"><use href="#ico-wave"></use></svg></span>
+                    </div>
+                    <div class="comment-body">
+                      <div class="comment-top">
+                        <span class="comment-author">Mika_MNL</span>
+                        <span class="comment-time tabular">7m ago</span>
+                      </div>
+                      <div class="reply-tag">Replied to <strong>Budi_ID</strong></div>
+                      <p class="comment-text">Count me in too, bringing OPM acoustic songs!</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Comment Sensitive Word Toast -->
+              <div class="wf-toast is-danger is-mid">
+                <svg class="ico ico-sm"><use href="#ico-alert"></use></svg>
+                <span>Contains restricted words. Not posted.</span>
+              </div>
+
+              <div class="comment-input-dock">
+                <div class="reply-banner">
+                  <span>Replying to <strong>Budi_ID</strong></span>
+                  <svg class="ico ico-xs"><use href="#ico-close"></use></svg>
+                </div>
+                <div class="input-row">
+                  <div class="fake-input-pill has-text">
+                    <span>See you soon, check my link...</span>
+                    <span class="tabular" style="font-size:10px;color:#64748b;">30/200</span>
+                  </div>
+                  <span class="send-btn">Send</span>
+                </div>
+              </div>
+              <div class="wf-keyboard">
+                <div class="kb-row">
+                  <span class="kb-key">Q</span><span class="kb-key">W</span><span class="kb-key">E</span><span class="kb-key">R</span><span class="kb-key">T</span><span class="kb-key">Y</span><span class="kb-key">U</span><span class="kb-key">I</span><span class="kb-key">O</span><span class="kb-key">P</span>
+                </div>
+                <div class="kb-row">
+                  <span class="kb-key">A</span><span class="kb-key">S</span><span class="kb-key">D</span><span class="kb-key">F</span><span class="kb-key">G</span><span class="kb-key">H</span><span class="kb-key">J</span><span class="kb-key">K</span><span class="kb-key">L</span>
+                </div>
+                <div class="kb-row">
+                  <span class="kb-key is-wide">Shift</span><span class="kb-key">Z</span><span class="kb-key">X</span><span class="kb-key">C</span><span class="kb-key">V</span><span class="kb-key">B</span><span class="kb-key">N</span><span class="kb-key">M</span><span class="kb-key is-wide">Del</span>
+                </div>
+                <div class="kb-row">
+                  <span class="kb-key is-wide">123</span><span class="kb-key is-space">space</span><span class="kb-key is-wide">Send</span>
+                </div>
+                <div class="home-indicator"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== F04 ==================== -->
+      <section class="board-section" id="board-f04" data-board-code="F04" data-board-name="动态与评论删除及兜底态">
+        <div class="board-header">
+          <div class="board-title-row">
+            <span class="board-code-tag">F04</span>
+            <h2 class="board-title">动态与评论管理及删除兜底（作者删帖/删评 vs 已删不可见兜底）</h2>
+          </div>
+          <p class="board-desc">动态作者可删自己动态及本人动态下任意他人评论（支持举报/拉黑评论人）；从通知或旧入口访问已删动态展示 F04-B 兜底态。</p>
+        </div>
+        <div class="frames-row">
+          <!-- F04-A -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">F04-A</span> 作者权限：删除动态 &amp; 管理他人评论</span>
+              <span class="frame-state-pill">Owner Moderation</span>
+            </div>
+            <div class="phone-frame bg-white notranslate" translate="no">
+              <div class="status-bar">
+                <span class="tabular">9:41</span>
+                <span class="status-right">
+                  <svg class="ico ico-sm"><use href="#ico-signal"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-wifi"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-battery"></use></svg>
+                </span>
+              </div>
+              <div class="app-topbar">
+                <span class="icon-hit-btn"><svg class="ico"><use href="#ico-back"></use></svg></span>
+                <span class="topbar-title-md">Moment</span>
+                <span class="icon-hit-btn"><svg class="ico"><use href="#ico-more"></use></svg></span>
+              </div>
+              <div class="screen-body no-pad bg-white">
+                <article class="moment-card is-detail">
+                  <div class="moment-head">
+                    <div class="moment-author">
+                      <div class="avatar-slot">
+                        <span class="wf-avatar is-in-room">MM</span>
+                        <span class="in-room-badge"><svg class="ico ico-xs"><use href="#ico-wave"></use></svg></span>
+                      </div>
+                      <div class="author-meta">
+                        <div class="author-name-line">
+                          <span class="author-name">Mika_MNL</span>
+                          <span class="lv-chip">You</span>
+                        </div>
+                        <div class="author-sub-line"><span>Manila</span><span>·</span><span class="tabular">12m ago</span></div>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="moment-text"><span class="inline-hashtag">#LateNight</span> Rainy night in Manila. Anyone awake for acoustic songs and late-night talks?</p>
+                </article>
+                <div class="comments-header tabular">Comments (2)</div>
+                <div class="comment-list">
+                  <div class="comment-item">
+                    <span class="wf-avatar sm">KD</span>
+                    <div class="comment-body">
+                      <div class="comment-top">
+                        <span class="comment-author">Ken_DVO</span>
+                        <span class="comment-time tabular">6m ago</span>
+                      </div>
+                      <p class="comment-text">Play some OPM ballads tonight!</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Overlay combining author delete confirm + comment action sheet -->
+              <div class="scrim-layer">
+                <div style="padding:0 24px 16px;display:flex;justify-content:center;">
+                  <div class="wf-dialog">
+                    <h3 class="dialog-title">Delete this moment?</h3>
+                    <p class="dialog-desc">This moment and all its comments will be permanently removed.</p>
+                    <div class="dialog-btns">
+                      <span class="btn-secondary">Cancel</span>
+                      <span class="btn-danger">Delete</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="wf-sheet">
+                  <div class="sheet-handle"></div>
+                  <div class="sheet-title">Comment Options</div>
+                  <div class="sheet-menu-item">
+                    <span>Reply to Ken_DVO</span>
+                    <svg class="ico ico-sm"><use href="#ico-comment"></use></svg>
+                  </div>
+                  <div class="sheet-menu-item">
+                    <span>Report Comment</span>
+                    <svg class="ico ico-sm"><use href="#ico-flag"></use></svg>
+                  </div>
+                  <div class="sheet-menu-item">
+                    <span>Block Ken_DVO</span>
+                    <svg class="ico ico-sm"><use href="#ico-ban"></use></svg>
+                  </div>
+                  <div class="sheet-menu-item is-danger">
+                    <span>Delete Comment</span>
+                    <svg class="ico ico-sm"><use href="#ico-trash"></use></svg>
+                  </div>
+                  <div class="home-indicator"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- F04-B -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">F04-B</span> 动态已删除 / 已下架不可见兜底态</span>
+              <span class="frame-state-pill">Deleted Fallback</span>
+            </div>
+            <div class="phone-frame bg-white notranslate" translate="no">
+              <div class="status-bar">
+                <span class="tabular">9:41</span>
+                <span class="status-right">
+                  <svg class="ico ico-sm"><use href="#ico-signal"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-wifi"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-battery"></use></svg>
+                </span>
+              </div>
+              <div class="app-topbar">
+                <span class="icon-hit-btn"><svg class="ico"><use href="#ico-back"></use></svg></span>
+                <span class="topbar-title-md">Moment</span>
+                <span class="icon-hit-btn"></span>
+              </div>
+              <div class="screen-body bg-white">
+                <div class="center-state-box">
+                  <span class="state-icon-ring">
+                    <svg class="ico ico-xl"><use href="#ico-trash"></use></svg>
+                  </span>
+                  <h3 class="state-title">This moment has been deleted.</h3>
+                  <p class="state-sub">It is no longer available to view or comment on.</p>
+                  <span class="state-btn-outline">Back</span>
+                </div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== F05 ==================== -->
+      <section class="board-section" id="board-f05" data-board-code="F05" data-board-name="UGC 举报与拉黑即时屏蔽">
+        <div class="board-header">
+          <div class="board-title-row">
+            <span class="board-code-tag">F05</span>
+            <h2 class="board-title">UGC 举报与拉黑即时屏蔽闭环（Apple Guideline 1.2 合规）</h2>
+          </div>
+          <p class="board-desc">他人动态与评论均支持 Report（固化原文快照接入既有举报工单）与 Block（确认后客户端瞬间隐藏对方全部动态与评论并重算红点）。</p>
+        </div>
+        <div class="frames-row">
+          <!-- F05-A -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">F05-A</span> 举报原因选择 Sheet</span>
+              <span class="frame-state-pill">Report Snapshot</span>
+            </div>
+            <div class="phone-frame notranslate" translate="no">
+              <div class="status-bar">
+                <span class="tabular">9:41</span>
+                <span class="status-right">
+                  <svg class="ico ico-sm"><use href="#ico-signal"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-wifi"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-battery"></use></svg>
+                </span>
+              </div>
+              <div class="app-topbar">
+                <span class="topbar-title-lg">Moments</span>
+                <div class="topbar-actions">
+                  <span class="icon-hit-btn is-subtle"><svg class="ico"><use href="#ico-bell"></use></svg></span>
+                  <span class="pill-cta-dark"><svg class="ico ico-sm"><use href="#ico-plus"></use></svg><span>Post</span></span>
+                </div>
+              </div>
+              <div class="screen-body">
+                <article class="moment-card">
+                  <div class="moment-head">
+                    <div class="moment-author">
+                      <div class="avatar-slot">
+                        <span class="wf-avatar is-in-room">RJ</span>
+                        <span class="in-room-badge"><svg class="ico ico-xs"><use href="#ico-wave"></use></svg></span>
+                      </div>
+                      <div class="author-meta">
+                        <span class="author-name">Raka_JKT</span>
+                        <span class="author-sub-line">Jakarta · 14m ago</span>
+                      </div>
+                    </div>
+                    <div class="moment-head-right">
+                      <span class="follow-chip-btn">+ Follow</span>
+                      <span class="card-more-hit"><svg class="ico"><use href="#ico-more"></use></svg></span>
+                    </div>
+                  </div>
+                  <p class="moment-text"><span class="inline-hashtag">#Music</span> Just brewed iced coffee and opened my room for indie pop requests.</p>
+                </article>
+              </div>
+
+              <!-- Report Sheet Overlay -->
+              <div class="scrim-layer">
+                <div class="wf-sheet">
+                  <div class="sheet-handle"></div>
+                  <div class="sheet-title">Report Moment</div>
+                  <div class="reason-list">
+                    <div class="reason-row is-checked">
+                      <span>Illegal Gambling or Ads</span>
+                      <span class="radio-ring"></span>
+                    </div>
+                    <div class="reason-row">
+                      <span>Spam or Scam</span>
+                      <span class="radio-ring"></span>
+                    </div>
+                    <div class="reason-row">
+                      <span>Harassment or Hate</span>
+                      <span class="radio-ring"></span>
+                    </div>
+                    <div class="reason-row">
+                      <span>Inappropriate Content</span>
+                      <span class="radio-ring"></span>
+                    </div>
+                    <div class="reason-row">
+                      <span>Other</span>
+                      <span class="radio-ring"></span>
+                    </div>
+                  </div>
+                  <div class="report-note-box">Additional details (optional)...</div>
+                  <div class="dialog-btns">
+                    <span class="btn-secondary">Cancel</span>
+                    <span class="btn-primary-dark">Submit Report</span>
+                  </div>
+                  <div class="home-indicator"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- F05-B -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">F05-B</span> 他人动态菜单 / 拉黑确认与即时隐藏</span>
+              <span class="frame-state-pill">Instant Block Hide</span>
+            </div>
+            <div class="phone-frame notranslate" translate="no">
+              <div class="status-bar">
+                <span class="tabular">9:41</span>
+                <span class="status-right">
+                  <svg class="ico ico-sm"><use href="#ico-signal"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-wifi"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-battery"></use></svg>
+                </span>
+              </div>
+              <div class="app-topbar">
+                <span class="topbar-title-lg">Moments</span>
+                <div class="topbar-actions">
+                  <span class="icon-hit-btn is-subtle"><svg class="ico"><use href="#ico-bell"></use></svg></span>
+                  <span class="pill-cta-dark"><svg class="ico ico-sm"><use href="#ico-plus"></use></svg><span>Post</span></span>
+                </div>
+              </div>
+              <div class="screen-body">
+                <article class="moment-card">
+                  <div class="moment-head">
+                    <div class="moment-author">
+                      <span class="wf-avatar">BI</span>
+                      <div class="author-meta">
+                        <span class="author-name">Budi_ID</span>
+                        <span class="author-sub-line">Bandung · 22m ago</span>
+                      </div>
+                    </div>
+                    <span class="card-more-hit"><svg class="ico"><use href="#ico-more"></use></svg></span>
+                  </div>
+                  <p class="moment-text">Long Friday commute in traffic. Ready to unwind with good music tonight.</p>
+                </article>
+              </div>
+
+              <!-- Instant Feedback Toast (top area, zero overlap with dialog/sheet) -->
+              <div class="wf-toast">
+                <svg class="ico ico-sm"><use href="#ico-ban"></use></svg>
+                <span>User blocked. Posts hidden.</span>
+              </div>
+
+              <!-- Block Menu + Confirm Overlay -->
+              <div class="scrim-layer">
+                <div style="padding:0 24px 16px;display:flex;justify-content:center;">
+                  <div class="wf-dialog">
+                    <h3 class="dialog-title">Block Raka_JKT?</h3>
+                    <p class="dialog-desc">You will no longer see their moments, comments, or messages, and they will not see yours.</p>
+                    <div class="dialog-btns">
+                      <span class="btn-secondary">Cancel</span>
+                      <span class="btn-danger">Block</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="wf-sheet">
+                  <div class="sheet-handle"></div>
+                  <div class="sheet-menu-item">
+                    <span>Report Moment</span>
+                    <svg class="ico ico-sm"><use href="#ico-flag"></use></svg>
+                  </div>
+                  <div class="sheet-menu-item is-danger">
+                    <span>Block Raka_JKT</span>
+                    <svg class="ico ico-sm"><use href="#ico-ban"></use></svg>
+                  </div>
+                  <div class="home-indicator"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== F06 ==================== -->
+      <section class="board-section" id="board-f06" data-board-code="F06" data-board-name="互动通知列表页">
+        <div class="board-header">
+          <div class="board-title-row">
+            <span class="board-code-tag">F06</span>
+            <h2 class="board-title">互动通知列表页（赞/评/@回复未读流 vs 无通知空态）</h2>
+          </div>
+          <p class="board-desc">由 F01 顶栏铃铛进入，红点独立归属 Moments（不改动已锁定的 Message 私聊列表）；点击任意通知跳转对应 F03 详情（已删动态进入 F04-B）。</p>
+        </div>
+        <div class="frames-row">
+          <!-- F06-A -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">F06-A</span> 互动未读通知混合列表</span>
+              <span class="frame-state-pill">Unread Interactions</span>
+            </div>
+            <div class="phone-frame bg-white notranslate" translate="no">
+              <div class="status-bar">
+                <span class="tabular">9:41</span>
+                <span class="status-right">
+                  <svg class="ico ico-sm"><use href="#ico-signal"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-wifi"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-battery"></use></svg>
+                </span>
+              </div>
+              <div class="app-topbar">
+                <span class="icon-hit-btn"><svg class="ico"><use href="#ico-back"></use></svg></span>
+                <span class="topbar-title-md">Notifications</span>
+                <span class="topbar-text-btn">Mark all read</span>
+              </div>
+              <div class="screen-body no-pad bg-white">
+                <div class="notif-item is-unread">
+                  <span class="unread-dot-left"></span>
+                  <span class="wf-avatar sm">BI</span>
+                  <div class="notif-content">
+                    <div class="notif-line"><strong>Budi_ID</strong> replied to you: "Save a mic for me! Joining right after dinner."</div>
+                    <div class="notif-time tabular">2m ago</div>
+                  </div>
+                  <div class="notif-excerpt">Rainy night in Manila...</div>
+                </div>
+
+                <div class="notif-item is-unread">
+                  <span class="unread-dot-left"></span>
+                  <span class="wf-avatar sm">CC</span>
+                  <div class="notif-content">
+                    <div class="notif-line"><strong>Chloe_CEB</strong> commented: "Play some OPM acoustic songs tonight!"</div>
+                    <div class="notif-time tabular">15m ago</div>
+                  </div>
+                  <div class="notif-excerpt">Rainy night in Manila...</div>
+                </div>
+
+                <div class="notif-item is-unread">
+                  <span class="unread-dot-left"></span>
+                  <div class="avatar-slot sm">
+                    <span class="wf-avatar sm is-in-room">RJ</span>
+                    <span class="in-room-badge sm"><svg class="ico ico-xs"><use href="#ico-wave"></use></svg></span>
+                  </div>
+                  <div class="notif-content">
+                    <div class="notif-line"><strong>Raka_JKT</strong> liked your moment.</div>
+                    <div class="notif-time tabular">38m ago</div>
+                  </div>
+                  <div class="notif-excerpt">Rainy night in Manila...</div>
+                </div>
+
+                <div class="notif-item">
+                  <span class="unread-dot-left is-read"></span>
+                  <span class="wf-avatar sm">DS</span>
+                  <div class="notif-content">
+                    <div class="notif-line"><strong>Dina_SBY</strong> liked your moment.</div>
+                    <div class="notif-time tabular">3h ago</div>
+                  </div>
+                  <div class="notif-excerpt">Coffee break in Makati...</div>
+                </div>
+
+                <div class="notif-item">
+                  <span class="unread-dot-left is-read"></span>
+                  <span class="wf-avatar sm">KD</span>
+                  <div class="notif-content">
+                    <div class="notif-line"><strong>Ken_DVO</strong> commented: "Count me in for the weekend jam!"</div>
+                    <div class="notif-time tabular">Yesterday</div>
+                  </div>
+                  <div class="notif-excerpt">Coffee break in Makati...</div>
+                </div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+
+          <!-- F06-B -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">F06-B</span> 无互动通知空态</span>
+              <span class="frame-state-pill">Notifications Empty</span>
+            </div>
+            <div class="phone-frame bg-white notranslate" translate="no">
+              <div class="status-bar">
+                <span class="tabular">9:41</span>
+                <span class="status-right">
+                  <svg class="ico ico-sm"><use href="#ico-signal"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-wifi"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-battery"></use></svg>
+                </span>
+              </div>
+              <div class="app-topbar">
+                <span class="icon-hit-btn"><svg class="ico"><use href="#ico-back"></use></svg></span>
+                <span class="topbar-title-md">Notifications</span>
+                <span class="icon-hit-btn"></span>
+              </div>
+              <div class="screen-body bg-white">
+                <div class="center-state-box">
+                  <span class="state-icon-ring">
+                    <svg class="ico ico-xl"><use href="#ico-bell"></use></svg>
+                  </span>
+                  <h3 class="state-title">No notifications yet</h3>
+                  <p class="state-sub">Likes, comments, and replies on your moments will show up here.</p>
+                </div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== F07 ==================== -->
+      <section class="board-section" id="board-f07" data-board-code="F07" data-board-name="个人主页 Moments Tab">
+        <div class="board-header">
+          <div class="board-title-row">
+            <span class="board-code-tag">F07</span>
+            <h2 class="board-title">个人主页 Moments Tab 扩展（自己管理态 vs 他人浏览态）</h2>
+          </div>
+          <p class="board-desc">沿用既有个人主页头卡骨架，将一级 Tab 扩展为 Collection | Album | Moments；列表统一纯白卡片，自己主页支持快速发帖与自删，他人主页保留既有底部操作栏。</p>
+        </div>
+        <div class="frames-row">
+          <!-- F07-A -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">F07-A</span> 自己主页 Moments Tab（主态）</span>
+              <span class="frame-state-pill">Self Profile</span>
+            </div>
+            <div class="phone-frame notranslate" translate="no">
+              <div class="status-bar on-cover">
+                <span class="tabular">9:41</span>
+                <span class="status-right">
+                  <svg class="ico ico-sm"><use href="#ico-signal"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-wifi"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-battery"></use></svg>
+                </span>
+              </div>
+              <div class="profile-cover-band">
+                <div class="profile-cover-nav">
+                  <svg class="ico"><use href="#ico-back"></use></svg>
+                  <span class="cover-pill-btn"><svg class="ico ico-xs"><use href="#ico-edit"></use></svg>Edit</span>
+                </div>
+              </div>
+              <div class="profile-sheet-card">
+                <div class="profile-head-row">
+                  <span class="profile-avatar-lg">MM</span>
+                  <div class="profile-stats tabular">
+                    <div class="stat-col"><span class="stat-val">42</span><span class="stat-lbl">Following</span></div>
+                    <div class="stat-col"><span class="stat-val">186</span><span class="stat-lbl">Fans</span></div>
+                    <div class="stat-col"><span class="stat-val">28</span><span class="stat-lbl">Friends</span></div>
+                  </div>
+                </div>
+                <div class="author-name-line" style="margin-bottom:3px;">
+                  <span class="author-name" style="font-size:15px;">Mika_MNL</span>
+                  <span class="lv-chip tabular">Wealth Lv.4</span>
+                  <span class="lv-chip tabular">Charm Lv.9</span>
+                </div>
+                <div class="author-sub-line">
+                  <span class="tabular">ID: 4829140</span>
+                  <svg class="ico ico-xs"><use href="#ico-copy"></use></svg>
+                  <span>|</span>
+                  <span>Philippines</span>
+                  <span>|</span>
+                  <span class="tabular">Age 24</span>
+                </div>
+              </div>
+              <div class="profile-tabs-3">
+                <span class="p-tab">Collection</span>
+                <span class="p-tab">Album</span>
+                <span class="p-tab is-active">Moments</span>
+              </div>
+              <div class="screen-body">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <span class="author-sub-line tabular">2 posts</span>
+                  <span class="pill-cta-dark" style="height:28px;font-size:11.5px;padding:0 11px;">
+                    <svg class="ico ico-xs"><use href="#ico-plus"></use></svg>
+                    <span>New Moment</span>
+                  </span>
+                </div>
+                <article class="moment-card">
+                  <div class="moment-head">
+                    <span class="author-sub-line tabular">2m ago</span>
+                    <span class="card-more-hit"><svg class="ico"><use href="#ico-more"></use></svg></span>
+                  </div>
+                  <p class="moment-text"><span class="inline-hashtag">#LateNight</span> Rainy night in Manila. Anyone awake for acoustic songs and late-night talks?</p>
+                  <div class="moment-actions">
+                    <div class="action-group-left">
+                      <span class="act-item tabular"><svg class="ico ico-sm"><use href="#ico-heart"></use></svg>18</span>
+                      <span class="act-item tabular"><svg class="ico ico-sm"><use href="#ico-comment"></use></svg>5</span>
+                    </div>
+                  </div>
+                </article>
+                <article class="moment-card">
+                  <div class="moment-head">
+                    <span class="author-sub-line tabular">Yesterday</span>
+                    <span class="card-more-hit"><svg class="ico"><use href="#ico-more"></use></svg></span>
+                  </div>
+                  <p class="moment-text"><span class="inline-hashtag">#Chat</span> Coffee break in Makati. Drop your favorite chill songs for our weekend room!</p>
+                  <div class="moment-actions">
+                    <div class="action-group-left">
+                      <span class="act-item tabular"><svg class="ico ico-sm"><use href="#ico-heart"></use></svg>31</span>
+                      <span class="act-item tabular"><svg class="ico ico-sm"><use href="#ico-comment"></use></svg>9</span>
+                    </div>
+                  </div>
+                </article>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+
+          <!-- F07-B -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">F07-B</span> 他人主页 Moments Tab（客态）</span>
+              <span class="frame-state-pill">Visitor Profile</span>
+            </div>
+            <div class="phone-frame notranslate" translate="no">
+              <div class="status-bar on-cover">
+                <span class="tabular">9:41</span>
+                <span class="status-right">
+                  <svg class="ico ico-sm"><use href="#ico-signal"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-wifi"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-battery"></use></svg>
+                </span>
+              </div>
+              <div class="profile-cover-band">
+                <div class="profile-cover-nav">
+                  <svg class="ico"><use href="#ico-back"></use></svg>
+                  <svg class="ico"><use href="#ico-more"></use></svg>
+                </div>
+              </div>
+              <div class="profile-sheet-card">
+                <div class="profile-head-row">
+                  <span class="profile-avatar-lg">RJ</span>
+                  <div class="profile-stats tabular">
+                    <div class="stat-col"><span class="stat-val">68</span><span class="stat-lbl">Following</span></div>
+                    <div class="stat-col"><span class="stat-val">312</span><span class="stat-lbl">Fans</span></div>
+                    <div class="stat-col"><span class="stat-val">41</span><span class="stat-lbl">Friends</span></div>
+                  </div>
+                </div>
+                <div class="author-name-line" style="margin-bottom:3px;">
+                  <span class="author-name" style="font-size:15px;">Raka_JKT</span>
+                  <span class="lv-chip tabular">Wealth Lv.6</span>
+                  <span class="lv-chip tabular">Charm Lv.4</span>
+                </div>
+                <div class="author-sub-line">
+                  <span class="tabular">ID: 4821903</span>
+                  <span>|</span>
+                  <span>Indonesia</span>
+                  <span>|</span>
+                  <span class="tabular">Age 26</span>
+                </div>
+                <div class="mini-inroom-bar">
+                  <span style="display:inline-flex;align-items:center;gap:6px;"><span class="live-dot"></span><span>In Room · Jakarta Chill Lounge</span></span>
+                  <span>Join</span>
+                </div>
+              </div>
+              <div class="profile-tabs-3">
+                <span class="p-tab">Collection</span>
+                <span class="p-tab">Album</span>
+                <span class="p-tab is-active">Moments</span>
+              </div>
+              <div class="screen-body">
+                <article class="moment-card">
+                  <div class="moment-head">
+                    <span class="author-sub-line tabular">14m ago</span>
+                    <span class="card-more-hit"><svg class="ico"><use href="#ico-more"></use></svg></span>
+                  </div>
+                  <p class="moment-text"><span class="inline-hashtag">#Music</span> Just brewed iced coffee and opened my room for indie pop requests. Drop by if you want to sing or listen.</p>
+                  <div class="attached-room-card">
+                    <div class="room-card-left">
+                      <span class="room-wave-box"><svg class="ico"><use href="#ico-wave"></use></svg></span>
+                      <div class="room-card-info">
+                        <span class="room-card-name">Jakarta Chill Lounge</span>
+                        <span class="room-card-sub"><span class="live-dot"></span><span class="tabular">14 online</span></span>
+                      </div>
+                    </div>
+                    <span class="room-join-btn">Join</span>
+                  </div>
+                  <div class="moment-actions">
+                    <div class="action-group-left">
+                      <span class="act-item is-liked tabular"><svg class="ico ico-sm ico-filled"><use href="#ico-heart"></use></svg>24</span>
+                      <span class="act-item tabular"><svg class="ico ico-sm"><use href="#ico-comment"></use></svg>5</span>
+                    </div>
+                  </div>
+                </article>
+              </div>
+              <div class="profile-bottom-cta">
+                <span class="p-cta-btn is-primary">+ Follow</span>
+                <span class="p-cta-btn"><svg class="ico ico-sm"><use href="#ico-chat"></use></svg>Chat</span>
+                <span class="p-cta-icon"><svg class="ico"><use href="#ico-gift"></use></svg></span>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== F08 ==================== -->
+      <section class="board-section" id="board-f08" data-board-code="F08" data-board-name="底栏 4-Tab 升级与话题筛选态">
+        <div class="board-header">
+          <div class="board-title-row">
+            <span class="board-code-tag">F08</span>
+            <h2 class="board-title">底栏 4-Tab 升级对照 &amp; # 话题筛选态（选中 #Music）</h2>
+          </div>
+          <p class="board-desc">F08-A 对齐 Home 大厅接入 Home | Moments | Message | Me 四等分底栏；F08-B 演示点击顶栏 #Music 话题筛选后的单列时间倒序流（在房用户头像同步显示在房角标）。</p>
+        </div>
+        <div class="frames-row">
+          <!-- F08-A -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">F08-A</span> Home 首页接入 4-Tab 底栏对照</span>
+              <span class="frame-state-pill">1.0 Global 4-Tab</span>
+            </div>
+            <div class="phone-frame notranslate" translate="no">
+              <div class="status-bar">
+                <span class="tabular">9:41</span>
+                <span class="status-right">
+                  <svg class="ico ico-sm"><use href="#ico-signal"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-wifi"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-battery"></use></svg>
+                </span>
+              </div>
+              <div class="app-topbar">
+                <div class="home-subtabs">
+                  <span class="is-muted">Recently</span>
+                  <span>Popular</span>
+                </div>
+                <div class="topbar-actions">
+                  <span class="icon-hit-btn"><svg class="ico"><use href="#ico-search"></use></svg></span>
+                  <span class="icon-hit-btn"><svg class="ico"><use href="#ico-room-home"></use></svg></span>
+                </div>
+              </div>
+              <div class="screen-body">
+                <div class="rank-grid-3">
+                  <div class="rank-mini-card">
+                    <div class="rank-mini-title">Wealth</div>
+                    <div class="rank-mini-sub">Top Gifters</div>
+                  </div>
+                  <div class="rank-mini-card">
+                    <div class="rank-mini-title">Charm</div>
+                    <div class="rank-mini-sub">Top Hosts</div>
+                  </div>
+                  <div class="rank-mini-card">
+                    <div class="rank-mini-title">Room</div>
+                    <div class="rank-mini-sub">Top Rooms</div>
+                  </div>
+                </div>
+                <div class="cat-pills-row">
+                  <span class="cat-pill is-active">Hot</span>
+                  <span class="cat-pill">Followed</span>
+                  <span class="cat-pill">Music</span>
+                </div>
+                <div class="room-grid-2">
+                  <div class="room-tile">
+                    <div class="room-tile-cover">
+                      <span class="room-tag-badge">Music</span>
+                      <span class="room-online-pill tabular">14 online</span>
+                    </div>
+                    <div class="room-tile-name">Jakarta Chill Lounge</div>
+                  </div>
+                  <div class="room-tile">
+                    <div class="room-tile-cover">
+                      <span class="room-tag-badge">Acoustic</span>
+                      <span class="room-online-pill tabular">21 online</span>
+                    </div>
+                    <div class="room-tile-name">Manila Late Night Jam</div>
+                  </div>
+                  <div class="room-tile">
+                    <div class="room-tile-cover">
+                      <span class="room-tag-badge">Chat</span>
+                      <span class="room-online-pill tabular">9 online</span>
+                    </div>
+                    <div class="room-tile-name">Cebu Coffee Hangout</div>
+                  </div>
+                  <div class="room-tile">
+                    <div class="room-tile-cover">
+                      <span class="room-tag-badge">Party</span>
+                      <span class="room-online-pill tabular">17 online</span>
+                    </div>
+                    <div class="room-tile-name">Bandung Indie Radio</div>
+                  </div>
+                </div>
+              </div>
+              <div class="wf-tabbar">
+                <div class="wf-tabbar-4">
+                  <div class="wf-tab-item is-active">
+                    <svg class="ico ico-lg"><use href="#ico-home"></use></svg>
+                    <span>Home</span>
+                  </div>
+                  <div class="wf-tab-item">
+                    <span class="tab-dot tabular">3</span>
+                    <svg class="ico ico-lg"><use href="#ico-moments"></use></svg>
+                    <span>Moments</span>
+                  </div>
+                  <div class="wf-tab-item">
+                    <span class="tab-dot tabular">1</span>
+                    <svg class="ico ico-lg"><use href="#ico-chat"></use></svg>
+                    <span>Message</span>
+                  </div>
+                  <div class="wf-tab-item">
+                    <svg class="ico ico-lg"><use href="#ico-user"></use></svg>
+                    <span>Me</span>
+                  </div>
+                </div>
+                <div class="home-indicator"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- F08-B -->
+          <div class="frame-unit">
+            <div class="frame-caption">
+              <span><span class="frame-cap-code">F08-B</span> Moments 话题筛选态（选中 #Music）</span>
+              <span class="frame-state-pill">Topic Filter · #Music</span>
+            </div>
+            <div class="phone-frame notranslate" translate="no">
+              <div class="status-bar">
+                <span class="tabular">9:41</span>
+                <span class="status-right">
+                  <svg class="ico ico-sm"><use href="#ico-signal"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-wifi"></use></svg>
+                  <svg class="ico ico-sm"><use href="#ico-battery"></use></svg>
+                </span>
+              </div>
+              <div class="app-topbar">
+                <span class="topbar-title-lg">Moments</span>
+                <div class="topbar-actions">
+                  <span class="icon-hit-btn is-subtle">
+                    <svg class="ico"><use href="#ico-bell"></use></svg>
+                    <span class="notif-badge tabular">3</span>
+                  </span>
+                  <span class="pill-cta-dark">
+                    <svg class="ico ico-sm"><use href="#ico-plus"></use></svg>
+                    <span>Post</span>
+                  </span>
+                </div>
+              </div>
+              <div class="topic-filter-bar">
+                <span class="topic-filter-pill">All</span>
+                <span class="topic-filter-pill">#Chat</span>
+                <span class="topic-filter-pill is-active">#Music</span>
+                <span class="topic-filter-pill">#LateNight</span>
+                <span class="topic-filter-pill">#FindFriends</span>
+              </div>
+              <div class="screen-body">
+                <article class="moment-card">
+                  <div class="moment-head">
+                    <div class="moment-author">
+                      <div class="avatar-slot">
+                        <span class="wf-avatar is-in-room">RJ</span>
+                        <span class="in-room-badge"><svg class="ico ico-xs"><use href="#ico-wave"></use></svg></span>
+                      </div>
+                      <div class="author-meta">
+                        <div class="author-name-line">
+                          <span class="author-name">Raka_JKT</span>
+                          <span class="lv-chip tabular">Lv.6</span>
+                        </div>
+                        <div class="author-sub-line"><span>Jakarta</span><span>·</span><span class="tabular">14m ago</span></div>
+                      </div>
+                    </div>
+                    <div class="moment-head-right">
+                      <span class="follow-chip-btn">+ Follow</span>
+                      <span class="card-more-hit"><svg class="ico"><use href="#ico-more"></use></svg></span>
+                    </div>
+                  </div>
+                  <p class="moment-text"><span class="inline-hashtag">#Music</span> Just brewed iced coffee and opened my room for indie pop requests. Drop by if you want to sing or listen.</p>
+                  <div class="attached-room-card">
+                    <div class="room-card-left">
+                      <span class="room-wave-box"><svg class="ico"><use href="#ico-wave"></use></svg></span>
+                      <div class="room-card-info">
+                        <span class="room-card-name">Jakarta Chill Lounge</span>
+                        <span class="room-card-sub"><span class="live-dot"></span><span class="tabular">14 online</span></span>
+                      </div>
+                    </div>
+                    <span class="room-join-btn">Join</span>
+                  </div>
+                  <div class="moment-actions">
+                    <div class="action-group-left">
+                      <span class="act-item is-liked tabular"><svg class="ico ico-sm ico-filled"><use href="#ico-heart"></use></svg>24</span>
+                      <span class="act-item tabular"><svg class="ico ico-sm"><use href="#ico-comment"></use></svg>5</span>
+                    </div>
+                    <span class="chat-pill-btn"><svg class="ico ico-xs"><use href="#ico-chat"></use></svg>Chat</span>
+                  </div>
+                </article>
+
+                <article class="moment-card">
+                  <div class="moment-head">
+                    <div class="moment-author">
+                      <span class="wf-avatar">DS</span>
+                      <div class="author-meta">
+                        <div class="author-name-line">
+                          <span class="author-name">Dina_SBY</span>
+                          <span class="lv-chip tabular">Lv.5</span>
+                        </div>
+                        <div class="author-sub-line"><span>Surabaya</span><span>·</span><span class="tabular">42m ago</span></div>
+                      </div>
+                    </div>
+                    <div class="moment-head-right">
+                      <span class="follow-chip-btn">+ Follow</span>
+                      <span class="card-more-hit"><svg class="ico"><use href="#ico-more"></use></svg></span>
+                    </div>
+                  </div>
+                  <p class="moment-text"><span class="inline-hashtag">#Music</span> Looking for acoustic guitar song recommendations for tonight! Drop your favorite Filipino or Indonesian indie tracks below.</p>
+                  <div class="moment-actions">
+                    <div class="action-group-left">
+                      <span class="act-item tabular"><svg class="ico ico-sm"><use href="#ico-heart"></use></svg>12</span>
+                      <span class="act-item tabular"><svg class="ico ico-sm"><use href="#ico-comment"></use></svg>4</span>
+                    </div>
+                    <span class="chat-pill-btn"><svg class="ico ico-xs"><use href="#ico-chat"></use></svg>Chat</span>
+                  </div>
+                </article>
+              </div>
+              <div class="wf-tabbar">
+                <div class="wf-tabbar-4">
+                  <div class="wf-tab-item">
+                    <svg class="ico ico-lg"><use href="#ico-home"></use></svg>
+                    <span>Home</span>
+                  </div>
+                  <div class="wf-tab-item is-active">
+                    <svg class="ico ico-lg"><use href="#ico-moments"></use></svg>
+                    <span>Moments</span>
+                  </div>
+                  <div class="wf-tab-item">
+                    <span class="tab-dot tabular">1</span>
+                    <svg class="ico ico-lg"><use href="#ico-chat"></use></svg>
+                    <span>Message</span>
+                  </div>
+                  <div class="wf-tab-item">
+                    <svg class="ico ico-lg"><use href="#ico-user"></use></svg>
+                    <span>Me</span>
+                  </div>
+                </div>
+                <div class="home-indicator"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
